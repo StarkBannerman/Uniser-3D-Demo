@@ -1420,9 +1420,18 @@ export function PlateStage({
                     className="pointer-events-none absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-red-500/50"
                   />
                 )}
+                {/* No dot while the rings are running.
+                    Once the ceiling actually has a grille in it, the grille
+                    IS the source and the dot is a brass disc sitting on top
+                    of the thing it is pointing at - the fitting is 36x13 px
+                    at 1920 and the dot covers its middle. The rings say
+                    where the speaker is and what it is doing; the dot comes
+                    back on hover, where it is the thing being pointed at. */}
                 <span
                   className={`block rounded-full ring-1 ring-black/50 transition group-hover:scale-125 group-hover:bg-brass-300 ${
-                    chosen
+                    playing && hoveredDeviceId !== deviceId
+                      ? "h-0 w-0 opacity-0 group-hover:h-2 group-hover:w-2 group-hover:opacity-100"
+                      : chosen
                       ? "h-2.5 w-2.5 bg-brass-300 ring-2 ring-brass-300/40"
                       : hoveredDeviceId === deviceId
                         ? "h-2 w-2 scale-150 bg-brass-300"

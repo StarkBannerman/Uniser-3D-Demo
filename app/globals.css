@@ -196,6 +196,11 @@ input[type="range"].u-slider:disabled {
  * period at a third of a cycle apart, so one is always arriving as another
  * leaves and the loop has no beat anyone can count.
  *
+ * They start at 1.15, just OUTSIDE the grille, rather than at 0.5. A ring
+ * born inside the fitting spends its first second drawn across the thing it
+ * is announcing, and at 36x13 px there is nothing of the grille left to see
+ * underneath it. Leaving from the rim is also what sound does.
+ *
  * `--reach` is set per marker from the volume the scene commanded: a ring
  * at volume 20 travels about half as far as one at 100. Animating
  * `transform` and `opacity` only, so this composites and never costs the
@@ -206,9 +211,9 @@ input[type="range"].u-slider:disabled {
  * leaving the speaker.
  */
 @keyframes ripple {
-  0%   { transform: scale(0.5);                          opacity: 0; }
-  20%  {                                                 opacity: 0.55; }
-  100% { transform: scale(calc(1 + 2.4 * var(--reach, 1))); opacity: 0; }
+  0%   { transform: scale(1.15);                              opacity: 0; }
+  22%  {                                                      opacity: 0.5; }
+  100% { transform: scale(calc(1.15 + 2.2 * var(--reach, 1))); opacity: 0; }
 }
 
 .animate-ripple {
@@ -219,7 +224,7 @@ input[type="range"].u-slider:disabled {
 @media (prefers-reduced-motion: reduce) {
   .animate-ripple {
     animation: none;
-    transform: scale(1.5);
+    transform: scale(1.6);
     opacity: 0.4;
   }
 }

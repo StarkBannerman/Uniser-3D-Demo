@@ -703,19 +703,27 @@ dg.data.spread = rad(60)
 # they disappeared into it at this camera distance.
 #
 # Still sr_deco, still one circuit, still fixed 2700 K in the app's plate profile.
-PEND_Y, PEND_BAR_Z, PEND_R = 7.2, 2.72, 0.22
-boxb("desk_pend_bar", 1.95, 4.65, PEND_Y - 0.03, PEND_Y + 0.03, PEND_BAR_Z, PEND_BAR_Z + 0.06, MAT["metal"], bevel=0.008)
+# One dark horizontal through the glass, not two, and nothing sticking out of
+# the top.
+#
+# The first cut had the bar riding 60 mm ABOVE the band, so the globe wore two
+# parallel dark lines where the reference wears one - and a 12 mm yoke rising
+# 60 mm clear of the glass to meet nothing at all, which is the bit that read
+# as something coming out of the light. The bar now passes through the globe at
+# its equator and the band is the collar where it enters, which is one object
+# doing one job. The drops go from the bar to the ceiling, as they did.
+PEND_Y, PEND_Z, PEND_R = 7.2, 2.66, 0.22
+BAR_HALF = 0.03
+boxb("desk_pend_bar", 1.95, 4.65, PEND_Y - BAR_HALF, PEND_Y + BAR_HALF,
+     PEND_Z - BAR_HALF, PEND_Z + BAR_HALF, MAT["metal"], bevel=0.008)
 for k, px in enumerate((2.15, 4.45)):
-    cyl(f"desk_pend_drop_{k}", 0.003, 0.003, H - 0.4 - PEND_BAR_Z - 0.06, (px, PEND_Y, PEND_BAR_Z + 0.06), MAT["metal"], seg=6)
+    cyl(f"desk_pend_drop_{k}", 0.003, 0.003, H - 0.4 - PEND_Z - BAR_HALF,
+        (px, PEND_Y, PEND_Z + BAR_HALF), MAT["metal"], seg=6)
 for k, px in enumerate((2.6, 4.0)):
-    gz = PEND_BAR_Z - 0.06
-    sphere(f"desk_pend_globe_{k}", PEND_R, (px, PEND_Y, gz), MAT["opal"], seg=40, group="sr_deco")
-    # The band. A short cylinder at the globe's equator, a hair proud of it, which
-    # is the detail that makes the pair read as the reference rather than as two
-    # bare bulbs.
-    cyl(f"desk_pend_band_{k}", PEND_R + 0.008, PEND_R + 0.008, 0.05, (px, PEND_Y, gz - 0.025), MAT["metal"], seg=48)
-    cyl(f"desk_pend_yoke_{k}", 0.012, 0.012, 0.1, (px, PEND_Y, gz + PEND_R - 0.04), MAT["metal"], seg=12)
-    light(f"desk_pend_light_{k}", "POINT", 52, (px, PEND_Y, gz), "sr_deco", radius=0.11)
+    sphere(f"desk_pend_globe_{k}", PEND_R, (px, PEND_Y, PEND_Z), MAT["opal"], seg=40, group="sr_deco")
+    cyl(f"desk_pend_band_{k}", PEND_R + 0.008, PEND_R + 0.008, 2 * BAR_HALF,
+        (px, PEND_Y, PEND_Z - BAR_HALF), MAT["metal"], seg=48)
+    light(f"desk_pend_light_{k}", "POINT", 52, (px, PEND_Y, PEND_Z), "sr_deco", radius=0.11)
 label("desk_logo", "UNISER", (1.7, 6.78, 0.9), FACE_NY, 0.22, MAT["white_text"], "sr_arch")
 label("desk_tag", "SMART SPACES\nFOR A BRIGHTER TOMORROW", (1.7, 6.78, 0.56), FACE_NY, 0.07, MAT["white_text"], "sr_arch")
 LOUNGE = (0.3, 9.9)
