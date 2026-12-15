@@ -10,12 +10,21 @@ Four beds, one per showroom source. `license.txt` beside them is the legal
 record: all four are Pixabay Content License, commercial use, no
 attribution.
 
-| File | Plays for | Length |
+| File | Plays for | Loop |
 |---|---|---|
-| `showroom.mp3` | Showroom's "Showroom" | 2:29 |
-| `ambient.mp3` | Showroom's "Ambient" | 4:00 |
-| `launch-set.mp3` | Showroom's "Launch Set" | 2:06 |
-| `lounge.mp3` | Showroom's "Lounge", and the Office's | 2:02 |
+| `showroom.mp3` | Showroom's "Showroom" | 1:12 |
+| `ambient.mp3` | Showroom's "Ambient" | 1:00 |
+| `launch-set.mp3` | Showroom's "Launch Set" | 1:12 |
+| `lounge.mp3` | Showroom's "Lounge", and the Office's | 0:48 |
+
+Each is a steady section cut from the middle of the original — past the
+intro, clear of any breakdown — with its tail crossfaded back over its
+head, so `loop = true` wraps without a seam. 96 kbps joint stereo: these
+play at a gain of 0.05 under a room, and 256 kbps was 21 MB for four
+tracks where this is 2.9 MB.
+
+If you replace one, it only has to loop cleanly; everything else is the
+loader's problem.
 
 **The other music rooms are still on the pad** — the restaurant, lobby,
 cabin, office and living room name sources these files do not cover. A
