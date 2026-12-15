@@ -28,7 +28,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSim } from "@/lib/sim/store";
-import type { AvState, ClimateState, FanState, LightState, ShadeState } from "@/lib/sim/types";
+import type {
+  AvState,
+  ClimateState,
+  FanState,
+  LightState,
+  ShadeState,
+  Space,
+} from "@/lib/sim/types";
 import { curtainWindow } from "./window";
 import { classifyRenderer, detectRenderPath, rendererString } from "@/lib/device";
 import {
@@ -39,6 +46,7 @@ import {
   plateUrl,
   rectNamed,
   stillUrl,
+  type Hotspot,
   type HotspotFile,
   type PlateManifest,
   type PlateTier,
@@ -111,6 +119,71 @@ function toneCurve(): ToneCurve {
 
 /** Keep a marker off the frame edge, where half the button would be clipped. */
 const clampEdge = (v: number) => Math.min(Math.max(v, 0.03), 0.97);
+
+/**
+ * Every marker the room can draw: the render's own points, plus any alias
+ * that carries its own position.
+ *
+ * An alias used to be able only to RENAME a point the renderer had already
+ * projected - the loop walked `hotspots.points`, so an alias whose key was
+ * not in that file never rendered, `at` or no `at`. That is backwards for
+ * the case aliases exist to serve: a fitting the renderer could not place
+ * is exactly a fitting with no point, and the showroom's pendants only
+ * worked because the renderer did emit `sr-deco`, badly, rather than not
+ * at all. A ceiling speaker has no emitter and no light object, so the
+ * render will never give it a point however many times the room is built.
+ *
+ * `at` carries `visible: true` with it, which is what saying where
+ * something is means.
+ */
+function markerPoints(
+  file: HotspotFile,
+  space: Space,
+): Record<string, Hotspot> {
+  const extra: Record<string, Hotspot> = {};
+  for (const [key, alias] of Object.entries(space.plates?.hotspotAliases ?? {})) {
+    if (alias.at && !file.points[key]) {
+      extra[key] = { ...alias.at, visible: true };
+    }
+  }
+  return Object.keys(extra).length > 0 ? { ...file.points, ...extra } : file.points;
+}
+
+/**
+ * Speakers that are playing, drawn as four bars that move.
+ *
+ * Deliberately not a real spectrum. The pad is synthesised in a panel that
+ * may not even be mounted (`Music` returns null for any room with its own
+ * AV card), browsers refuse to make a sound until someone has clicked, and
+ * a presenter on a muted laptop still needs the room to say the music is
+ * on - so bars driven by an AnalyserNode would go flat in exactly the
+ * cases this marker is for. The amplitude follows the volume the scene
+ * commanded instead, which is the thing the demo is actually about.
+ *
+ * Staggered negative delays so the four never march in step, which reads
+ * as a loading spinner rather than as sound.
+ */
+function Equaliser({ volume }: { volume: number }) {
+  // Audible-but-quiet still has to move. 20 is what most scenes command.
+  const scale = 0.45 + 0.55 * Math.min(Math.max(volume, 0), 100) / 100;
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 top-1/2 flex h-4 w-5 -translate-x-1/2 -translate-y-1/2 items-end justify-center gap-[2px]"
+    >
+      {[0, -0.45, -0.15, -0.6].map((delay, i) => (
+        <span
+          key={i}
+          className="w-[2px] origin-bottom rounded-full bg-brass-300/80 animate-eq"
+          style={{
+            height: `${[62, 100, 44, 82][i]! * scale}%`,
+            animationDelay: `${delay}s`,
+          }}
+        />
+      ))}
+    </span>
+  );
+}
 
 /** Cubic ease-in-out. */
 const easeInOut = (p: number) =>
@@ -1206,7 +1279,7 @@ export function PlateStage({
 
       {ready && !failed && hotspots && space && (
         <div className="pointer-events-none absolute inset-0">
-          {Object.entries(hotspots.points).map(([pointId, raw]) => {
+          {Object.entries(markerPoints(hotspots, space)).map(([pointId, raw]) => {
             // A point of interest resolves to the circuit that lights it,
             // and keeps its own name for the tooltip.
             const alias = space.plates?.hotspotAliases?.[pointId];
@@ -1250,6 +1323,22 @@ export function PlateStage({
               !overlayLive &&
               deviceId === overlaySpinnerId &&
               Boolean((states[deviceId] as FanState | undefined)?.on);
+            /**
+             * Speakers with something coming out of them.
+             *
+             * Read off the DEVICE, not off the audio: a scene that turns
+             * the music on has turned the music on whether or not this
+             * browser is allowed to make a sound, and the room saying
+             * otherwise is the complaint this marker exists to answer.
+             * `useAmbientPad` only ever starts after a gesture, so on a
+             * laptop nobody has clicked yet the bars are the only thing
+             * reporting the truth. A screen is not a music system, which
+             * is what `hasScreen` separates.
+             */
+            const playing =
+              device.kind === "av" &&
+              !device.hasScreen &&
+              Boolean((states[deviceId] as AvState | undefined)?.on);
             /** A conference camera that is running says so on the wall. */
             const live =
               Boolean(cameraId) &&
@@ -1263,6 +1352,7 @@ export function PlateStage({
               vehicle ||
               spinning ||
               live ||
+              playing ||
               pulsing;
             return (
               <button
@@ -1303,6 +1393,11 @@ export function PlateStage({
                   <span
                     aria-hidden
                     className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brass-300/40"
+                  />
+                )}
+                {playing && (
+                  <Equaliser
+                    volume={(states[deviceId] as AvState | undefined)?.volume ?? 0}
                   />
                 )}
                 {live && (

@@ -54,6 +54,22 @@ export const showroom: Space = {
         label: "Decorative Pendants",
         at: { u: 0.9165, v: 0.4335 },
       },
+      /**
+       * The distributed ceiling speakers, which `sr-music` has described
+       * since the room was built and which nothing in the room has ever
+       * shown. A scene turning the music on changed a device and left the
+       * picture identical, so the one subsystem a customer hears first
+       * was the one with nothing to point at.
+       *
+       * Left of the oval raft, in the downlight grid, which is where they
+       * go in a real showroom. The grilles themselves are a Blender job
+       * still waiting on the v14 script; this needs no re-render.
+       */
+      speakers: {
+        deviceId: "sr-music",
+        label: "Ceiling speakers",
+        at: { u: 0.165, v: 0.115 },
+      },
     },
   },
 
@@ -110,7 +126,7 @@ export const showroom: Space = {
       pitch:
         "Sixty-four recessed heads across the floor, tunable 3000 K to 5000 K. The layer that lets people walk around and read a price card, and the first one every other scene takes away — a showroom lit evenly everywhere has no subject, which is why Open is the only scene that runs it high.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 64,
       wattsEach: 20,
       lumensEach: 2400,
@@ -127,7 +143,7 @@ export const showroom: Space = {
       pitch:
         "Twelve high-CRI heads ringing the turntable, tunable 3000 K to 5000 K. The only circuit in the room specified on colour rendering rather than output: a 95-plus source is the difference between a metallic grey that reads as silver and one that reads as primer, and nobody buys primer.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 12,
       wattsEach: 20,
       lumensEach: 2200,
@@ -145,7 +161,7 @@ export const showroom: Space = {
       pitch:
         "Four adjustable heads aimed at the hero car inside the door. The first thing anyone sees, and the one position in the room where the lighting has to do its work before the customer has decided whether to come further in.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
       wattsEach: 16,
       lumensEach: 1800,
@@ -161,7 +177,7 @@ export const showroom: Space = {
       pitch:
         "Four heads on the car behind the hero. A dark paint finish needs more light than a pale one to show the same shape, which is the argument for aiming per vehicle rather than lighting the floor and hoping.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
       wattsEach: 16,
       lumensEach: 1800,
@@ -177,7 +193,7 @@ export const showroom: Space = {
       pitch:
         "Four heads on the turntable car, backed by the product ring above it. The turntable is where the launch car goes, so this is the position the room is designed around.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
       wattsEach: 16,
       lumensEach: 1800,
@@ -193,7 +209,7 @@ export const showroom: Space = {
       pitch:
         "Four heads on the car right of the platform. Saturated paint is the hardest thing in the room to light honestly — too cool and it goes pink, too warm and it goes brown — which is why this circuit is tunable and not fixed.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
       wattsEach: 16,
       lumensEach: 1800,
@@ -209,7 +225,7 @@ export const showroom: Space = {
       pitch:
         "Four heads under the mezzanine. A low soffit is the one place in a showroom where a car can be in shadow without anyone noticing it has happened, so these exist to stop the back of the room reading as storage.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
       wattsEach: 16,
       lumensEach: 1800,
@@ -225,7 +241,7 @@ export const showroom: Space = {
       pitch:
         "Four heads on the furthest car, parked side-on to the door. The only vehicle shown in profile, which is the view that sells a silhouette, and it needs grazing light down the flank rather than the three-quarter wash the others get.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
       wattsEach: 16,
       lumensEach: 1800,
@@ -242,7 +258,7 @@ export const showroom: Space = {
       pitch:
         "Twenty-eight heads on two rails, lighting the brand walls and the walkways between the stands. Everything a customer reads rather than looks at, which is why it comes down in every scene that wants them looking at a car instead.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 28,
       wattsEach: 14,
       lumensEach: 1500,
@@ -258,6 +274,21 @@ export const showroom: Space = {
       pitch:
         "Eighty-six metres of run in the slat ceiling. It reads as architecture rather than as lighting, and its real job is to give the ceiling a direction — a showroom with a flat lit lid feels like a warehouse with cars in it.",
       dimmable: true,
+      /**
+       * Tunable, which it was not until the client's sheet said so.
+       *
+       * Eighty-six metres of ceiling run had no colour control at all, so
+       * it sat on the engine's 3000 K seed in every scene while the
+       * circuits around it moved between 3000 K and 5000 K. In a room
+       * whose whole argument is that the ceiling has a direction, the
+       * ceiling was the one surface that never followed the room.
+       *
+       * Not on the circadian curve (see `sr-circadian`): that rule names
+       * the general and track layers only, and architecture that drifts
+       * warm through the afternoon is a different decision from lux that
+       * does.
+       */
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 86, // metres of run
       wattsEach: 8,
       lumensEach: 900,
@@ -318,7 +349,7 @@ export const showroom: Space = {
       pitch:
         "Twenty-four washers on the pillars and the side walls, 2700 K to 6500 K across the full range. The layer that decides whether the room feels like a laboratory or a lounge, without changing a single level.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 6500 },
+      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 24,
       wattsEach: 15,
       lumensEach: 1600,
@@ -455,7 +486,7 @@ export const showroom: Space = {
         "@selected": { on: true, level: 46, cct: 4500, sat: 0 },
         "@others": { on: true, level: 46, cct: 4500, sat: 0 },
         "sr-track": { on: true, level: 46, cct: 4500, sat: 0 },
-        "sr-linear": { on: true, level: 40 },
+        "sr-linear": { on: true, level: 40, cct: 4500, sat: 0 },
         "sr-tunable": { on: true, level: 46, cct: 4500, sat: 0 },
         "sr-accent": { on: true, level: 40 },
         "sr-floor": { on: true, level: 26 },
@@ -538,7 +569,7 @@ export const showroom: Space = {
           holdMs: 1800,
           targets: {
             "sr-general": { on: true, level: 40, cct: 5000, fadeMs: 800, sat: 0 },
-            "sr-linear": { on: true, level: 35, fadeMs: 800 },
+            "sr-linear": { on: true, level: 35, fadeMs: 800, cct: 5000, sat: 0 },
           },
         },
         {
@@ -596,7 +627,7 @@ export const showroom: Space = {
          * subject and its background.
          */
         "sr-general": { on: true, level: 3, cct: 4000, sat: 0 },
-        "sr-linear": { on: true, level: 4 },
+        "sr-linear": { on: true, level: 4, cct: 4000, sat: 0 },
         /**
          * The five other cars are off, not dimmed.
          *
@@ -651,7 +682,7 @@ export const showroom: Space = {
         "@selected": { on: true, level: 34, cct: 3000, sat: 0 },
         "@others": { on: true, level: 34, cct: 3000, sat: 0 },
         "sr-track": { on: true, level: 23, cct: 3000, sat: 0 },
-        "sr-linear": { on: true, level: 17 },
+        "sr-linear": { on: true, level: 17, cct: 3000, sat: 0 },
         "sr-tunable": { on: true, level: 28, cct: 3000, sat: 0 },
         "sr-accent": { on: true, level: 40 },
         "sr-floor": { on: true, level: 28 },
@@ -677,7 +708,7 @@ export const showroom: Space = {
         "@selected": { on: true, level: 32, cct: 3500, sat: 0 },
         "@others": { on: true, level: 32, cct: 3500, sat: 0 },
         "sr-track": { on: true, level: 32, cct: 3500, sat: 0 },
-        "sr-linear": { on: true, level: 32 },
+        "sr-linear": { on: true, level: 32, cct: 3500, sat: 0 },
         "sr-tunable": { on: true, level: 56, cct: 3500, sat: 0 },
         "sr-accent": { on: true, level: 40 },
         "sr-floor": { on: true, level: 24 },
@@ -703,7 +734,7 @@ export const showroom: Space = {
         "@selected": { on: true, level: 100, cct: 4000, sat: 0 },
         "@others": { on: true, level: 23, cct: 4000, sat: 0 },
         "sr-track": { on: true, level: 26, cct: 4000, sat: 0 },
-        "sr-linear": { on: true, level: 26 },
+        "sr-linear": { on: true, level: 26, cct: 4000, sat: 0 },
         "sr-tunable": { on: true, level: 33, cct: 4000, sat: 0 },
         "sr-accent": { on: true, level: 40 },
         "sr-floor": { on: true, level: 40 },
@@ -729,7 +760,7 @@ export const showroom: Space = {
         "@selected": { on: true, level: 45, cct: 4000, sat: 0 },
         "@others": { on: true, level: 45, cct: 4000, sat: 0 },
         "sr-track": { on: true, level: 45, cct: 4000, sat: 0 },
-        "sr-linear": { on: true, level: 45 },
+        "sr-linear": { on: true, level: 45, cct: 4000, sat: 0 },
         "sr-tunable": { on: true, level: 26, cct: 4000, sat: 0 },
         "sr-accent": { on: true, level: 58 },
         "sr-floor": { on: true, level: 51 },
@@ -824,7 +855,7 @@ export const showroom: Space = {
     "sr-zone-5": { on: true, level: 70, cct: DEFAULT_CCT, sat: 0 },
     "sr-zone-6": { on: true, level: 70, cct: DEFAULT_CCT, sat: 0 },
     "sr-track": { on: true, level: 70, cct: DEFAULT_CCT, sat: 0 },
-    "sr-linear": { on: true, level: 60 },
+    "sr-linear": { on: true, level: 60, cct: 4000, sat: 0 },
     "sr-accent": { on: true, level: 60 },
     "sr-floor": { on: true, level: 40 },
     "sr-arch": { on: true, level: 60 },

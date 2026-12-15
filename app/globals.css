@@ -188,3 +188,38 @@ input[type="range"].u-slider:disabled {
   50%  { filter: hue-rotate(14deg) saturate(1.25); }
   100% { filter: hue-rotate(-12deg) saturate(1); }
 }
+
+/**
+ * Speakers that are playing, on the stage's hotspot marker.
+ *
+ * `scaleY` from the bottom rather than a height animation, so the four bars
+ * are composited rather than laid out sixty times a second — the stage
+ * behind them is a WebGL canvas doing real work, and a marker that costs
+ * layout is a marker that costs frames.
+ *
+ * The cycle is deliberately not a clean fraction of itself: four bars on one
+ * 1.1 s period with staggered negative delays never land in step, so it
+ * reads as sound rather than as a progress indicator. Each bar keeps a floor
+ * of 0.25 — a bar that reaches zero reads as a fault.
+ */
+@keyframes eq {
+  0%   { transform: scaleY(0.35); }
+  18%  { transform: scaleY(1); }
+  34%  { transform: scaleY(0.5); }
+  52%  { transform: scaleY(0.85); }
+  70%  { transform: scaleY(0.25); }
+  86%  { transform: scaleY(0.7); }
+  100% { transform: scaleY(0.35); }
+}
+
+.animate-eq {
+  animation: eq 1.1s ease-in-out infinite;
+}
+
+/* A marker should not jiggle for somebody who asked the system to stop. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-eq {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}

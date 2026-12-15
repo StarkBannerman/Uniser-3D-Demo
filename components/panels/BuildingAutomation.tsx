@@ -1351,28 +1351,60 @@ function Music() {
   const states = useSim((s) => s.states);
   const patch = useSim((s) => s.patch);
   const av = space?.devices.find((d) => d.kind === "av" && !d.id.endsWith("-tv"));
-  const pad = useAmbientPad();
-  const [playing, setPlaying] = useState(false);
+  const { start, stop, setVolume } = useAmbientPad();
+  /**
+   * Whether this browser is actually making a sound, which is NOT whether
+   * the music is on.
+   *
+   * The card used to keep one `playing` flag and read the whole UI off it,
+   * so a scene that turned the music on left it saying "Stopped" beside a
+   * Play button while the device was on and the stage's own marker said so.
+   * They are two different facts: the device is the installation's state,
+   * and this is a property of the tab it is being demonstrated in. An
+   * AudioContext cannot start without a gesture, so on a laptop nobody has
+   * clicked yet the first is true and the second is false, and the card has
+   * to be able to say that.
+   */
+  const [audible, setAudible] = useState(false);
+  /** A gesture has built the context once, so scenes may start it after. */
+  const unlocked = useRef(false);
   const [blocked, setBlocked] = useState(false);
 
   const st = av ? (states[av.id] as AvState | undefined) : undefined;
+  const on = st?.on ?? false;
+  const volume = st?.volume ?? 0;
 
+  // Audio follows the device, in both directions, once it is allowed to.
   useEffect(() => {
-    if (playing && st) pad.setVolume(st.volume);
-  }, [playing, st, pad]);
+    if (!on) {
+      if (audible) {
+        stop();
+        setAudible(false);
+      }
+      return;
+    }
+    if (audible) {
+      setVolume(volume);
+    } else if (unlocked.current) {
+      void start(volume).then(setAudible);
+    }
+  }, [on, audible, volume, start, stop, setVolume]);
 
   if (!av || !st || hasAvCard) return null;
 
   const toggle = async () => {
-    if (playing) {
-      pad.stop();
-      setPlaying(false);
+    if (on) {
+      patch(av.id, { on: false });
       return;
     }
-    const ok = await pad.start(st.volume);
+    // This click is the gesture, so it is the one chance to build the
+    // context. The device goes on either way - a browser that refuses to
+    // make a sound has not turned the installation's music off.
+    patch(av.id, { on: true });
+    const ok = await start(volume);
+    unlocked.current ||= ok;
     setBlocked(!ok);
-    setPlaying(ok);
-    if (ok) patch(av.id, { on: true });
+    setAudible(ok);
   };
 
   return (
@@ -1380,13 +1412,19 @@ function Music() {
       <div className="mb-2 flex items-center gap-2">
         <button
           type="button"
-          onClick={toggle}
+          onClick={() => void toggle()}
           className="rounded-lg border border-shell-800 px-3 py-1.5 text-[11px] text-shell-200 transition-colors hover:text-shell-50"
         >
-          {playing ? "Pause" : blocked ? "Tap to start music" : "Play"}
+          {on ? "Stop" : "Play"}
         </button>
         <span className="text-[10px] text-shell-500">
-          {playing ? "Ambient pad, synthesised" : "Stopped"}
+          {!on
+            ? "Off"
+            : audible
+              ? "Playing — ambient pad, synthesised"
+              : blocked
+                ? "Playing — this browser blocked the audio"
+                : "Playing — tap Play for sound here"}
         </span>
       </div>
       <div className="mb-1 flex items-center justify-between text-[10px] text-shell-500">

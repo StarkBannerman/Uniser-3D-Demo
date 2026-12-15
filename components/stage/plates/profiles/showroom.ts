@@ -110,11 +110,24 @@ export const SHOWROOM_PROFILE: PlateProfile = {
   exposure: 0.2,
   tintSaturation: 0.55,
   /**
+   * The three dimmer-only circuits, each pinned where the sheet puts it.
+   *
    * The pendants are opal glass and the globes are in shot, so their
    * warmth is a property of the object. The device carries no `tunable`
    * range for the same reason; this is the other half of that statement.
+   *
+   * The accent and floor circuits are here for the opposite reason: they
+   * had no entry at all, so they fell through to the engine's generic
+   * 3000 K seed - a number nobody chose, visible on back-lit posters, the
+   * wall reveals and the turntable halo. The sheet is explicit about both
+   * ("keep accent lighting consistent with the showroom's primary CCT",
+   * "match to the main display lighting"), and that primary is 4000 K.
+   *
+   * `sr_arch` is deliberately not here. The sheet gives it 3000-4000 K,
+   * the seed lands inside that, and pinning it would be choosing a number
+   * the client left open.
    */
-  fixedTint: { sr_deco: 2700 },
+  fixedTint: { sr_deco: 2700, sr_accent: 4000, sr_floor: 4000 },
   neutralLayers: [],
   rgbwLayers: [],
   colourBus: "sr-rgb",

@@ -35,7 +35,26 @@ export const restaurant: Space = {
   blurb:
     "A 330 m² hotel restaurant, path-traced offline and relit live — eight separately controlled lighting layers across the dining floor, a bar and wine wall, a pendant cluster and a glazed façade, with music, climate, occupancy and daylight response, and the eight scenes a restaurant runs through from breakfast to the last table.",
   renderer: "plates",
-  plates: { dir: "/plates/restaurant", profile: "restaurant" },
+  plates: {
+    dir: "/plates/restaurant",
+    profile: "restaurant",
+    hotspotAliases: {
+      // Inside the oval raft, above the pendant cluster.
+        /**
+         * Hand-placed, not projected. A speaker has no emitter and no
+         * light object, so the offline renderer will never give it a
+         * point however many times the room is rebuilt - `markerPoints`
+         * in PlateStage exists for exactly this. The position is clear
+         * ceiling picked off the still; re-measure it against the frame
+         * if the camera moves, or once real grilles are modelled.
+         */
+      speakers: {
+        deviceId: "rs-music",
+        label: "Ceiling speakers",
+        at: { u: 0.45, v: 0.145 },
+      },
+    },
+  },
 
   keypad: {
     layout: "grid",
