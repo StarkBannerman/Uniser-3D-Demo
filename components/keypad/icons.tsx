@@ -21,6 +21,7 @@ export type IconName =
   | "curtain"
   | "snow"
   | "fan"
+  | "speaker"
   | "thermo"
   | "sparkle"
   | "broom"
@@ -134,6 +135,20 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10" />
       <path d="M12 6l-2-2M12 6l2-2M12 18l-2 2M12 18l2 2" />
+    </>
+  ),
+  /**
+   * A ceiling speaker seen face on: the grille, and two arcs of sound
+   * coming off it. Not the usual cone-and-waves, which reads as a
+   * bookshelf box pointing sideways and is the wrong object for a
+   * fitting that is flush in a ceiling.
+   */
+  speaker: (
+    <>
+      <circle cx="10" cy="12" r="5.4" />
+      <circle cx="10" cy="12" r="1.7" />
+      <path d="M17.4 8.6a6.4 6.4 0 0 1 0 6.8" />
+      <path d="M20.1 6.4a9.8 9.8 0 0 1 0 11.2" />
     </>
   ),
   fan: (

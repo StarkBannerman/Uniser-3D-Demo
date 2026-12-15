@@ -18,6 +18,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useSim, TOGGLE_FADE_MS } from "@/lib/sim/store";
 import type {
+  AvDevice,
+  AvState,
   ClimateDevice,
   ClimateState,
   FanDevice,
@@ -583,6 +585,112 @@ function FanRow({
   );
 }
 
+/**
+ * The room's audio, as a control rather than as a thing you can only read.
+ *
+ * There was none. Lighting had a row per circuit and Comfort had the
+ * blinds, the air conditioning and the fan; the speakers had nothing at
+ * all, so a scene could turn the music on, the stage could draw bars on
+ * the ceiling, the marker could promise "Show Ceiling speakers controls" -
+ * and tapping it set `selectedDeviceId` on a row that did not exist. The
+ * only volume slider in the building was in the Automation panel, and for
+ * a room with its own AV card (`avPanel`) even that one is replaced.
+ *
+ * Source before volume, because the source is the decision. Showroom,
+ * Ambient, Launch Set and Lounge are four different rooms to be standing
+ * in, and which one is playing is the thing a presenter changes; the level
+ * is a trim on it afterwards.
+ */
+function AudioRow({
+  device,
+  state,
+  roomBusy,
+}: {
+  device: AvDevice;
+  state: AvState;
+  roomBusy: boolean;
+}) {
+  const patch = useSim((s) => s.patch);
+  const hover = useSim((s) => s.hover);
+  const selected = useSim((s) => s.selectedDeviceId === device.id);
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Pointed at from the room - the same answer LightRow gives a hotspot tap.
+  useEffect(() => {
+    if (selected) ref.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [selected]);
+
+  // What the installation calls this source, where it says so.
+  const playing = device.nowPlaying?.[state.source] ?? state.source;
+
+  return (
+    <div
+      ref={ref}
+      onPointerEnter={() => hover(device.id)}
+      onPointerLeave={() => hover(null)}
+      className={
+        selected ? "rounded-xl ring-1 ring-brass-500/70 transition-shadow" : undefined
+      }
+    >
+      <Row
+        label={device.name}
+        value={state.on ? `${Math.round(state.volume)}%` : "Off"}
+        action={
+          <Toggle
+            on={state.on}
+            disabled={roomBusy}
+            label={`${device.name} power`}
+            onChange={(on) => patch(device.id, { on })}
+          />
+        }
+      >
+        {device.sources.length > 1 && (
+          <div className="flex min-w-0 gap-1">
+            {device.sources.map((source) => (
+              <button
+                key={source}
+                type="button"
+                onClick={() => patch(device.id, { source, on: true })}
+                aria-pressed={state.on && state.source === source}
+                disabled={roomBusy}
+                className={`min-w-0 flex-1 truncate rounded-md px-1.5 py-2 text-[11px] font-medium transition-colors ${
+                  state.on && state.source === source
+                    ? "bg-brass-600/25 text-brass-300"
+                    : "bg-shell-800 text-shell-400 hover:text-shell-200"
+                } ${roomBusy ? "pointer-events-none opacity-40" : ""}`}
+              >
+                {source}
+              </button>
+            ))}
+          </div>
+        )}
+        <ControlRow icon="speaker" hint="Volume">
+          <RampButtons
+            label={`${device.name} volume`}
+            /* Not `state.volume` while it is off, for LightRow's reason:
+               the level is kept so it comes back where it left, and a
+               silent system showing a filled meter is the same lie. */
+            value={state.on ? state.volume : 0}
+            min={0}
+            max={100}
+            tapStep={5}
+            rampPerSecond={55}
+            disabled={roomBusy || !state.on}
+            onChange={(volume) => patch(device.id, { volume })}
+          />
+        </ControlRow>
+        <p className="text-[10px] text-shell-500">
+          {!state.on
+            ? "Off"
+            : state.volume === 0
+              ? `${playing} — muted`
+              : `Now playing — ${playing}`}
+        </p>
+      </Row>
+    </div>
+  );
+}
+
 /* ------------------------------------------------------------------ */
 /* The panel                                                           */
 /* ------------------------------------------------------------------ */
@@ -622,6 +730,18 @@ export function AppPanel({ view }: { view: AppView }) {
   const shade = space.devices.find((d): d is ShadeDevice => d.kind === "shade");
   const climate = space.devices.find((d): d is ClimateDevice => d.kind === "climate");
   const fan = space.devices.find((d): d is FanDevice => d.kind === "fan");
+  /**
+   * Everything that makes a sound, bar the conference camera.
+   *
+   * The camera is an `av` device because it has a volume, but that field
+   * is how the boardroom records whether it is live (`avPanel`), not a
+   * level anybody sets - a row offering to turn the camera down would be
+   * offering nonsense. Everything else earns a row, televisions included:
+   * a television is a source with a volume, which is what this row is.
+   */
+  const audio = space.devices.filter(
+    (d): d is AvDevice => d.kind === "av" && d.id !== space.avPanel?.cameraId,
+  );
 
   const moving = (id: string) => busyDevices.includes(id);
 
@@ -859,6 +979,21 @@ export function AppPanel({ view }: { view: AppView }) {
                   <FanRow key={fan.id} device={fan} state={s} roomBusy={busy} />
                 );
               })()}
+          </div>
+        )}
+
+        {view === "controls" && audio.length > 0 && (
+          <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500 sm:col-span-2 lg:col-span-1">
+              Audio
+            </div>
+            {audio.map((device) => {
+              const s = states[device.id] as AvState | undefined;
+              if (!s) return null;
+              return (
+                <AudioRow key={device.id} device={device} state={s} roomBusy={busy} />
+              );
+            })}
           </div>
         )}
       </Phone>
