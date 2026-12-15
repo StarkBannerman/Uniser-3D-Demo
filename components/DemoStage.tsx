@@ -27,6 +27,7 @@ import { getSpace } from "@/lib/spaces";
 import { SpaceCanvas } from "@/components/stage/SpaceCanvas";
 import { ScenePad, SceneCue } from "@/components/controls/ScenePad";
 import { ClockScrubber } from "@/components/presenter/ClockScrubber";
+import { AmbientAudio } from "@/components/AmbientAudio";
 import { AppPanel } from "@/components/mobile/AppPanel";
 import { RoomSwitch } from "@/components/presenter/RoomSwitch";
 
@@ -160,6 +161,9 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
           </div>
         </aside>
       </main>
+      {/* Renders nothing. Mounted here rather than in a panel so the music
+          survives a tab change - see AmbientAudio. */}
+      <AmbientAudio />
     </div>
   );
 }
