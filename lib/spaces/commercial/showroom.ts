@@ -41,18 +41,24 @@ export const showroom: Space = {
     /**
      * One correction, measured off the plate rather than guessed.
      *
-     * v14's render projects `sr-deco` to u 1.047 — off the right edge of
-     * the frame — and marks it invisible, so the new pendant circuit had
-     * no marker at all. The globes themselves are plainly in shot: the
-     * brightest 0.1% of `sr_deco` sits inside u 0.902-0.931, v 0.413-0.454,
-     * and its centroid is the position below. Re-measure it the same way
-     * if the camera ever moves.
+     * The render projects `sr-deco` to u 1.047 — off the right edge of the
+     * frame — and marks it invisible, so the pendant circuit has no marker
+     * of its own. It still does in v15: the globes moved but their light
+     * objects did not move back into shot.
+     *
+     * The glass is plainly in frame, so the marker is measured off the
+     * plate instead. The brightest 0.1% of `sr_deco` sits inside
+     * u 0.942-0.980, v 0.370-0.417, and its centroid is the position
+     * below. Re-measure it the same way if the camera or the fitting
+     * moves — v15 moved it from u 0.9165, v 0.4335, because two larger
+     * globes on a bar hang higher and further right than three small ones
+     * on staggered cords.
      */
     hotspotAliases: {
       "sr-deco": {
         deviceId: "sr-deco",
         label: "Decorative Pendants",
-        at: { u: 0.9165, v: 0.4335 },
+        at: { u: 0.9616, v: 0.395 },
       },
       /**
        * The distributed ceiling speakers, which `sr-music` has described

@@ -1,7 +1,25 @@
 import type { PlateProfile } from "../profile";
 
 /**
- * The luxury car showroom's calibration, for the v14 re-render.
+ * The luxury car showroom's calibration, for the v15 re-render.
+ *
+ * v15 changed two things in the room and two gains with them. Every other
+ * circuit's plate came back within 1-2% of v14's, measured in linear light
+ * layer by layer, which is what says the re-render is the same room.
+ *
+ *   sr_deco    0.75x the light, so 162.9 -> 191.0. Two opal globes replace
+ *              three: bigger and brighter each, fewer of them, and the bar
+ *              and bands take a bite out of what leaves.
+ *   sr_accent  1.18x the light, so 3.237 -> 2.002. This one is not ours.
+ *              The difference is entirely ON the posters and the wall
+ *              reveals - their own emission, not a bounce off anything
+ *              added - so the script recovered from the author's working
+ *              folder is not byte-identical to whichever copy rendered
+ *              d55f984. The gain absorbs it, which is what a gain is for.
+ *
+ * Both are the committed gain times (a fresh solve on the new plates over
+ * the same solve on the old), so this keeps the author's calibration and
+ * applies only what the re-render moved.
  *
  * Every gain here is a measurement: each circuit rendered alone at full
  * output, through this file's own exposure and the AgX curve, bisected
@@ -97,9 +115,9 @@ export const SHOWROOM_PROFILE: PlateProfile = {
     sr_zone_5: 23130,
     sr_zone_6: 1490000,
 
-    sr_deco: 162.9,
+    sr_deco: 191.0,
     sr_floor: 4.641,
-    sr_accent: 3.237,
+    sr_accent: 2.002,
     sr_rgb: 107.4,
   },
   /**
