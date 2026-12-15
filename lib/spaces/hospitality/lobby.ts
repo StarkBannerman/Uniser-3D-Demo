@@ -35,6 +35,20 @@ export const lobby: Space = {
     // marker over reception opens the Feature control and says why.
     hotspotAliases: {
       reception: { deviceId: "ca-feature", label: "Reception & logo wall" },
+      // Among the downlight grid, clear of the chandelier and the globes.
+        /**
+         * Hand-placed, not projected. A speaker has no emitter and no
+         * light object, so the offline renderer will never give it a
+         * point however many times the room is rebuilt - `markerPoints`
+         * in PlateStage exists for exactly this. The position is clear
+         * ceiling picked off the still; re-measure it against the frame
+         * if the camera moves, or once real grilles are modelled.
+         */
+      speakers: {
+        deviceId: "ca-music",
+        label: "Ceiling speakers",
+        at: { u: 0.46, v: 0.075 },
+      },
     },
   },
 

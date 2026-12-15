@@ -1,7 +1,25 @@
 import type { PlateProfile } from "../profile";
 
 /**
- * The luxury car showroom's calibration, for the v14 re-render.
+ * The luxury car showroom's calibration, for the v15 re-render.
+ *
+ * v15 changed two things in the room and two gains with them. Every other
+ * circuit's plate came back within 1-2% of v14's, measured in linear light
+ * layer by layer, which is what says the re-render is the same room.
+ *
+ *   sr_deco    0.75x the light, so 162.9 -> 191.0. Two opal globes replace
+ *              three: bigger and brighter each, fewer of them, and the bar
+ *              and bands take a bite out of what leaves.
+ *   sr_accent  1.18x the light, so 3.237 -> 2.002. This one is not ours.
+ *              The difference is entirely ON the posters and the wall
+ *              reveals - their own emission, not a bounce off anything
+ *              added - so the script recovered from the author's working
+ *              folder is not byte-identical to whichever copy rendered
+ *              d55f984. The gain absorbs it, which is what a gain is for.
+ *
+ * Both are the committed gain times (a fresh solve on the new plates over
+ * the same solve on the old), so this keeps the author's calibration and
+ * applies only what the re-render moved.
  *
  * Every gain here is a measurement: each circuit rendered alone at full
  * output, through this file's own exposure and the AgX curve, bisected
@@ -97,9 +115,9 @@ export const SHOWROOM_PROFILE: PlateProfile = {
     sr_zone_5: 23130,
     sr_zone_6: 1490000,
 
-    sr_deco: 162.9,
+    sr_deco: 191.0,
     sr_floor: 4.641,
-    sr_accent: 3.237,
+    sr_accent: 2.002,
     sr_rgb: 107.4,
   },
   /**
@@ -110,11 +128,24 @@ export const SHOWROOM_PROFILE: PlateProfile = {
   exposure: 0.2,
   tintSaturation: 0.55,
   /**
+   * The three dimmer-only circuits, each pinned where the sheet puts it.
+   *
    * The pendants are opal glass and the globes are in shot, so their
    * warmth is a property of the object. The device carries no `tunable`
    * range for the same reason; this is the other half of that statement.
+   *
+   * The accent and floor circuits are here for the opposite reason: they
+   * had no entry at all, so they fell through to the engine's generic
+   * 3000 K seed - a number nobody chose, visible on back-lit posters, the
+   * wall reveals and the turntable halo. The sheet is explicit about both
+   * ("keep accent lighting consistent with the showroom's primary CCT",
+   * "match to the main display lighting"), and that primary is 4000 K.
+   *
+   * `sr_arch` is deliberately not here. The sheet gives it 3000-4000 K,
+   * the seed lands inside that, and pinning it would be choosing a number
+   * the client left open.
    */
-  fixedTint: { sr_deco: 2700 },
+  fixedTint: { sr_deco: 2700, sr_accent: 4000, sr_floor: 4000 },
   neutralLayers: [],
   rgbwLayers: [],
   colourBus: "sr-rgb",

@@ -1,0 +1,45 @@
+Music beds — source, author and licence
+=======================================
+
+All four are from Pixabay under the Pixabay Content License: free for
+commercial use, no attribution required. This file is kept anyway, as the
+legal record and so the set can be re-downloaded by hand if it is ever
+lost — the same reason render/models/ keeps one per asset.
+
+Confirm each licence on its own page before shipping; a licence can change
+after a file is downloaded.
+
+Each file here is an EDIT of the original: a steady section taken from the
+middle, with its tail crossfaded back over its head so it loops without a
+seam, re-encoded to 96 kbps joint stereo. The Pixabay licence permits
+modification. The originals are in the git history at 405837c if the full
+tracks are ever wanted back.
+
+----------------------------------------------------------------------
+showroom.mp3            Showroom — trading hours
+  Title    Ambient Technology (Upbeat Tech Corporate Motivation)
+  Author   AlexGrohl
+  Source   https://pixabay.com/music/corporate-ambient-technology-upbeat-tech-corporate-motivation-211460/
+  Licence  Pixabay Content License
+  Length   1:12 (looped from the original's 2:29)
+
+ambient.mp3             Showroom — Ambient
+  Title    Drone Ambient
+  Author   AtlasAudio
+  Source   https://pixabay.com/music/ambient-drone-ambient-518685/
+  Licence  Pixabay Content License
+  Length   1:00 (looped from the original's 4:00)
+
+launch-set.mp3          Showroom — Launch Set
+  Title    Upbeat Technology Explainer Presentation Innovative Electronic Music
+  Author   REDproductions
+  Source   https://pixabay.com/music/upbeat-upbeat-technology-explainer-presentation-innovative-electronic-music-185962/
+  Licence  Pixabay Content License
+  Length   1:12 (looped from the original's 2:06)
+
+lounge.mp3              Showroom — Lounge, and the Office's Lounge
+  Title    Future Downtempo Lounge_Sunset
+  Author   QubeSounds
+  Source   https://pixabay.com/music/beats-future-downtempo-lounge-sunset-417744/
+  Licence  Pixabay Content License
+  Length   0:48 (looped from the original's 2:02)

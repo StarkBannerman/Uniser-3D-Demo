@@ -28,7 +28,14 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useSim } from "@/lib/sim/store";
-import type { AvState, ClimateState, FanState, LightState, ShadeState } from "@/lib/sim/types";
+import type {
+  AvState,
+  ClimateState,
+  FanState,
+  LightState,
+  ShadeState,
+  Space,
+} from "@/lib/sim/types";
 import { curtainWindow } from "./window";
 import { classifyRenderer, detectRenderPath, rendererString } from "@/lib/device";
 import {
@@ -39,6 +46,7 @@ import {
   plateUrl,
   rectNamed,
   stillUrl,
+  type Hotspot,
   type HotspotFile,
   type PlateManifest,
   type PlateTier,
@@ -111,6 +119,73 @@ function toneCurve(): ToneCurve {
 
 /** Keep a marker off the frame edge, where half the button would be clipped. */
 const clampEdge = (v: number) => Math.min(Math.max(v, 0.03), 0.97);
+
+/**
+ * Every marker the room can draw: the render's own points, plus any alias
+ * that carries its own position.
+ *
+ * An alias used to be able only to RENAME a point the renderer had already
+ * projected - the loop walked `hotspots.points`, so an alias whose key was
+ * not in that file never rendered, `at` or no `at`. That is backwards for
+ * the case aliases exist to serve: a fitting the renderer could not place
+ * is exactly a fitting with no point, and the showroom's pendants only
+ * worked because the renderer did emit `sr-deco`, badly, rather than not
+ * at all. A ceiling speaker has no emitter and no light object, so the
+ * render will never give it a point however many times the room is built.
+ *
+ * `at` carries `visible: true` with it, which is what saying where
+ * something is means.
+ */
+function markerPoints(
+  file: HotspotFile,
+  space: Space,
+): Record<string, Hotspot> {
+  const extra: Record<string, Hotspot> = {};
+  for (const [key, alias] of Object.entries(space.plates?.hotspotAliases ?? {})) {
+    if (alias.at && !file.points[key]) {
+      extra[key] = { ...alias.at, visible: true };
+    }
+  }
+  return Object.keys(extra).length > 0 ? { ...file.points, ...extra } : file.points;
+}
+
+/**
+ * Speakers that are playing, drawn as sound coming off them.
+ *
+ * Rings, not bars. A bar chart is what a mixer shows you and it reads as a
+ * readout; what belongs on a grille in a ceiling is the sound leaving it.
+ * It also fits the object: the grille is a circle seen from below, so
+ * rings spreading from its centre sit in the ceiling, where four upright
+ * bars stand on it like a sticker.
+ *
+ * The rings are ELLIPSES, 5:2, because that is the foreshortening the
+ * grille itself renders at from this camera - a round ripple over a
+ * flattened grille is the tell that would make it read as an overlay.
+ *
+ * Deliberately not a real spectrum, for the same reason as before: the pad
+ * is synthesised in a panel that may not be mounted, browsers refuse to
+ * make a sound until someone has clicked, and a presenter on a muted
+ * laptop still needs the room to say the music is on. The volume the scene
+ * commanded sets how far they travel instead.
+ */
+function SoundWaves({ volume }: { volume: number }) {
+  // Quiet still has to carry. 20 is what most scenes command.
+  const reach = 0.5 + 0.5 * Math.min(Math.max(volume, 0), 100) / 100;
+  return (
+    <span
+      aria-hidden
+      className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0 -translate-x-1/2 -translate-y-1/2"
+    >
+      {[0, -1.1, -2.2].map((delay, i) => (
+        <span
+          key={i}
+          className="animate-ripple absolute left-1/2 top-1/2 ml-[-11px] mt-[-4.5px] h-[9px] w-[22px] rounded-[50%] border border-brass-300"
+          style={{ animationDelay: `${delay}s`, ["--reach" as string]: reach }}
+        />
+      ))}
+    </span>
+  );
+}
 
 /** Cubic ease-in-out. */
 const easeInOut = (p: number) =>
@@ -1206,7 +1281,7 @@ export function PlateStage({
 
       {ready && !failed && hotspots && space && (
         <div className="pointer-events-none absolute inset-0">
-          {Object.entries(hotspots.points).map(([pointId, raw]) => {
+          {Object.entries(markerPoints(hotspots, space)).map(([pointId, raw]) => {
             // A point of interest resolves to the circuit that lights it,
             // and keeps its own name for the tooltip.
             const alias = space.plates?.hotspotAliases?.[pointId];
@@ -1250,6 +1325,38 @@ export function PlateStage({
               !overlayLive &&
               deviceId === overlaySpinnerId &&
               Boolean((states[deviceId] as FanState | undefined)?.on);
+            /**
+             * Speakers with something coming out of them.
+             *
+             * Read off the DEVICE, not off the audio: a scene that turns
+             * the music on has turned the music on whether or not this
+             * browser is allowed to make a sound, and the room saying
+             * otherwise is the complaint this marker exists to answer.
+             * `useAmbientPad` only ever starts after a gesture, so on a
+             * laptop nobody has clicked yet the bars are the only thing
+             * reporting the truth.
+             *
+             * Keyed on the MARKER, not on the shape of the device behind
+             * it. `hasScreen` looked like the discriminator and is wrong
+             * both ways round: the boardroom's AV system and the den's
+             * both carry a screen and a pair of speakers on one device,
+             * so a screen test takes the bars off the two rooms that
+             * already had a speakers marker - while the boardroom's
+             * conference camera, two televisions and a media player all
+             * declare no screen and would have grown bars they have no
+             * business with, the camera stacking them under its own red
+             * dot. `speakers` and `music` are what the renderer names the
+             * room's audio, and a marker for the room's audio is exactly
+             * the thing this belongs on.
+             *
+             * Volume zero draws nothing. A system that is on with the
+             * level at the bottom has nothing coming out of it, and bars
+             * over silence are the same lie in the other direction.
+             */
+            const audio = pointId === "speakers" || pointId === "music";
+            const sound = audio ? (states[deviceId] as AvState | undefined) : undefined;
+            const playing =
+              device.kind === "av" && Boolean(sound?.on) && (sound?.volume ?? 0) > 0;
             /** A conference camera that is running says so on the wall. */
             const live =
               Boolean(cameraId) &&
@@ -1263,6 +1370,7 @@ export function PlateStage({
               vehicle ||
               spinning ||
               live ||
+              playing ||
               pulsing;
             return (
               <button
@@ -1305,15 +1413,25 @@ export function PlateStage({
                     className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brass-300/40"
                   />
                 )}
+                {playing && <SoundWaves volume={sound?.volume ?? 0} />}
                 {live && (
                   <span
                     aria-hidden
                     className="pointer-events-none absolute left-1/2 top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 animate-pulse rounded-full bg-red-500/50"
                   />
                 )}
+                {/* No dot while the rings are running.
+                    Once the ceiling actually has a grille in it, the grille
+                    IS the source and the dot is a brass disc sitting on top
+                    of the thing it is pointing at - the fitting is 36x13 px
+                    at 1920 and the dot covers its middle. The rings say
+                    where the speaker is and what it is doing; the dot comes
+                    back on hover, where it is the thing being pointed at. */}
                 <span
                   className={`block rounded-full ring-1 ring-black/50 transition group-hover:scale-125 group-hover:bg-brass-300 ${
-                    chosen
+                    playing && hoveredDeviceId !== deviceId
+                      ? "h-0 w-0 opacity-0 group-hover:h-2 group-hover:w-2 group-hover:opacity-100"
+                      : chosen
                       ? "h-2.5 w-2.5 bg-brass-300 ring-2 ring-brass-300/40"
                       : hoveredDeviceId === deviceId
                         ? "h-2 w-2 scale-150 bg-brass-300"

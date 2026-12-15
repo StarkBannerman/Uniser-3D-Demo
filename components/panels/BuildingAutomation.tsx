@@ -16,6 +16,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSim } from "@/lib/sim/store";
+import { audioReady, currentBed } from "@/lib/sim/ambient-audio";
 import type {
   AvDevice,
   AvState,
@@ -1263,130 +1264,62 @@ function OccupancyZones() {
 }
 
 
-/**
- * A soft ambient pad, synthesised.
- *
- * `public/audio/lobby.mp3` is tried first and this is what happens when
- * there is no file — three detuned sine partials through a low-pass, with a
- * slow tremolo, which is about as close to "hotel lobby" as sixty lines of
- * WebAudio gets. It is built on the first press and never before: an
- * AudioContext created without a gesture starts suspended, and a demo that
- * silently does nothing is worse than one that says why.
- */
-function useAmbientPad() {
-  const ctx = useRef<AudioContext | null>(null);
-  const gain = useRef<GainNode | null>(null);
-
-  const start = useCallback(async (volume: number) => {
-    if (!ctx.current) {
-      const AC =
-        window.AudioContext ??
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-      if (!AC) return false;
-      const c = new AC();
-      const out = c.createGain();
-      out.gain.value = 0;
-      const filter = c.createBiquadFilter();
-      filter.type = "lowpass";
-      filter.frequency.value = 900;
-      filter.Q.value = 0.6;
-      filter.connect(out);
-      out.connect(c.destination);
-      for (const hz of [110, 164.81, 220.5]) {
-        const osc = c.createOscillator();
-        osc.type = "sine";
-        osc.frequency.value = hz;
-        const g = c.createGain();
-        g.gain.value = 0.22;
-        osc.connect(g).connect(filter);
-        osc.start();
-      }
-      // A slow breath across the whole pad, so it is not a held organ chord.
-      const lfo = c.createOscillator();
-      lfo.frequency.value = 0.07;
-      const lfoGain = c.createGain();
-      lfoGain.gain.value = 180;
-      lfo.connect(lfoGain).connect(filter.frequency);
-      lfo.start();
-      ctx.current = c;
-      gain.current = out;
-    }
-    await ctx.current.resume();
-    gain.current?.gain.linearRampToValueAtTime(
-      volume / 400,
-      ctx.current.currentTime + 2,
-    );
-    return true;
-  }, []);
-
-  const stop = useCallback(() => {
-    if (!ctx.current || !gain.current) return;
-    gain.current.gain.linearRampToValueAtTime(0, ctx.current.currentTime + 0.4);
-  }, []);
-
-  const setVolume = useCallback((volume: number) => {
-    if (!ctx.current || !gain.current) return;
-    gain.current.gain.linearRampToValueAtTime(
-      volume / 400,
-      ctx.current.currentTime + 0.2,
-    );
-  }, []);
-
-  useEffect(() => () => { void ctx.current?.close(); }, []);
-  return { start, stop, setVolume };
-}
-
 function Music() {
   const space = useSim((s) => s.space);
   /**
    * A room with its own AV card owns its speakers, and a television is
    * not a music system.
-   *
-   * This card would otherwise take whichever `av` device happened to be
-   * declared first and offer to play a synthesised lobby pad through
-   * the bedroom's TV.
    */
   const hasAvCard = Boolean(space?.avPanel);
   const states = useSim((s) => s.states);
   const patch = useSim((s) => s.patch);
   const av = space?.devices.find((d) => d.kind === "av" && !d.id.endsWith("-tv"));
-  const pad = useAmbientPad();
-  const [playing, setPlaying] = useState(false);
-  const [blocked, setBlocked] = useState(false);
-
   const st = av ? (states[av.id] as AvState | undefined) : undefined;
 
+  /**
+   * Whether this browser can make a sound yet, which is NOT whether the
+   * music is on.
+   *
+   * The card no longer owns the audio - AmbientAudio does, mounted beside
+   * the stage so it survives a tab change. All this does is turn the
+   * device on and say whether anything will come out, because a browser
+   * will not start an AudioContext without a gesture and a presenter who
+   * has not clicked yet deserves to be told that rather than left
+   * wondering.
+   */
+  const [ready, setReady] = useState(audioReady);
+  const [bed, setBed] = useState<string | null>(null);
   useEffect(() => {
-    if (playing && st) pad.setVolume(st.volume);
-  }, [playing, st, pad]);
+    const t = setInterval(() => {
+      setReady(audioReady());
+      setBed(currentBed());
+    }, 400);
+    return () => clearInterval(t);
+  }, []);
 
   if (!av || !st || hasAvCard) return null;
-
-  const toggle = async () => {
-    if (playing) {
-      pad.stop();
-      setPlaying(false);
-      return;
-    }
-    const ok = await pad.start(st.volume);
-    setBlocked(!ok);
-    setPlaying(ok);
-    if (ok) patch(av.id, { on: true });
-  };
+  const on = st.on;
 
   return (
     <Card title="Music" note={st.source}>
       <div className="mb-2 flex items-center gap-2">
         <button
           type="button"
-          onClick={toggle}
+          onClick={() => patch(av.id, { on: !on })}
           className="rounded-lg border border-shell-800 px-3 py-1.5 text-[11px] text-shell-200 transition-colors hover:text-shell-50"
         >
-          {playing ? "Pause" : blocked ? "Tap to start music" : "Play"}
+          {on ? "Stop" : "Play"}
         </button>
         <span className="text-[10px] text-shell-500">
-          {playing ? "Ambient pad, synthesised" : "Stopped"}
+          {!on
+            ? "Off"
+            : st.volume === 0
+              ? "Playing — muted"
+              : !ready
+                ? "Playing — tap anything for sound here"
+                : bed
+                  ? `Playing — ${bed.replace("/audio/", "")}`
+                  : "Playing — ambient pad, synthesised"}
         </span>
       </div>
       <div className="mb-1 flex items-center justify-between text-[10px] text-shell-500">
