@@ -150,35 +150,37 @@ function markerPoints(
 }
 
 /**
- * Speakers that are playing, drawn as four bars that move.
+ * Speakers that are playing, drawn as sound coming off them.
  *
- * Deliberately not a real spectrum. The pad is synthesised in a panel that
- * may not even be mounted (`Music` returns null for any room with its own
- * AV card), browsers refuse to make a sound until someone has clicked, and
- * a presenter on a muted laptop still needs the room to say the music is
- * on - so bars driven by an AnalyserNode would go flat in exactly the
- * cases this marker is for. The amplitude follows the volume the scene
- * commanded instead, which is the thing the demo is actually about.
+ * Rings, not bars. A bar chart is what a mixer shows you and it reads as a
+ * readout; what belongs on a grille in a ceiling is the sound leaving it.
+ * It also fits the object: the grille is a circle seen from below, so
+ * rings spreading from its centre sit in the ceiling, where four upright
+ * bars stand on it like a sticker.
  *
- * Staggered negative delays so the four never march in step, which reads
- * as a loading spinner rather than as sound.
+ * The rings are ELLIPSES, 5:2, because that is the foreshortening the
+ * grille itself renders at from this camera - a round ripple over a
+ * flattened grille is the tell that would make it read as an overlay.
+ *
+ * Deliberately not a real spectrum, for the same reason as before: the pad
+ * is synthesised in a panel that may not be mounted, browsers refuse to
+ * make a sound until someone has clicked, and a presenter on a muted
+ * laptop still needs the room to say the music is on. The volume the scene
+ * commanded sets how far they travel instead.
  */
-function Equaliser({ volume }: { volume: number }) {
-  // Audible-but-quiet still has to move. 20 is what most scenes command.
-  const scale = 0.45 + 0.55 * Math.min(Math.max(volume, 0), 100) / 100;
+function SoundWaves({ volume }: { volume: number }) {
+  // Quiet still has to carry. 20 is what most scenes command.
+  const reach = 0.5 + 0.5 * Math.min(Math.max(volume, 0), 100) / 100;
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute left-1/2 top-1/2 flex h-4 w-5 -translate-x-1/2 -translate-y-1/2 items-end justify-center gap-[2px]"
+      className="pointer-events-none absolute left-1/2 top-1/2 h-0 w-0 -translate-x-1/2 -translate-y-1/2"
     >
-      {[0, -0.45, -0.15, -0.6].map((delay, i) => (
+      {[0, -1.1, -2.2].map((delay, i) => (
         <span
           key={i}
-          className="w-[2px] origin-bottom rounded-full bg-brass-300/80 animate-eq"
-          style={{
-            height: `${[62, 100, 44, 82][i]! * scale}%`,
-            animationDelay: `${delay}s`,
-          }}
+          className="animate-ripple absolute left-1/2 top-1/2 ml-[-11px] mt-[-4.5px] h-[9px] w-[22px] rounded-[50%] border border-brass-300"
+          style={{ animationDelay: `${delay}s`, ["--reach" as string]: reach }}
         />
       ))}
     </span>
@@ -1411,7 +1413,7 @@ export function PlateStage({
                     className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brass-300/40"
                   />
                 )}
-                {playing && <Equaliser volume={sound?.volume ?? 0} />}
+                {playing && <SoundWaves volume={sound?.volume ?? 0} />}
                 {live && (
                   <span
                     aria-hidden

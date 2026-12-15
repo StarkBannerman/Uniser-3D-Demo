@@ -453,8 +453,12 @@ for i in range(3):
         # reached the camera was a 1 px crescent off the rim. Sitting below, the
         # black face is what you see, which is both correct for a flush speaker
         # and the entire point of the request.
-        cyl(f"speaker_trim_{i}_{j}", 0.132, 0.132, 0.012, (sx, sy, rz - 0.012), MAT["ceiling_light"], seg=40)
-        cyl(f"speaker_grille_{i}_{j}", 0.106, 0.106, 0.010, (sx, sy, rz - 0.022), MAT["slot_black"], seg=40)
+        # A 320 mm trim, which is an 8" commercial ceiling speaker - the size
+        # a 900 m2 room is actually covered with, and the size that reads at
+        # this camera distance. The 265 mm first cut was a small-room fitting
+        # and only one of them was legible in frame.
+        cyl(f"speaker_trim_{i}_{j}", 0.160, 0.160, 0.014, (sx, sy, rz - 0.014), MAT["ceiling_light"], seg=48)
+        cyl(f"speaker_grille_{i}_{j}", 0.135, 0.135, 0.011, (sx, sy, rz - 0.025), MAT["slot_black"], seg=48)
 
 for j in range(10):
     y = -2.0 + j * 2.8
