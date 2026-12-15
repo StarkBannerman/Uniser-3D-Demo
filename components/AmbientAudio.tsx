@@ -31,12 +31,21 @@ import {
 export function AmbientAudio() {
   const space = useSim((s) => s.space);
   const states = useSim((s) => s.states);
-  // The room's music system: an `av` device that is neither a television
-  // nor the conference camera, which has a volume only to record whether
-  // it is live.
+  /**
+   * The room's music system, and only that.
+   *
+   * By id, because "an av device that is not a television" is too wide and
+   * it showed: it caught the boardroom's AV system and the den's media
+   * player, whose sources are inputs rather than beds. Pressing Video
+   * Conference would start a synthesised lounge drone over the call,
+   * because no laptop-hdmi.mp3 exists and the loader fell through to the
+   * pad. A presentation system makes sound, but not OUR sound.
+   *
+   * The speakers marker is a separate question and still rings for those
+   * rooms - something is coming out of them, it is just not ours to play.
+   */
   const device = space?.devices.find(
-    (d): d is AvDevice =>
-      d.kind === "av" && !d.id.endsWith("-tv") && d.id !== space.avPanel?.cameraId,
+    (d): d is AvDevice => d.kind === "av" && d.id.endsWith("-music"),
   );
   const st = device ? (states[device.id] as AvState | undefined) : undefined;
   const on = Boolean(st?.on);
