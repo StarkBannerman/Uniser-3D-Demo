@@ -62,13 +62,18 @@ export const showroom: Space = {
        * was the one with nothing to point at.
        *
        * Left of the oval raft, in the downlight grid, which is where they
-       * go in a real showroom. The grilles themselves are a Blender job
-       * still waiting on the v14 script; this needs no re-render.
+       * go in a real showroom.
+       *
+       * Measured, not guessed any more. It was placed by eye off the still
+       * at v 0.115 while there was nothing in the ceiling to place it on;
+       * v15 puts real grilles there, and the one that lands cleanly in
+       * frame centres on u 0.164, v 0.164 - so u was right and v was half
+       * a grille's width high. Re-measure if the camera moves.
        */
       speakers: {
         deviceId: "sr-music",
         label: "Ceiling speakers",
-        at: { u: 0.165, v: 0.115 },
+        at: { u: 0.164, v: 0.164 },
       },
     },
   },
