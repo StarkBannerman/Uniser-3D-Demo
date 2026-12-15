@@ -48,17 +48,18 @@ export const showroom: Space = {
      *
      * The glass is plainly in frame, so the marker is measured off the
      * plate instead. The brightest 0.1% of `sr_deco` sits inside
-     * u 0.942-0.980, v 0.370-0.417, and its centroid is the position
+     * u 0.944-0.979, v 0.362-0.416, and its centroid is the position
      * below. Re-measure it the same way if the camera or the fitting
      * moves — v15 moved it from u 0.9165, v 0.4335, because two larger
      * globes on a bar hang higher and further right than three small ones
-     * on staggered cords.
+     * on staggered cords, and the bar dropping to the equator lifted the
+     * lit centroid another 6 thousandths.
      */
     hotspotAliases: {
       "sr-deco": {
         deviceId: "sr-deco",
         label: "Decorative Pendants",
-        at: { u: 0.9616, v: 0.395 },
+        at: { u: 0.9613, v: 0.3892 },
       },
       /**
        * The distributed ceiling speakers, which `sr-music` has described

@@ -1,5 +1,5 @@
 {
-  "rev": "1b4139bb30be",
+  "rev": "9166cd216aac",
   "gamma": 5,
   "width": 1920,
   "height": 1080,
@@ -13,15 +13,15 @@
       "clipped_pct": 0
     },
     "sr_arch": {
-      "scale": 46.521294,
+      "scale": 46.521343,
       "clipped_pct": 0
     },
     "sr_deco": {
-      "scale": 40.462502,
+      "scale": 41.994289,
       "clipped_pct": 0
     },
     "sr_floor": {
-      "scale": 38.993713,
+      "scale": 38.993584,
       "clipped_pct": 0
     },
     "sr_general": {
@@ -29,11 +29,11 @@
       "clipped_pct": 0.001
     },
     "sr_linear": {
-      "scale": 7.61859,
+      "scale": 7.621875,
       "clipped_pct": 0
     },
     "sr_rgb": {
-      "scale": 4.15827,
+      "scale": 4.158274,
       "clipped_pct": 0
     },
     "sr_spot": {
@@ -45,11 +45,11 @@
       "clipped_pct": 0.001
     },
     "sr_tunable": {
-      "scale": 0.879513,
+      "scale": 0.880118,
       "clipped_pct": 0.001
     },
     "sr_zone_1": {
-      "scale": 2.818871,
+      "scale": 2.819181,
       "clipped_pct": 0.003
     },
     "sr_zone_2": {
@@ -57,19 +57,19 @@
       "clipped_pct": 0.002
     },
     "sr_zone_3": {
-      "scale": 0.025355,
+      "scale": 0.025335,
       "clipped_pct": 0
     },
     "sr_zone_4": {
-      "scale": 1.068571,
+      "scale": 1.066445,
       "clipped_pct": 0.002
     },
     "sr_zone_5": {
-      "scale": 0.488536,
+      "scale": 0.486618,
       "clipped_pct": 0
     },
     "sr_zone_6": {
-      "scale": 4.690409,
+      "scale": 4.68383,
       "clipped_pct": 0
     }
   }
