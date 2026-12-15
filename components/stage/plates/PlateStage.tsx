@@ -1332,13 +1332,29 @@ export function PlateStage({
              * otherwise is the complaint this marker exists to answer.
              * `useAmbientPad` only ever starts after a gesture, so on a
              * laptop nobody has clicked yet the bars are the only thing
-             * reporting the truth. A screen is not a music system, which
-             * is what `hasScreen` separates.
+             * reporting the truth.
+             *
+             * Keyed on the MARKER, not on the shape of the device behind
+             * it. `hasScreen` looked like the discriminator and is wrong
+             * both ways round: the boardroom's AV system and the den's
+             * both carry a screen and a pair of speakers on one device,
+             * so a screen test takes the bars off the two rooms that
+             * already had a speakers marker - while the boardroom's
+             * conference camera, two televisions and a media player all
+             * declare no screen and would have grown bars they have no
+             * business with, the camera stacking them under its own red
+             * dot. `speakers` and `music` are what the renderer names the
+             * room's audio, and a marker for the room's audio is exactly
+             * the thing this belongs on.
+             *
+             * Volume zero draws nothing. A system that is on with the
+             * level at the bottom has nothing coming out of it, and bars
+             * over silence are the same lie in the other direction.
              */
+            const audio = pointId === "speakers" || pointId === "music";
+            const sound = audio ? (states[deviceId] as AvState | undefined) : undefined;
             const playing =
-              device.kind === "av" &&
-              !device.hasScreen &&
-              Boolean((states[deviceId] as AvState | undefined)?.on);
+              device.kind === "av" && Boolean(sound?.on) && (sound?.volume ?? 0) > 0;
             /** A conference camera that is running says so on the wall. */
             const live =
               Boolean(cameraId) &&
@@ -1395,11 +1411,7 @@ export function PlateStage({
                     className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brass-300/40"
                   />
                 )}
-                {playing && (
-                  <Equaliser
-                    volume={(states[deviceId] as AvState | undefined)?.volume ?? 0}
-                  />
-                )}
+                {playing && <Equaliser volume={sound?.volume ?? 0} />}
                 {live && (
                   <span
                     aria-hidden
