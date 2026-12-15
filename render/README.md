@@ -78,7 +78,7 @@ highest version number in the author's working folder.
 | Room | Script | Renders | Plate sets in `public/plates/` |
 |---|---|---|---|
 | Hotel Restaurant | `restaurant_build_v7i.py` | `--final`, `--daysky` | `restaurant` |
-| Car Showroom | `showroom_build_v13.py` | `--final` | `showroom` |
+| Car Showroom | `showroom_build_v14.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v15.py` | `--final` | `lobby` |
 | Hotel Room | `room_build_v11.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v2.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
@@ -88,7 +88,19 @@ highest version number in the author's working folder.
 | Living Room | `living_build_v1.py` | `--final`, `--closed`, `--fanblur` | `living`, `living_closed`, `living_fan` |
 | Den / Media Room | `den_build_v4.py` | `--final`, `--closed`, `--screen` | `den`, `den_closed`, `den_screen` |
 
-Two notes on that table.
+Three notes on that table.
+
+The showroom line said `showroom_build_v13.py` until 2026-12-15, and it was
+wrong. v13 builds fifteen circuits and has no `sr_deco` in it at all, while
+the shipped set has sixteen and `sr_deco.webp` was added by the v14 re-render
+(`d55f984`, which rewrote all thirty-two plate files). v14 was never
+committed — it sat in the author's working folder, so for three weeks the one
+mapping this file exists to record pointed at a script that cannot reproduce
+the room. It is in here now. Its own docstring is the changelog: hidden
+strips, lens trims, the desk grazer and the opal pendants over reception.
+
+The lesson generalises: a script that has rendered a shipped plate set
+belongs in this folder on the same commit as the plates, not afterwards.
 
 `office_own_v2.py` is the script that produced the shipped office plates,
 confirmed against render timestamps. The author's folder also holds
