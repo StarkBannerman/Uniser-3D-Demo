@@ -9,6 +9,7 @@ import {
   setAmbientVolume,
   stopAmbient,
   unlockAudio,
+  useAmbientSource,
 } from "@/lib/sim/ambient-audio";
 
 /**
@@ -40,9 +41,20 @@ export function AmbientAudio() {
   const st = device ? (states[device.id] as AvState | undefined) : undefined;
   const on = Boolean(st?.on);
   const volume = st?.volume ?? 0;
+  const source = st?.source ?? "";
+  const spaceId = space?.id ?? "";
 
-  // Re-render once the context exists, so the effect below can act on it.
-  const [, setArmed] = useState(false);
+  /**
+   * Whether the context exists yet, as STATE and in the effects' deps.
+   *
+   * Not a ref, and not discarded. Arming happens long after mount - a
+   * presenter's first click - and the device state usually has not moved
+   * since, so an effect keyed only on `on` and `volume` never re-runs and
+   * the room stays silent with a context sitting there ready. That is
+   * exactly the bug this component was written to fix, reintroduced one
+   * layer down.
+   */
+  const [armed, setArmed] = useState(false);
   const playing = useRef(false);
 
   useEffect(() => {
@@ -68,6 +80,14 @@ export function AmbientAudio() {
     };
   }, []);
 
+  // Which bed is playing. Re-asked whenever the source changes, which is
+  // what makes a scene's choice of "Launch Set" mean something once there
+  // are files to choose between.
+  useEffect(() => {
+    if (!audioReady() || !on || !spaceId || !source) return;
+    void useAmbientSource(spaceId, source);
+  }, [armed, on, spaceId, source]);
+
   useEffect(() => {
     if (!audioReady()) return;
     if (on && volume > 0) {
@@ -80,7 +100,7 @@ export function AmbientAudio() {
       stopAmbient();
       playing.current = false;
     }
-  }, [on, volume]);
+  }, [armed, on, volume]);
 
   return null;
 }

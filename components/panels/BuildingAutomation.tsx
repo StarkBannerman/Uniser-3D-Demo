@@ -16,7 +16,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSim } from "@/lib/sim/store";
-import { audioReady } from "@/lib/sim/ambient-audio";
+import { audioReady, currentBed } from "@/lib/sim/ambient-audio";
 import type {
   AvDevice,
   AvState,
@@ -1288,16 +1288,14 @@ function Music() {
    * wondering.
    */
   const [ready, setReady] = useState(audioReady);
+  const [bed, setBed] = useState<string | null>(null);
   useEffect(() => {
-    if (ready) return;
     const t = setInterval(() => {
-      if (audioReady()) {
-        setReady(true);
-        clearInterval(t);
-      }
+      setReady(audioReady());
+      setBed(currentBed());
     }, 400);
     return () => clearInterval(t);
-  }, [ready]);
+  }, []);
 
   if (!av || !st || hasAvCard) return null;
   const on = st.on;
@@ -1317,9 +1315,11 @@ function Music() {
             ? "Off"
             : st.volume === 0
               ? "Playing — muted"
-              : ready
-                ? "Playing — ambient pad, synthesised"
-                : "Playing — tap anything for sound here"}
+              : !ready
+                ? "Playing — tap anything for sound here"
+                : bed
+                  ? `Playing — ${bed.replace("/audio/", "")}`
+                  : "Playing — ambient pad, synthesised"}
         </span>
       </div>
       <div className="mb-1 flex items-center justify-between text-[10px] text-shell-500">
