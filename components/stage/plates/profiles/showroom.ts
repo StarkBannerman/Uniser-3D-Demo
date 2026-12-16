@@ -64,11 +64,11 @@ import type { PlateProfile } from "../profile";
 export const SHOWROOM_PROFILE: PlateProfile = {
   gain: {
     sr_general: 50.56,
-    sr_linear: 9.449,
+    sr_linear: 11.381,
 
     sr_spot: 355.4,
     sr_track: 409.0,
-    sr_tunable: 2370,
+    sr_tunable: 4.673,
     sr_arch: 2.996,
 
     /**
@@ -118,7 +118,7 @@ export const SHOWROOM_PROFILE: PlateProfile = {
     sr_deco: 191.0,
     sr_floor: 4.641,
     sr_accent: 2.002,
-    sr_rgb: 107.4,
+    sr_rgb: 7.172,
   },
   /**
    * 0.20. Gain and exposure are one calibration — only their product

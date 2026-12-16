@@ -214,6 +214,7 @@ MAT = dict(
     led=emission("led_strip", 30.0),
     led_cove=emission("led_cove", 38.0),
     led_soft=emission("led_soft", 3.0),
+    stretch=emission("stretch_fabric", 5.0),
     lens=principled("downlight_lens", "#d9d5cd", 0.35, Emission_Color=(1, 1, 1, 1), Emission_Strength=5.0),
     linear_diff=emission("linear_diffuser", 6.0),
     opal=principled("opal_glass", "#f4efe6", 0.3, Emission_Color=(*lin("#ffd9a8"), 1), Emission_Strength=4.0, Transmission_Weight=0.3),
@@ -677,6 +678,62 @@ boxb("mezz_rail", mx0, mx1, my0, my0 + 0.02, mz + 0.35, mz + 1.4, MAT["glass_rai
 for k, (cx_, cy_) in enumerate(((1.4, 19.6), (3.2, 19.4), (5.0, 19.7), (6.8, 19.5))):
     boxb(f"mezz_seat_{k}", cx_ - 0.45, cx_ + 0.45, cy_ - 0.45, cy_ + 0.45, mz + 0.35, mz + 0.8, MAT["fabric"], bevel=0.05)
     light(f"mezz_down_{k}", "SPOT", 80, (cx_, cy_, H - 0.5), "sr_general", spot=70, blend=0.6)
+# ------------------------------------------------- stretch ceiling, launch area
+# The client's reference: a large backlit fabric panel over the launch car with
+# a thin bright line round its edge, let into the ceiling rather than hung.
+#
+# It goes in the SLAT ceiling at 7.1 m, over the open floor behind reception
+# and in front of the mezzanine - not in the mezzanine soffit, which was the
+# first attempt and was invisible. The camera is 1.7 m high and that soffit is
+# 3 m, twenty-one metres away: it reads the underside at about four degrees,
+# edge-on, so the panel lit the cars beautifully and could not itself be seen.
+# Measured on the preview pass, every bright pixel of it landed on the cars.
+#
+# The housing is a solid box across the panel, which is what hides the slat
+# fins running through above it - the fins span the full depth of the room and
+# cannot simply be skipped without opening a gap the length of the ceiling.
+# Real construction does the same thing: a flat raft let into a slatted ceiling,
+# with the fabric recessed inside it.
+#
+# Two circuits, neither of them new, because the room already declares sixteen
+# and that is every texture unit the shader has.
+#   the fabric  sr_tunable, the room's full-range tunable white, which is what
+#               a stretch ceiling is. Not sr_spot: a panel this size on the
+#               product circuit would dominate its plate, and when the gain
+#               re-solved to its frame-mean target the turntable ring would dim
+#               by the same factor - the hero light diluted by its lodger.
+#   the edge    sr_rgb, already the launch-colour circuit.
+# Projected through the camera rather than guessed at. The camera sits at
+# (0, 0, 1.7), so a ceiling plane at 7 m rises out of frame the CLOSER it is:
+# at y 10-15.5 this panel landed at u 0.73-1.33, v -0.19-0.18, with more than
+# half of it outside the picture. Pushed back toward the mezzanine and left,
+# every corner falls inside: u 0.68-0.99, v 0.09-0.24.
+#
+# y stops at 17.9 because the mezzanine begins at 18, and x stops at -0.45
+# because the slat ceiling begins at -0.5. The floor underneath is the open
+# bay behind reception - no car parked on it, which is what makes it the
+# launch stage.
+SX0, SX1, SY0, SY1 = -0.45, 5.6, 14.0, 17.9
+SZ = H - 0.52                                   # just under the slat fins at 7.1
+# A TRAY, not a box. The first cut was one solid volume with the fabric set
+# 60 mm up inside it, which seals the glowing face in: from below all the
+# camera can see is the dark underside of a closed lid. Four walls and an
+# open bottom, and the fabric itself is what stops you seeing the fins above.
+for nm, a, b, c, d in (("n", SX0 - 0.10, SX1 + 0.10, SY1, SY1 + 0.10),
+                       ("s", SX0 - 0.10, SX1 + 0.10, SY0 - 0.10, SY0),
+                       ("w", SX0 - 0.10, SX0, SY0, SY1), ("e", SX1, SX1 + 0.10, SY0, SY1)):
+    boxb(f"stretch_housing_{nm}", a, b, c, d, SZ, H - 0.02, MAT["dark_wall"])
+boxb("stretch_fabric", SX0, SX1, SY0, SY1, SZ + 0.06, SZ + 0.07, MAT["stretch"], group="sr_tunable")
+light("stretch_area", "AREA", 1400, ((SX0 + SX1) / 2, (SY0 + SY1) / 2, SZ + 0.05),
+      "sr_tunable", size=(SX1 - SX0, SY1 - SY0))
+# The perimeter line, on the housing's lower lip so it reads as the reveal.
+for nm, a, b, c, d in (("n", SX0 - 0.06, SX1 + 0.06, SY1, SY1 + 0.06),
+                       ("s", SX0 - 0.06, SX1 + 0.06, SY0 - 0.06, SY0),
+                       ("w", SX0 - 0.06, SX0, SY0, SY1), ("e", SX1, SX1 + 0.06, SY0, SY1)):
+    boxb(f"stretch_edge_{nm}", a, b, c, d, SZ, SZ + 0.02, MAT["led"], group="sr_rgb")
+light("stretch_edge_wash", "AREA", 300, ((SX0 + SX1) / 2, (SY0 + SY1) / 2, SZ - 0.02),
+      "sr_rgb", size=(SX1 - SX0, SY1 - SY0))
+
 boxb("experience_panel", 0.8, 6.8, 24.0 - 0.02, 24.0, 0.4, mz - 0.25, MAT["blue_panel"], group="sr_accent")
 boxb("experience_wall", -0.5, 9.0, 24.0, 24.3, 0, mz, MAT["dark_wall"])
 label("experience_text", "EXPERIENCE\nTHE EXTRAORDINARY", (1.3, 24.0 - 0.03, 2.1), FACE_NY, 0.2, MAT["white_text"], "sr_accent")
@@ -924,7 +981,7 @@ with open(os.path.join(OUT, "hotspots.json"), "w") as f:
     json.dump({"camera": "hero", "points": spots}, f, indent=2)
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "showroom.blend"))
-print(f"[uniser] built showroom v15, mode={MODE}, passes={written}")
+print(f"[uniser] built showroom v16, mode={MODE}, passes={written}")
 print("[uniser] hotspots not in view:", [k for k, v in spots.items() if not v["visible"]])
 
 if MODE != "build":
