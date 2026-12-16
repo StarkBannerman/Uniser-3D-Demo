@@ -493,13 +493,31 @@ export const showroom: Space = {
         "Trading hours. Bright, even and cool enough to read paint honestly — the only scene in the room with no subject, because at nine in the morning you do not yet know which car the person walking in came to see.",
       fadeMs: 1800,
       targets: {
-        "sr-general": { on: true, level: 56, cct: 4500, sat: 0 },
-        "sr-spot": { on: true, level: 46, cct: 4500, sat: 0 },
-        "@selected": { on: true, level: 46, cct: 4500, sat: 0 },
-        "@others": { on: true, level: 46, cct: 4500, sat: 0 },
-        "sr-track": { on: true, level: 46, cct: 4500, sat: 0 },
-        "sr-linear": { on: true, level: 40, cct: 4500, sat: 0 },
-        "sr-tunable": { on: true, level: 46, cct: 4500, sat: 0 },
+        /**
+         * 4000 K, which is the number on the client's sheet.
+         *
+         * This opened at 4500 K, and 4500 is legal — his tunable range is
+         * 3000–6500 K — but it is not what he specified. "Default 4000K"
+         * is written against all five of these circuits, and 4000 K is the
+         * showroom's Standard CCT in his own recommendations document.
+         * Measured against a room lit entirely at 4000 K, 4500 read about
+         * 3% COOLER across every surface, which is the deviation he spotted
+         * and reported as a drift toward 3000 K.
+         *
+         * The vehicle circuits come up with it. At 46% the room read as
+         * evenly but modestly lit; the client asked for every car properly
+         * illuminated, and 85% with the ring at 70% is where each car gains
+         * without the frame clipping — measured, 2.7% of pixels clipped
+         * before and 5.5% after, against a frame mean that moves 0.349 to
+         * 0.402.
+         */
+        "sr-general": { on: true, level: 56, cct: 4000, sat: 0 },
+        "sr-spot": { on: true, level: 70, cct: 4000, sat: 0 },
+        "@selected": { on: true, level: 85, cct: 4000, sat: 0 },
+        "@others": { on: true, level: 85, cct: 4000, sat: 0 },
+        "sr-track": { on: true, level: 46, cct: 4000, sat: 0 },
+        "sr-linear": { on: true, level: 40, cct: 4000, sat: 0 },
+        "sr-tunable": { on: true, level: 46, cct: 4000, sat: 0 },
         "sr-accent": { on: true, level: 40 },
         "sr-floor": { on: true, level: 26 },
         "sr-deco": { on: true, level: 46 },

@@ -141,11 +141,14 @@ export const SHOWROOM_PROFILE: PlateProfile = {
    * ("keep accent lighting consistent with the showroom's primary CCT",
    * "match to the main display lighting"), and that primary is 4000 K.
    *
-   * `sr_arch` is deliberately not here. The sheet gives it 3000-4000 K,
-   * the seed lands inside that, and pinning it would be choosing a number
-   * the client left open.
+   * `sr_arch` is here now too, at the TOP of the range rather than the
+   * bottom. The sheet gives it 3000-4000 K and the engine's unpinned seed
+   * happens to land on 3000 — so a hundred and twenty metres of raft edge,
+   * turntable ring, pillar slot, mezzanine edge and desk glow were running
+   * at the warm end of what the client allowed, in a room whose Standard
+   * CCT is 4000 K. Left open is not the same as left at the bottom.
    */
-  fixedTint: { sr_deco: 2700, sr_accent: 4000, sr_floor: 4000 },
+  fixedTint: { sr_deco: 2700, sr_accent: 4000, sr_floor: 4000, sr_arch: 4000 },
   neutralLayers: [],
   rgbwLayers: [],
   colourBus: "sr-rgb",
