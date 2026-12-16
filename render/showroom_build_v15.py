@@ -284,7 +284,7 @@ def aim(ob, target):
     d = Vector(target) - ob.location
     ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
-def light(name, kind, watts, loc, group, target=None, radius=0.03, spot=60, blend=0.5, size=(1, 1), rot=None):
+def light(name, kind, watts, loc, group, target=None, radius=0.03, spot=60, blend=0.5, size=(1, 1), rot=None, spread=None):
     ld = bpy.data.lights.new(name, kind); ld.energy = watts; ld.color = (1, 1, 1)
     if kind in ("POINT", "SPOT"):
         ld.shadow_soft_size = radius
@@ -292,6 +292,13 @@ def light(name, kind, watts, loc, group, target=None, radius=0.03, spot=60, blen
         ld.spot_size = rad(spot); ld.spot_blend = blend
     if kind == "AREA":
         ld.shape = "RECTANGLE"; ld.size = size[0]; ld.size_y = size[1]
+        # Blender's default is a full 180 degrees, i.e. a panel that emits into
+        # the whole hemisphere in front of it. For a fill aimed at one car from
+        # three metres away that sends most of its output past the car and onto
+        # the floor and the far wall, which is how the first attempt at these
+        # destroyed every vehicle circuit's isolation. `spread` collimates it.
+        if spread is not None:
+            ld.spread = rad(spread)
     ob = bpy.data.objects.new(name, ld); ob.location = loc
     ROOT.objects.link(ob)
     ob.lightgroup = group
@@ -666,9 +673,44 @@ for idx, (name, x, y, heading, paint, kind) in enumerate(CARS, start=1):
             px_, py_ = snap_half(px_, py_)
         pos = Vector((px_, py_, z0)); tgt = Vector((x, y, 0.7))
         light(f"{g}_spot_{k}", "SPOT", 340 if not under_mezz else 160, tuple(pos + (tgt - pos).normalized() * 0.18), g,
-              target=tuple(tgt), spot=28, blend=0.45, radius=0.02)
+              target=tuple(tgt), spot=36, blend=0.55, radius=0.02)
         head = cyl(f"{g}_head_{k}", 0.05, 0.06, 0.16, (0, 0, 0), MAT["metal"], seg=16)
         head.location = pos; head.rotation_euler = (tgt - pos).to_track_quat("Z", "Y").to_euler()
+    # Side fill, and the reason the client could see only the top of a car.
+    #
+    # The four heads above are at 5.6 m, offset 2.6 m fore and aft and 2.2 m
+    # across, aimed at mid-body: twenty-eight degrees off vertical. That is
+    # downlight. It lands on a roof, a bonnet and a boot lid, skims past the
+    # doors and leaves the flanks, the shoulder line and the nose dark - which
+    # is exactly what "only part of the car's top is lit" describes.
+    #
+    # These two sit 3.5 m out on either side at 1.4 m, looking at the car's
+    # waist: about eighty degrees off vertical, so they rake along the body
+    # instead of down onto it. Soft 0.9 m sources rather than spots, because a
+    # hard edge across a door panel reads as a second fixture rather than as
+    # the car being lit.
+    #
+    # The `spread` is the whole trick and the first attempt went without it.
+    # At Blender's default 180 degrees a panel this size three and a half
+    # metres from its subject sends most of its output past the car, and the
+    # measured result was a circuit that lit the room rather than the vehicle:
+    # zone 1's contrast fell from 62x to 0.91x and zone 6's from 1189x to 54x,
+    # measured as car-box mean over the mean outside all six boxes in linear
+    # light. Collimated to 34 degrees it covers the body and little else.
+    #
+    # The wattage is cut by the same factor the cone concentrates by. A
+    # Lambertian emitter restricted to half-angle a radiates sin^2(a) of the
+    # power it would over the full hemisphere, so holding radiance fixed means
+    # 115 * sin^2(17 deg) = 10. That keeps the fill at the share of the
+    # circuit it had when the side light was judged by eye - this is fill, and
+    # a car lit as brightly from the side as from above has no form left.
+    for k, side in ((0, 3.5), (1, -3.5)):
+        fx = x - math.sin(hdg) * side
+        fy = y + math.cos(hdg) * side
+        fpos = Vector((fx, fy, 1.4)); ftgt = Vector((x, y, 0.8))
+        light(f"{g}_fill_{k}", "AREA", 10 if not under_mezz else 6,
+              tuple(fpos + (ftgt - fpos).normalized() * 0.1), g,
+              target=tuple(ftgt), size=(0.9, 0.9), spread=34)
 
 # ---------------------------------------------------------------- mezzanine
 mx0, mx1, my0, my1, mz = MEZZ["x0"], MEZZ["x1"], MEZZ["y0"], MEZZ["y1"], MEZZ["z"]
@@ -714,7 +756,12 @@ for k, (cx_, cy_) in enumerate(((1.4, 19.6), (3.2, 19.4), (5.0, 19.7), (6.8, 19.
 # bay behind reception - no car parked on it, which is what makes it the
 # launch stage.
 SX0, SX1, SY0, SY1 = -0.45, 5.6, 14.0, 17.9
-SZ = H - 0.52                                   # just under the slat fins at 7.1
+# The tray's lower lip. It hangs 100 mm BELOW the slat fins, which is where
+# the reveal depth has to come from: the fins start at H-0.4 (7.10) and the
+# fabric has to stay under them or they hang in front of it. Deepening the
+# reveal by lifting the fabric instead put it at 7.14, inside the fin zone,
+# and the slats showed straight through the lit panel.
+SZ = H - 0.62
 # A TRAY, not a box. The first cut was one solid volume with the fabric set
 # 60 mm up inside it, which seals the glowing face in: from below all the
 # camera can see is the dark underside of a closed lid. Four walls and an
@@ -723,16 +770,29 @@ for nm, a, b, c, d in (("n", SX0 - 0.10, SX1 + 0.10, SY1, SY1 + 0.10),
                        ("s", SX0 - 0.10, SX1 + 0.10, SY0 - 0.10, SY0),
                        ("w", SX0 - 0.10, SX0, SY0, SY1), ("e", SX1, SX1 + 0.10, SY0, SY1)):
     boxb(f"stretch_housing_{nm}", a, b, c, d, SZ, H - 0.02, MAT["dark_wall"])
-boxb("stretch_fabric", SX0, SX1, SY0, SY1, SZ + 0.06, SZ + 0.07, MAT["stretch"], group="sr_tunable")
+# Set 160 mm up inside the tray, not 60. The shallower reveal gave no shadow
+# at this distance and the panel read as a flat hole cut in the ceiling
+# rather than as a fitting with a depth to it.
+boxb("stretch_fabric", SX0, SX1, SY0, SY1, SZ + 0.16, SZ + 0.17, MAT["stretch"], group="sr_tunable")  # 7.04, clear of the fins
 light("stretch_area", "AREA", 1400, ((SX0 + SX1) / 2, (SY0 + SY1) / 2, SZ + 0.05),
       "sr_tunable", size=(SX1 - SX0, SY1 - SY0))
 # The perimeter line, on the housing's lower lip so it reads as the reveal.
-for nm, a, b, c, d in (("n", SX0 - 0.06, SX1 + 0.06, SY1, SY1 + 0.06),
-                       ("s", SX0 - 0.06, SX1 + 0.06, SY0 - 0.06, SY0),
-                       ("w", SX0 - 0.06, SX0, SY0, SY1), ("e", SX1, SX1 + 0.06, SY0, SY1)):
-    boxb(f"stretch_edge_{nm}", a, b, c, d, SZ, SZ + 0.02, MAT["led"], group="sr_rgb")
-light("stretch_edge_wash", "AREA", 300, ((SX0 + SX1) / 2, (SY0 + SY1) / 2, SZ - 0.02),
-      "sr_rgb", size=(SX1 - SX0, SY1 - SY0))
+#
+# sr_arch, NOT sr_rgb. The edge was on the colour circuit first, and the
+# colour circuit is off during trading hours - so for the scene anyone opens
+# the demo on, the panel had no border at all and read as a flat white hole
+# cut in the slats. In every one of the client's references that bright line
+# round the edge is the thing that makes it a fitting. sr_arch is already
+# exactly this: the raft edge, the turntable ring, the pillar slots, the
+# mezzanine edge and the desk. A reveal line belongs with them, and it is lit
+# whenever the architecture is.
+#
+# The colour still reaches the panel for a launch - sr_rgb washes the whole
+# bay from the feature wall, and the fabric takes it like every other surface.
+for nm, a, b, c, d in (("n", SX0 - 0.055, SX1 + 0.055, SY1, SY1 + 0.055),
+                       ("s", SX0 - 0.055, SX1 + 0.055, SY0 - 0.055, SY0),
+                       ("w", SX0 - 0.055, SX0, SY0, SY1), ("e", SX1, SX1 + 0.055, SY0, SY1)):
+    boxb(f"stretch_edge_{nm}", a, b, c, d, SZ, SZ + 0.025, MAT["led_cove"], group="sr_arch")
 
 boxb("experience_panel", 0.8, 6.8, 24.0 - 0.02, 24.0, 0.4, mz - 0.25, MAT["blue_panel"], group="sr_accent")
 boxb("experience_wall", -0.5, 9.0, 24.0, 24.3, 0, mz, MAT["dark_wall"])
@@ -981,7 +1041,7 @@ with open(os.path.join(OUT, "hotspots.json"), "w") as f:
     json.dump({"camera": "hero", "points": spots}, f, indent=2)
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "showroom.blend"))
-print(f"[uniser] built showroom v16, mode={MODE}, passes={written}")
+print(f"[uniser] built showroom v15, mode={MODE}, passes={written}")
 print("[uniser] hotspots not in view:", [k for k, v in spots.items() if not v["visible"]])
 
 if MODE != "build":

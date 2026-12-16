@@ -3,23 +3,35 @@ import type { PlateProfile } from "../profile";
 /**
  * The luxury car showroom's calibration, for the v15 re-render.
  *
- * v15 changed two things in the room and two gains with them. Every other
- * circuit's plate came back within 1-2% of v14's, measured in linear light
- * layer by layer, which is what says the re-render is the same room.
+ * This round answers the client's last three notes on the room: the CCT,
+ * a stretch ceiling over the launch area behind reception, and "make sure
+ * all the cars are properly and fully illuminated". Two of those moved the
+ * render, and the gains follow them.
  *
- *   sr_deco    0.75x the light, so 162.9 -> 191.0. Two opal globes replace
- *              three: bigger and brighter each, fewer of them, and the bar
- *              and bands take a bite out of what leaves.
- *   sr_accent  1.18x the light, so 3.237 -> 2.002. This one is not ours.
- *              The difference is entirely ON the posters and the wall
- *              reveals - their own emission, not a bounce off anything
- *              added - so the script recovered from the author's working
- *              folder is not byte-identical to whichever copy rendered
- *              d55f984. The gain absorbs it, which is what a gain is for.
+ *   sr_rgb     7.172 -> 110.1, a 15.4x rise, and it is a correction rather
+ *              than a change. The stretch panel's perimeter LED was first
+ *              put on `sr_rgb`, which is off in Open, so the panel shipped
+ *              without a border and read as a hole in the ceiling. The LED
+ *              now sits on `sr_arch` with the rest of the architectural
+ *              line, and `sr_rgb` is back to lighting the feature-wall fins
+ *              and nothing else. The fitted gain landing within 3% of its
+ *              pre-stretch 107.4 is the check that says the move was clean.
+ *   sr_arch    2.996 -> 2.839. The other half of that move: it picked up
+ *              the panel's perimeter, so it needs slightly less gain.
+ *   sr_tunable 4.673 -> 4.857. The panel's 23 m2 of lit fabric is on this
+ *              circuit, because sixteen is every texture unit the shader
+ *              has and a seventeenth layer throws. The cost is that the
+ *              twenty-four pillar washers now follow a much larger emitter
+ *              rather than lead the circuit, and the device is named for
+ *              what it does now: "Stretch Ceiling & Washers".
+ *   sr_deco    191.0 -> 179.6, a 6% shift with no cause in the room. The
+ *              pendants are unchanged and an emission shader does not
+ *              reflect the panel above it; this is the 99.995th percentile
+ *              of a pass carried by two very bright globes moving between
+ *              sample seeds. The gain absorbs it, which is what a gain is for.
  *
- * Both are the committed gain times (a fresh solve on the new plates over
- * the same solve on the old), so this keeps the author's calibration and
- * applies only what the re-render moved.
+ * Everything else came back within 1-2%, which is what says the re-render
+ * is the same room.
  *
  * Every gain here is a measurement: each circuit rendered alone at full
  * output, through this file's own exposure and the AgX curve, bisected
@@ -63,13 +75,13 @@ import type { PlateProfile } from "../profile";
  */
 export const SHOWROOM_PROFILE: PlateProfile = {
   gain: {
-    sr_general: 50.56,
-    sr_linear: 11.381,
+    sr_general: 50.98,
+    sr_linear: 11.413,
 
-    sr_spot: 355.4,
-    sr_track: 409.0,
-    sr_tunable: 4.673,
-    sr_arch: 2.996,
+    sr_spot: 347.0,
+    sr_track: 406.0,
+    sr_tunable: 4.8575,
+    sr_arch: 2.8394,
 
     /**
      * Six four-head circuits, solved on the car and then on the room.
@@ -93,32 +105,57 @@ export const SHOWROOM_PROFILE: PlateProfile = {
      * the room is not doing its job however bright the car gets.
      *
      *   zone  gain       car box  room   contrast  binds on
-     *   1     459.3      0.423    0.060  7.0x      room
-     *   2     2123       0.097    0.060  1.6x      room
-     *   3     14030      0.069    0.060  1.1x      room
-     *   4     4263       0.220    0.060  3.7x      room
-     *   5     23130      0.450    0.047  9.6x      car
-     *   6     1490000    0.450    0.016  27.7x     car
+     *   1     110.5      0.384    0.060  6.4x      room
+     *   2     605.4      0.147    0.060  2.5x      room
+     *   3     1123.9     0.140    0.060  2.3x      room
+     *   4     1095.1     0.286    0.060  4.8x      room
+     *   5     5402.6     0.450    0.042  10.7x     car
+     *   6     11209.7    0.450    0.006  73.6x     car
      *
-     * Two of them cannot isolate their vehicle at any gain. `sr_zone_2`
-     * and `sr_zone_3` reach 1.6x and 1.1x their own spill, because in v14
-     * their brightest pixels are not the car — the energy-weighted
-     * centroid of each one's top 1% sits at v 0.33 and v 0.28, up on the
-     * ceiling, which is the lit fixture rather than the vehicle under it.
-     * No gain fixes a pass that puts its light somewhere else. Those two
-     * want re-aiming in the render.
+     * Every one of those is the v15 side fill, which is the answer to "only
+     * part of the car's top is lit". The four heads are at 5.6 m, offset
+     * 2.6 m fore and aft and 2.2 m across, aimed at mid-body: twenty-eight
+     * degrees off vertical, which is downlight. It lands on a roof, a
+     * bonnet and a boot lid and leaves the flanks, the shoulder line and
+     * the nose dark. Two collimated 0.9 m panels per car now rake the body
+     * from 3.5 m out at waist height, and every zone's linear car-box mean
+     * rose with them: zone 3 from 0.00002 to 0.0016, zone 4 from 0.0057 to
+     * 0.0303, zone 1 from 0.0255 to 0.0388.
+     *
+     * The note that used to sit here said `sr_zone_2` and `sr_zone_3` could
+     * not isolate their vehicle at any gain — 1.6x and 1.1x their own spill,
+     * because their brightest pixels were the lit fixture on the ceiling
+     * rather than the car under it — and that both wanted re-aiming in the
+     * render. The fill is that re-aiming. They now reach 2.5x and 2.3x, and
+     * their car-box means more than doubled, 0.097 -> 0.147 and 0.069 ->
+     * 0.140. Those two cars are visibly lit when selected for the first time.
+     *
+     * Zone 1 is the one that gives something up: 7.0x to 6.4x, car 0.423 to
+     * 0.384. It is the nearest and largest car in frame, so the share of its
+     * fill that overshoots onto open floor is counted as room spill, and the
+     * room cap binds harder than the extra light on the car repays. A 9% cut
+     * in peak for light that reaches the sills and the nose is the trade the
+     * client asked for.
+     *
+     * The spread angle is the whole trick, and the first attempt went
+     * without it. At Blender's default 180 degrees these panels sprayed most
+     * of their output past the car: zone 1 fell to 0.91x and zone 6 from
+     * 1189x to 54x in linear light, which is a vehicle circuit that lights
+     * the room. Collimated to 34 degrees, with the wattage cut by the
+     * sin^2 the narrower cone concentrates by, they cover the body and
+     * little else.
      */
-    sr_zone_1: 459.3,
-    sr_zone_2: 2123,
-    sr_zone_3: 14030,
-    sr_zone_4: 4263,
-    sr_zone_5: 23130,
-    sr_zone_6: 1490000,
+    sr_zone_1: 110.5,
+    sr_zone_2: 605.4,
+    sr_zone_3: 1123.9,
+    sr_zone_4: 1095.1,
+    sr_zone_5: 5402.6,
+    sr_zone_6: 11209.7,
 
-    sr_deco: 191.0,
-    sr_floor: 4.641,
-    sr_accent: 2.002,
-    sr_rgb: 7.172,
+    sr_deco: 179.6,
+    sr_floor: 4.6229,
+    sr_accent: 2.0182,
+    sr_rgb: 110.1,
   },
   /**
    * 0.20. Gain and exposure are one calibration — only their product
