@@ -690,27 +690,53 @@ for idx, (name, x, y, heading, paint, kind) in enumerate(CARS, start=1):
     # hard edge across a door panel reads as a second fixture rather than as
     # the car being lit.
     #
-    # The `spread` is the whole trick and the first attempt went without it.
-    # At Blender's default 180 degrees a panel this size three and a half
-    # metres from its subject sends most of its output past the car, and the
-    # measured result was a circuit that lit the room rather than the vehicle:
-    # zone 1's contrast fell from 62x to 0.91x and zone 6's from 1189x to 54x,
-    # measured as car-box mean over the mean outside all six boxes in linear
-    # light. Collimated to 34 degrees it covers the body and little else.
+    # Four numbers here were each got wrong once, and every wrong value is
+    # worth keeping written down, because each failure was invisible in the
+    # statistic being watched at the time.
     #
-    # The wattage is cut by the same factor the cone concentrates by. A
+    # `spread`, first left at Blender's default 180 degrees. A panel this size
+    # three and a half metres from its subject then sends most of its output
+    # past the car: zone 1's contrast fell from 62x to 0.91x and zone 6's from
+    # 1189x to 54x, measured as car-box mean over the mean outside all six
+    # boxes in linear light. That is a vehicle circuit lighting the room.
+    #
+    # The wattage, then cut only by the factor the cone concentrates by - a
     # Lambertian emitter restricted to half-angle a radiates sin^2(a) of the
-    # power it would over the full hemisphere, so holding radiance fixed means
-    # 115 * sin^2(17 deg) = 10. That keeps the fill at the share of the
-    # circuit it had when the side light was judged by eye - this is fill, and
-    # a car lit as brightly from the side as from above has no form left.
+    # power it would over the hemisphere, so 115 * sin^2(17 deg) = 10. That
+    # preserved the fill's contribution, which was the mistake: the
+    # contribution was already far too high. Isolation was fine and the paint
+    # was ruined. The red coupe's door blew to white and the graphite sedan
+    # washed from black to grey - saturation 0.373 -> 0.331 and 0.235 -> 0.195
+    # inside their own hotspot boxes. A fill that overpowers the paint has
+    # lost the thing the light was for.
+    #
+    # The size, 0.9 m, which at this distance is near enough a point: it put a
+    # two-metre hot circle on the door rather than a wash down the body.
+    #
+    # The height, 1.4 m, aimed at 0.8 m - level with the waist, so the light
+    # arrived at eighty degrees off vertical. Grazing a glossy flank that way
+    # is nearly all specular, and a specular highlight is the colour of the
+    # LAMP, not of the paint. Nothing clipped and the colour went anyway: the
+    # coupe's paint lost 44% of its redness, (R - max(G,B)) / R falling from
+    # 0.228 to 0.126 over its own body pixels, which is a red car reading
+    # pink. Raised to 2.3 m aimed at 0.9 m, about fifty degrees off vertical,
+    # the diffuse term carries the paint again and redness comes back to
+    # 0.196 with the flank still lit.
+    #
+    # What is here now is a 2.2 x 1.4 m panel at 50 degrees, 2.3 m up, and a
+    # fiftieth of the original power. It lifts the flanks, the sills and the
+    # nose off black and does nothing more. This is fill: a car lit as
+    # brightly from the side as from above has no form left, one lit harder
+    # than its paint can hold has no colour left, and one lit across the
+    # flank at a grazing angle loses the colour without even the warning of
+    # a blown highlight.
     for k, side in ((0, 3.5), (1, -3.5)):
         fx = x - math.sin(hdg) * side
         fy = y + math.cos(hdg) * side
-        fpos = Vector((fx, fy, 1.4)); ftgt = Vector((x, y, 0.8))
-        light(f"{g}_fill_{k}", "AREA", 10 if not under_mezz else 6,
+        fpos = Vector((fx, fy, 2.3)); ftgt = Vector((x, y, 0.9))
+        light(f"{g}_fill_{k}", "AREA", 2.3 if not under_mezz else 1.1,
               tuple(fpos + (ftgt - fpos).normalized() * 0.1), g,
-              target=tuple(ftgt), size=(0.9, 0.9), spread=34)
+              target=tuple(ftgt), size=(2.2, 1.4), spread=50)
 
 # ---------------------------------------------------------------- mezzanine
 mx0, mx1, my0, my1, mz = MEZZ["x0"], MEZZ["x1"], MEZZ["y0"], MEZZ["y1"], MEZZ["z"]

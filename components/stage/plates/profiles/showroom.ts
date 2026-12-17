@@ -75,13 +75,13 @@ import type { PlateProfile } from "../profile";
  */
 export const SHOWROOM_PROFILE: PlateProfile = {
   gain: {
-    sr_general: 50.98,
-    sr_linear: 11.413,
+    sr_general: 50.956,
+    sr_linear: 11.412,
 
-    sr_spot: 347.0,
-    sr_track: 406.0,
-    sr_tunable: 4.8575,
-    sr_arch: 2.8394,
+    sr_spot: 351.2,
+    sr_track: 405.6,
+    sr_tunable: 4.8565,
+    sr_arch: 2.8391,
 
     /**
      * Six four-head circuits, solved on the car and then on the room.
@@ -93,24 +93,59 @@ export const SHOWROOM_PROFILE: PlateProfile = {
      * put visible 8-bit banding in the floor, and — the red coupe's spots
      * bouncing red light off red paint — turned the entire showroom pink.
      *
-     * Each gain here is the lower of two measurements, with the noise gate
-     * below already applied:
+     * Each gain here is the lowest of three measurements, with the noise
+     * gate below already applied:
      *
-     *   the car   the circuit alone at full reads a mean of 0.45 inside
-     *             its own hotspot box, +/-8% of the frame
-     *   the room  the same circuit puts no more than 0.06 on everything
-     *             outside all six boxes
+     *   the car    the circuit alone at full reads a mean of 0.45 inside
+     *              its own hotspot box, +/-8% of the frame
+     *   the room   the same circuit puts no more than 0.06 on everything
+     *              outside all six boxes
+     *   the paint  no more than 10% of that box is clipped - any channel
+     *              over 0.99 - with the circuit alone at full
      *
      * Whichever binds first wins, because a vehicle circuit that lights
-     * the room is not doing its job however bright the car gets.
+     * the room is not doing its job however bright the car gets, and one
+     * that overpowers the paint is not either.
      *
-     *   zone  gain       car box  room   contrast  binds on
-     *   1     110.5      0.384    0.060  6.4x      room
-     *   2     605.4      0.147    0.060  2.5x      room
-     *   3     1123.9     0.140    0.060  2.3x      room
-     *   4     1095.1     0.286    0.060  4.8x      room
-     *   5     5402.6     0.450    0.042  10.7x     car
-     *   6     11209.7    0.450    0.006  73.6x     car
+     * The third rule is new, and it is the one the first two were missing.
+     * A box MEAN cannot see clipping. While the four heads lit only the
+     * roof of a car, a mean of 0.45 meant a handful of very bright pixels
+     * on a mostly dark box and the difference never mattered. With the
+     * side fill lighting the whole flank, that same mean is reached with
+     * much more of the bodywork at white - and clipped paint has no
+     * colour. Clipped red reads pink and clipped graphite reads grey,
+     * which is exactly what the client saw and reported. Measured alone
+     * at full, the red coupe went from 12.9% of its box clipped to 22.8%
+     * while every isolation figure improved, so nothing in the old rule
+     * could have caught it.
+     *
+     * 10% is set so every car lands at or below what the shipped top-lit
+     * set managed: silver 18.1%, graphite 2.3%, green SUV 0.0%, red
+     * 12.9%, white saloon 10.8%, graphite saloon 30.7%. In the composite
+     * Open scene at the authored 85% it holds, and it still holds at the
+     * 100% that Vehicle Presentation and Delivery put on the selected car:
+     *
+     *   car             shipped @85   now @85   shipped @100   now @100
+     *   silver             23.9%        9.9%       27.8%        14.3%
+     *   graphite            8.0%        4.5%       10.4%         5.6%
+     *   green SUV           6.0%        7.0%        6.1%         8.2%
+     *   red                18.0%       13.2%       21.8%        15.6%
+     *   white saloon       28.6%       16.0%       35.0%        18.9%
+     *   graphite saloon    35.9%       12.5%       40.5%        19.0%
+     *
+     * Saturation inside the same boxes is held, which is the other half of
+     * the point - an unclipped car can still be a washed-out one. At 85%:
+     * silver 0.169 -> 0.167, graphite 0.242 -> 0.227, green SUV 0.233 ->
+     * 0.219, red 0.360 -> 0.358, white saloon 0.235 -> 0.239, graphite
+     * saloon 0.235 -> 0.220.
+     *
+     *   zone  gain     car box  room   contrast  clip   binds on
+     *   1     123.2    0.356    0.060  6.0x      7.5%   room
+     *   2     664.8    0.120    0.060  2.1x      2.1%   room
+     *   3     1845.2   0.165    0.060  2.8x      1.9%   room
+     *   4     436.7    0.227    0.029  7.9x      9.7%   paint
+     *   5     2763.2   0.332    0.019  17.8x     9.7%   paint
+     *   6     4762.5   0.415    0.004  117.3x   10.2%   paint
      *
      * Every one of those is the v15 side fill, which is the answer to "only
      * part of the car's top is lit". The four heads are at 5.6 m, offset
@@ -130,32 +165,52 @@ export const SHOWROOM_PROFILE: PlateProfile = {
      * their car-box means more than doubled, 0.097 -> 0.147 and 0.069 ->
      * 0.140. Those two cars are visibly lit when selected for the first time.
      *
-     * Zone 1 is the one that gives something up: 7.0x to 6.4x, car 0.423 to
-     * 0.384. It is the nearest and largest car in frame, so the share of its
+     * Zone 1 is the one that gives something up: 7.0x to 6.0x, car 0.423 to
+     * 0.356. It is the nearest and largest car in frame, so the share of its
      * fill that overshoots onto open floor is counted as room spill, and the
-     * room cap binds harder than the extra light on the car repays. A 9% cut
-     * in peak for light that reaches the sills and the nose is the trade the
-     * client asked for.
+     * room cap binds harder than the extra light on the car repays. Peak
+     * brightness for light that reaches the sills and the nose, and for a
+     * bonnet that no longer blows out, is the trade the client asked for.
      *
-     * The spread angle is the whole trick, and the first attempt went
-     * without it. At Blender's default 180 degrees these panels sprayed most
+     * The fill took three passes to get right, and both wrong versions
+     * looked fine in the statistic being watched at the time.
+     *
+     * Left at Blender's default 180-degree spread, the panels sprayed most
      * of their output past the car: zone 1 fell to 0.91x and zone 6 from
-     * 1189x to 54x in linear light, which is a vehicle circuit that lights
-     * the room. Collimated to 34 degrees, with the wattage cut by the
-     * sin^2 the narrower cone concentrates by, they cover the body and
-     * little else.
+     * 1189x to 54x in linear light, which is a vehicle circuit lighting the
+     * room. Caught by the isolation figures.
+     *
+     * Collimated to 34 degrees but still at a 0.9 m source and a wattage cut
+     * only by the sin^2 the cone concentrates by, isolation came out better
+     * than it had ever been - and the paint was ruined. A 0.9 m source at
+     * 3.5 m is near enough a point, so it put a two-metre hot circle on the
+     * door rather than a wash down the body. Nothing in the isolation rule
+     * looks at a car's own pixels, so nothing objected. The client did.
+     *
+     * Broadened and dimmed until nothing clipped, and the colour went
+     * anyway. The panels sat at 1.4 m aimed at 0.8 m, which arrives at
+     * eighty degrees off vertical; grazing a glossy flank that way is nearly
+     * all specular, and a specular highlight is the colour of the lamp, not
+     * of the paint. The coupe's redness - (R - max(G,B)) / R over its own
+     * body pixels - fell from 0.228 to 0.126 with the clip rule satisfied.
+     * A red car reading pink, and no statistic here could see it.
+     *
+     * What ships is a 2.2 x 1.4 m panel at 50 degrees, raised to 2.3 m and
+     * aimed at 0.9 m so the diffuse term carries the paint again, at a
+     * fiftieth of the original power, with the paint rule above to keep it
+     * honest. Redness comes back to 0.204 against the top-lit set's 0.228.
      */
-    sr_zone_1: 110.5,
-    sr_zone_2: 605.4,
-    sr_zone_3: 1123.9,
-    sr_zone_4: 1095.1,
-    sr_zone_5: 5402.6,
-    sr_zone_6: 11209.7,
+    sr_zone_1: 123.2,
+    sr_zone_2: 664.8,
+    sr_zone_3: 1845.2,
+    sr_zone_4: 436.7,
+    sr_zone_5: 2763.2,
+    sr_zone_6: 4762.5,
 
-    sr_deco: 179.6,
-    sr_floor: 4.6229,
-    sr_accent: 2.0182,
-    sr_rgb: 110.1,
+    sr_deco: 179.8,
+    sr_floor: 4.6227,
+    sr_accent: 2.0154,
+    sr_rgb: 110.3,
   },
   /**
    * 0.20. Gain and exposure are one calibration — only their product
