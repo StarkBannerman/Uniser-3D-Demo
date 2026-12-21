@@ -12,16 +12,31 @@ import type { PlateProfile } from "../profile";
  * against the same targets the restaurant uses: night glass median
  * 0.03-0.12, and daytime glass mean 0.65-0.80.
  *
- * One correction worth recording, because this header used to claim it.
- * `ca_tunable` is *not* anchored at 0.25 and never was. On the v15 plates
- * the shipped gain of 35.1 put it at 0.1502 alone at full, and on v16 the
- * same gain reads 0.1187 — the lens glow came out of that layer and the
- * converter's scale went 7.47 to 6.22 with it. The lobby's brightness has
- * always been set by its scene table rather than by a single-circuit
- * anchor, which the exterior gains below already said out loud. So the
- * gain here is solved to reproduce what v15 put on screen, 51.26, and the
- * seven scenes land within 6.4% of where they were. Anchoring at a true
- * 0.25 would need 134 and would roughly double every scene in the room.
+ * `ca_tunable` is anchored at 0.25 now, which is 134, and that is a
+ * reversal of what this header argued for two revisions.
+ *
+ * The old reasoning: the gain was solved to reproduce what v15 put on
+ * screen, 51.26, on the grounds that "the lobby's brightness has always
+ * been set by its scene table rather than by a single-circuit anchor".
+ * The number it rejected was this one — the header even computed it, and
+ * said anchoring there "would roughly double every scene in the room" as
+ * though that settled it.
+ *
+ * It did not settle it, because nobody had asked whether the room was
+ * bright enough. The client did: in the morning scene, with the lights
+ * on, the light impact was not showing at ground level. `ca_tunable` is
+ * the circuit that does the floor — alone at full it reads 0.288 there
+ * against 0.045 on the ceiling, 86.6% of its visible effect below waist
+ * height — so it is the right circuit to answer that with, and reproducing
+ * an older render is not a reason to keep a room under-lit.
+ *
+ * Measured across all seven scenes, the move costs nothing: clipping goes
+ * 0.35% to 0.37% in Morning, 4.11% to 4.13% in Day, 0.13% to 0.19% at
+ * Night. The clipped pixels in Day and Welcome are the glazing and were
+ * always there. The floor gains 10-24% depending on the scene, and with
+ * the daylight-harvesting floor raised alongside it (see `ca-daylight` in
+ * the space file, which was the larger half of the problem) the Morning
+ * marble goes 0.340 to 0.497.
  *
  * `ca_deco` stays at 6.4 and is the one circuit meant to change. v16 lights
  * every candle on the chandelier, puts a sparkle inside each crystal tier
@@ -40,7 +55,7 @@ import type { PlateProfile } from "../profile";
  */
 export const LOBBY_PROFILE: PlateProfile = {
   gain: {
-    ca_tunable: 51.26,
+    ca_tunable: 134,
     ca_arch: 3.6,
     ca_deco: 6.4,
     ca_feature: 7.9,
@@ -143,13 +158,21 @@ export const LOBBY_PROFILE: PlateProfile = {
   /**
    * The two circuits that are fixed warm white and whose plates are not.
    *
-   * `ca_cove`, `ca_deco`, `ca_accent` and `ca_feature` were rendered with
-   * their colour in them and are left alone above. These two came out
-   * neutral, so they need the 2700 K the sheet specifies — and they need it
-   * stated, because a dimmer-only fixture's state carries the engine's
-   * default 3000 K and tinting by that is tinting by an accident.
+   * `ca_cove`, `ca_deco`, `ca_accent` and `ca_feature` are left alone
+   * above — not because a lamp colour is baked into them, but because what
+   * is baked in is the SUBJECT's colour. Measured off the plates, accent
+   * reads R/G 0.64 and feature reads B/G 1.99: that is the planting and
+   * the water wall, not a lamp. Tinting those by a fixture CCT turns a
+   * blue water feature orange.
+   *
+   * These two came out neutral, so they need the colour the sheet
+   * specifies — and they need it stated, because a dimmer-only fixture's
+   * state carries the engine's default 3000 K and tinting by that is
+   * tinting by an accident. 3000 K, not the 2700 K this file used to
+   * claim the sheet asked for: the client's own CCT-by-circuit sheet has
+   * `ca_arch` (linears, pillars) and `ca_facade` both at fixed 3000 K.
    */
-  fixedTint: { ca_arch: 2700, ca_facade: 2700 },
+  fixedTint: { ca_arch: 3000, ca_facade: 3000 },
   rgbwLayers: [],
   colourBus: null,
 };

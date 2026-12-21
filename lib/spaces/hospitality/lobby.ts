@@ -100,7 +100,7 @@ export const lobby: Space = {
       pitch:
         "Seventy-eight recessed heads across the lobby, reception and lounge, 2700 K to 6500 K. The only circuit here whose colour moves, and it moves for one reason: at eleven in the morning it has to agree with a wall of glass, and at eleven at night it has to agree with a chandelier.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 6500 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 78,
       wattsEach: 13,
       lumensEach: 1400,
@@ -283,7 +283,7 @@ export const lobby: Space = {
       fadeMs: 2000,
       daylight: { day_sky: 70, day_morning: 100, day_midday: 0, day_evening: 0, sky: 0 },
       targets: {
-        "ca-tunable": { on: true, level: 70, cct: 4300, sat: 0 },
+        "ca-tunable": { on: true, level: 100, cct: 3500, sat: 0 },
         "ca-arch": { on: true, level: 50 },
         "ca-cove": { on: true, level: 85 },
         "ca-deco": { on: true, level: 30 },
@@ -301,11 +301,11 @@ export const lobby: Space = {
       name: "Day",
       icon: "☀",
       blurb:
-        "The middle of the day, with the glass carrying the room. The leanest scene in the building: the decoratives are off entirely and the downlights are at half, because anything more is light nobody asked for against a wall of daylight.",
+        "The middle of the day, with the glass carrying the room. The leanest scene in the building, and the saving is the automation's rather than the author's: the decoratives are off entirely, and the downlights command full and have a quarter of it trimmed straight back by daylight harvesting. The rows over reception and the back of the lounge keep it, because no daylight reaches them.",
       fadeMs: 2000,
       daylight: { day_sky: 100, day_morning: 0, day_midday: 100, day_evening: 0, sky: 0 },
       targets: {
-        "ca-tunable": { on: true, level: 80, cct: 5500, sat: 0 },
+        "ca-tunable": { on: true, level: 100, cct: 4000, sat: 0 },
         "ca-arch": { on: true, level: 50 },
         "ca-cove": { on: true, level: 85 },
         "ca-deco": { on: true, level: 20 },
@@ -344,7 +344,7 @@ export const lobby: Space = {
           holdMs: 2300,
           daylight: { day_sky: 100, day_morning: 0, day_midday: 100, day_evening: 0, sky: 0 },
           targets: {
-            "ca-tunable": { on: true, level: 50, cct: 5500, fadeMs: 1000, sat: 0 },
+            "ca-tunable": { on: true, level: 50, cct: 4000, fadeMs: 1000, sat: 0 },
             "ca-arch": { on: true, level: 30, fadeMs: 1000 },
             "ca-cove": { on: true, level: 40, fadeMs: 1000 },
             "ca-deco": { on: false, fadeMs: 1000 },
@@ -552,16 +552,44 @@ export const lobby: Space = {
       deviceIds: ["ca-tunable"],
       targetLux: 300,
       /**
-       * A high floor, because this room is deeper than its glazing.
+       * A high floor, because this room is deeper than its glazing, and
+       * because in daylight this number IS the scene.
        *
-       * At 15 the rule trimmed the downlights from the Day scene's 80 to
-       * their floor at one in the afternoon, which is the correct answer
-       * for a seat by the glass and the wrong one for a lobby forty metres
-       * deep — measured, it took the whole cool component out of the scene
-       * and Day rendered warmer and dimmer than Morning. 55 is still a
-       * visible saving against 80 and leaves the scene its character.
+       * `trim` is `daylightLux / targetLux` clamped to 1, so against a
+       * twenty-one metre wall of glass it saturates: every daylight scene
+       * lands on `minLevel` exactly, whatever it was authored at. Morning
+       * is written as 70 and Day as 80, and before this both settled to
+       * 55. Nobody was ever seeing the authored level.
+       *
+       * That is what the client was looking at when he said the light
+       * impact was not showing at ground level. `ca-tunable` is the circuit
+       * that does the floor — 86.6% of its output lands there against 4.5%
+       * on the ceiling — and the automation was holding it at its minimum
+       * in exactly the two scenes he was judging.
+       *
+       * 80, because one circuit has to stand for rows of fixtures in very
+       * different daylight. The glazing is on one long side of a lobby
+       * forty metres deep; the perimeter downlights genuinely should trim
+       * hard at noon and the ones over reception and the back of the lounge
+       * never see daylight at all. A real scheme zones them and dims only
+       * the perimeter. With a single circuit, the floor has to represent
+       * the rows that never get to harvest anything.
+       *
+       * At 15 the rule took the whole cool component out of Day and it
+       * rendered warmer and dimmer than Morning. 55 fixed that and was
+       * still too low to read.
+       *
+       * 75, and the two daylight scenes now command 100 rather than 70 and
+       * 80. That pairing matters: the rule skips any fixture whose
+       * commanded level is already at or below the floor, so raising the
+       * floor above the authored levels would have left Daylight
+       * Harvesting switched on in the UI and doing nothing at all in the
+       * only scenes it exists for. Commanding full and giving a quarter
+       * back is also the better demonstration — the scene asks for what
+       * the room needs and the building decides what it draws, which is
+       * the argument for the rule in the first place.
        */
-      minLevel: 55,
+      minLevel: 75,
     },
     {
       id: "ca-circadian",
@@ -574,9 +602,9 @@ export const lobby: Space = {
       curve: [
         { min: 0, cct: 2700 },
         { min: 360, cct: 4000 },
-        { min: 600, cct: 5500 },
-        { min: 840, cct: 5500 },
-        { min: 1020, cct: 4200 },
+        { min: 600, cct: 4000 },
+        { min: 840, cct: 4000 },
+        { min: 1020, cct: 3800 },
         { min: 1200, cct: 3000 },
         { min: 1380, cct: 2700 },
       ],
