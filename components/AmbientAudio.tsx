@@ -52,6 +52,14 @@ export function AmbientAudio() {
   const volume = st?.volume ?? 0;
   const source = st?.source ?? "";
   const spaceId = space?.id ?? "";
+  /**
+   * Which bed each source names, where the name is not the filename.
+   *
+   * Stringified for the dependency array: the map is a fresh object on
+   * every render, so passing it straight in re-runs the effect on every
+   * store tick and restarts the loop from its head several times a second.
+   */
+  const sourceFilesKey = device?.sourceFiles ? JSON.stringify(device.sourceFiles) : "";
 
   /**
    * Whether the context exists yet, as STATE and in the effects' deps.
@@ -94,8 +102,12 @@ export function AmbientAudio() {
   // are files to choose between.
   useEffect(() => {
     if (!audioReady() || !on || !spaceId || !source) return;
-    void useAmbientSource(spaceId, source);
-  }, [armed, on, spaceId, source]);
+    void useAmbientSource(
+      spaceId,
+      source,
+      sourceFilesKey ? (JSON.parse(sourceFilesKey) as Record<string, string>) : undefined,
+    );
+  }, [armed, on, spaceId, source, sourceFilesKey]);
 
   useEffect(() => {
     if (!audioReady()) return;

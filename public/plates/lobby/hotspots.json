@@ -40,6 +40,34 @@
       "u": 0.2311,
       "v": 0.5735,
       "visible": true
+    },
+    "speakers": {
+      "u": 0.6266,
+      "v": 0.2099,
+      "visible": true
     }
+  },
+  "curtain": {
+    "quad": [
+      [
+        1.0965,
+        0.7726
+      ],
+      [
+        0.742,
+        0.5908
+      ],
+      [
+        0.742,
+        0.3375
+      ],
+      [
+        1.0965,
+        -0.9741
+      ]
+    ],
+    "order": "near-sill, far-sill, far-head, near-head",
+    "travel": "drop",
+    "pad": 0.02
   }
 }

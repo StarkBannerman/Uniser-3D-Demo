@@ -176,8 +176,14 @@ export function sourceSlug(name: string): string {
  * own. Nothing at all leaves the synthesised pad, which is why the demo
  * still works on a laptop with no network and nothing downloaded.
  */
-export function audioCandidates(spaceId: string, source: string): string[] {
+export function audioCandidates(
+  spaceId: string,
+  source: string,
+  files?: Record<string, string>,
+): string[] {
+  const named = files?.[source];
   return [
+    ...(named ? [`/audio/${sourceSlug(named)}.mp3`] : []),
     `/audio/${sourceSlug(source)}.mp3`,
     `/audio/${sourceSlug(spaceId)}.mp3`,
     "/audio/default.mp3",
@@ -233,12 +239,13 @@ function stopFile(): void {
 export async function useAmbientSource(
   spaceId: string,
   source: string,
+  files?: Record<string, string>,
 ): Promise<string | null> {
   if (!ctx || !fileGain || !synthGain) return null;
   const key = `${spaceId}/${source}`;
   wanted = key;
 
-  for (const url of audioCandidates(spaceId, source)) {
+  for (const url of audioCandidates(spaceId, source, files)) {
     const buf = await load(url);
     if (wanted !== key) return null;          // a newer request overtook this one
     if (!buf) continue;

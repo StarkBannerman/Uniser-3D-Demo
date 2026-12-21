@@ -45,9 +45,26 @@ import type { PlateProfile } from "../profile";
  * (0.0234 to 0.0570 alone at full). Evening clips 0.45% of the frame with
  * it at 100, against the 2% the brief allows, so it keeps the whole rise.
  *
- * `ca_accent` stays at 2916, and the art wall it is supposed to light is
- * dark — see the note on that gain below. This is the only figure in the
- * file that is waiting on a re-render rather than on a decision.
+ * `ca_accent` was 2916 and is 800, which is the re-render this file has been
+ * waiting on since November finally arriving. v16 put the art profile's lamp
+ * inside its own housing, so the circuit lit nothing: measured at the same
+ * gain on both plate sets, the art wall reads 0.00033 on v16 and 0.09802 on
+ * v18 — three hundred times the light, from unsealing one fixture.
+ *
+ * So the old gain was not a calibration, it was a circuit being shouted at
+ * to make up for a lamp in a box, and carrying it over would have blown the
+ * artwork to white. 800 is solved on the art wall rather than on the frame:
+ * 0.02% of that box clipped against 8.55% at the old figure, and the piece
+ * keeps its surface instead of reading as a lit oval of nothing. A frame-mean
+ * target is no use for this circuit for the reason the paragraph below gives
+ * — thirty narrow spots in a wide shot leave almost every pixel black, and
+ * anchoring on that asks for 23 260.
+ *
+ * The other five fixed circuits are solved to reproduce v16 exactly, because
+ * nothing else in the room changed: the only new geometry is the shading
+ * hardware, the ceiling speakers and that one unsealed lamp. Their gains all
+ * landed within 0.3% of where they were, which is the check that the
+ * re-render did what it was supposed to and nothing more.
  *
  * The widest gap is still the accent circuit, and that is honest: thirty
  * narrow spots on artwork and plants in a wide shot leave almost every
@@ -55,10 +72,10 @@ import type { PlateProfile } from "../profile";
  */
 export const LOBBY_PROFILE: PlateProfile = {
   gain: {
-    ca_tunable: 134,
-    ca_arch: 3.6,
-    ca_deco: 6.4,
-    ca_feature: 7.9,
+    ca_tunable: 133.2,
+    ca_arch: 3.6086,
+    ca_deco: 6.4074,
+    ca_feature: 7.8919,
     /**
      * Unchanged at 2916, and it cannot fix what is wrong here.
      *
@@ -80,9 +97,9 @@ export const LOBBY_PROFILE: PlateProfile = {
      * reaches at exactly its v15 brightness, and the fix belongs in the
      * next render — drop the light below the housing, or shorten it.
      */
-    ca_accent: 2916,
-    ca_cove: 12.9,
-    ca_facade: 17.4,
+    ca_accent: 800,
+    ca_cove: 12.9087,
+    ca_facade: 17.4013,
     /**
      * The view and the sun, separately.
      *

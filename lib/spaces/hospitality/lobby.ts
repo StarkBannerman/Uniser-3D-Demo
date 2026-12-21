@@ -31,23 +31,56 @@ export const lobby: Space = {
   plates: {
     dir: "/plates/lobby",
     profile: "lobby",
+    /**
+     * The facade's other two states, and the two motors that drive them.
+     *
+     * Three complete renders of the same camera — glass clear, sheer
+     * across, blind down — because a covering is the one thing in a room
+     * that light cannot be summed around: it is an occluder, so its
+     * effect lands on every other circuit's plate rather than on a plate
+     * of its own.
+     *
+     * One device, two layers, not two devices. The sim already keeps a
+     * `sheer` and a `blackout` position on a single shade and feeds them
+     * to the shader as two independent values, and both the panel and
+     * this renderer look up exactly one shade per space — so splitting
+     * them into two devices would mean changing both for nothing the
+     * client would see.
+     *
+     * No curtain quad in `hotspots.json`, so the sets crossfade rather
+     * than travelling. That is what six of the seven covered rooms in
+     * this project already do; the guest room is the exception. A wipe
+     * needs a quad that describes one opening, and this facade is
+     * forty-four metres of glass carrying two coverings of different
+     * heights — one rectangle cannot honestly describe both.
+     */
+    curtain: {
+      sheerDir: "/plates/lobby_sheer",
+      closedDir: "/plates/lobby_closed",
+      deviceId: "ca-shade",
+    },
     // The desk glow and the logo wall behind it are one circuit, so the
     // marker over reception opens the Feature control and says why.
     hotspotAliases: {
       reception: { deviceId: "ca-feature", label: "Reception & logo wall" },
       // Among the downlight grid, clear of the chandelier and the globes.
         /**
-         * Hand-placed, not projected. A speaker has no emitter and no
-         * light object, so the offline renderer will never give it a
-         * point however many times the room is rebuilt - `markerPoints`
-         * in PlateStage exists for exactly this. The position is clear
-         * ceiling picked off the still; re-measure it against the frame
-         * if the camera moves, or once real grilles are modelled.
+         * Projected now, not hand-placed, because there is finally
+         * something to project.
+         *
+         * This used to read "the position is clear ceiling picked off
+         * the still; re-measure it once real grilles are modelled". v18
+         * models them. The build script picks whichever grille lands
+         * nearest where the designer had put the marker and emits it as
+         * a hotspot, so the marker moved the last few pixels to meet a
+         * speaker rather than a speaker being dragged to wherever a
+         * screenshot was convenient. Re-read it off `hotspots.json` if
+         * the camera or the grille layout moves again.
          */
       speakers: {
         deviceId: "ca-music",
         label: "Ceiling speakers",
-        at: { u: 0.46, v: 0.075 },
+        at: { u: 0.6266, v: 0.2099 },
       },
     },
   },
@@ -199,6 +232,52 @@ export const lobby: Space = {
     },
 
     {
+      id: "ca-shade",
+      kind: "shade",
+      name: "Facade Shading",
+      zoneId: "ca-main",
+      productId: "uniser-curtain-track",
+      subsystem: "shades",
+      pitch:
+        "Two coverings on the glass and two motors, because they do different jobs and the client asked to run them separately. The sheer takes the whole eleven and a half metres and is about privacy and softening — it drops the frame's clipped highlights from 4.1% to 0.3% without taking the view away. The solar blind is a band to the upper transom at 7.6 m, leaves the clerestory clear, and is the one that actually cuts heat and glare: the glazing goes from 0.41 to 0.22 behind it.",
+      /**
+       * Two layers, and neither is the halfway point of the other.
+       *
+       * The guest room's sheer is the first half of one curtain's travel,
+       * so its card runs one slider that hands over from one track to the
+       * next. This is a different thing: a sheer and a solar blind on one
+       * facade, at different heights, doing different jobs, and the
+       * client asked for separate control of each. The engine has always
+       * stored the two positions independently — see `trackPositions` in
+       * PlateStage, which reads `sheer` and `blackout` off this one device
+       * and hands them to the shader as `curtain[0]` and `curtain[1]`.
+       * What changed for this room is the card, which now gives each
+       * layer its own slider instead of sequencing them.
+       */
+      layers: ["sheer", "blackout"],
+      independentLayers: true,
+      layerNames: { sheer: "Sheer", blackout: "Solar blind" },
+      presets: [
+        { label: "Clear", sheer: 0, blackout: 0, hint: "Both off the glass" },
+        { label: "Sheer", sheer: 100, blackout: 0, hint: "Softened, view kept" },
+        { label: "Shaded", sheer: 0, blackout: 100, hint: "Solar blind to the transom" },
+        { label: "Both", sheer: 100, blackout: 100, hint: "Sheer and blind together" },
+      ],
+      stoppable: true,
+      watts: 220,
+      /**
+       * Twelve seconds, which is the honest number for this elevation.
+       *
+       * The office's micro-blinds take eight over a single-height curtain
+       * wall. This is eleven and a half metres of sheer on a forty-four
+       * metre track; travel scales with distance and a motor that crossed
+       * it in four would be a stage curtain.
+       */
+      travelMs: 12000,
+      window: { x: 0.78, y: 0.1, w: 0.22, h: 0.72 },
+      draw: "both",
+    },
+    {
       id: "ca-ac",
       kind: "climate",
       name: "Air Conditioning",
@@ -221,6 +300,28 @@ export const lobby: Space = {
       pitch:
         "Distributed ceiling speakers through the lobby and lounge, carried on the same scenes as the light. A lobby is quiet enough that the music is part of the first impression, and a guest notices it stopping before they notice anything else.",
       sources: ["Lobby Ambient", "Morning", "Lounge Jazz", "Event Set"],
+      /**
+       * Which bed each source plays.
+       *
+       * This room named its sources after what a hotel would call them and
+       * the beds are named after the showroom they were bought for, so
+       * every button here fell through to the synthesised pad — the music
+       * device worked, the scenes carried a source and a level, and the
+       * speakers rang, but nothing a presenter could hear ever came out.
+       *
+       * Three of the four are a straight fit: Drone Ambient under the
+       * lobby, Future Downtempo Lounge over the seating, and the upbeat
+       * electronic bed for a function. Morning doubles up on the lounge
+       * track, which is the honest statement of a gap rather than a
+       * choice — a lighter breakfast bed is a sourcing job, not a code
+       * one, and `public/audio/README.md` says what to look for.
+       */
+      sourceFiles: {
+        "Lobby Ambient": "ambient",
+        Morning: "lounge",
+        "Lounge Jazz": "lounge",
+        "Event Set": "launch-set",
+      },
       hasScreen: false,
       ratedWatts: 380,
       glow: [],
@@ -290,6 +391,8 @@ export const lobby: Space = {
         "ca-feature": { on: true, level: 50 },
         "ca-accent": { on: true, level: 40 },
         "ca-facade": { on: false },
+        // low eastern sun at seven-thirty is exactly what a sheer is for, and the view is the thing a breakfast guest is looking at
+        "ca-shade": { sheer: 100, blackout: 0 },
         "ca-ac": { on: true, setpointC: 22, mode: "cool", fan: 2 },
         "ca-music": { source: "Morning", volume: 18 },
       },
@@ -312,6 +415,8 @@ export const lobby: Space = {
         "ca-feature": { on: true, level: 50 },
         "ca-accent": { on: true, level: 40 },
         "ca-facade": { on: false },
+        // midday is heat and glare, not privacy, so the blind does it and the sheer stays off the glass
+        "ca-shade": { sheer: 0, blackout: 100 },
         "ca-ac": { on: true, setpointC: 22, mode: "cool", fan: 2 },
         "ca-music": { source: "Lobby Ambient", volume: 16 },
       },
@@ -336,6 +441,8 @@ export const lobby: Space = {
        * absent, and the daylight starts where beat one puts it.
        */
       targets: {
+        // the glazing has to read as a view rather than a dark wall, which is this scene's whole argument
+        "ca-shade": { sheer: 0, blackout: 0 },
         "ca-ac": { on: true, setpointC: 22, mode: "cool", fan: 2 },
       },
       steps: [
@@ -422,6 +529,8 @@ export const lobby: Space = {
         "ca-feature": { on: true, level: 60 },
         "ca-accent": { on: true, level: 50 },
         "ca-facade": { on: true, level: 70 },
+        // the facade is lit for the street after midnight; covering it defeats the scene
+        "ca-shade": { sheer: 0, blackout: 0 },
         "ca-ac": { on: true, setpointC: 23, mode: "cool", fan: 1 },
         "ca-music": { source: "Lobby Ambient", volume: 14 },
       },
@@ -443,6 +552,8 @@ export const lobby: Space = {
         "ca-feature": { on: true, level: 100 },
         "ca-accent": { on: true, level: 80 },
         "ca-facade": { on: true, level: 100 },
+        // softened for arrival at any hour, with the view kept
+        "ca-shade": { sheer: 100, blackout: 0 },
         "ca-ac": { on: true, setpointC: 22, mode: "cool", fan: 3 },
         "ca-music": { source: "Lounge Jazz", volume: 26 },
       },
@@ -473,6 +584,8 @@ export const lobby: Space = {
         "ca-feature": { on: true, level: 100 },
         "ca-accent": { on: true, level: 100 },
         "ca-facade": { on: true, level: 100 },
+        // a function wants the lounge to be the room, not the car park
+        "ca-shade": { sheer: 100, blackout: 100 },
         "ca-ac": { on: true, setpointC: 21, mode: "cool", fan: 4 },
         "ca-music": { source: "Event Set", volume: 40 },
       },
@@ -514,6 +627,8 @@ export const lobby: Space = {
         "ca-feature": { on: true, level: 100 },
         "ca-accent": { on: true, level: 100 },
         "ca-facade": { on: true, level: 100 },
+        // housekeeping wants every surface visible, including the glass
+        "ca-shade": { sheer: 0, blackout: 0 },
         "ca-ac": { on: true, setpointC: 25, mode: "fan", fan: 1 },
         "ca-music": { on: false },
       },

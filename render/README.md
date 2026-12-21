@@ -79,7 +79,7 @@ highest version number in the author's working folder.
 |---|---|---|---|
 | Hotel Restaurant | `restaurant_build_v7i.py` | `--final`, `--daysky` | `restaurant` |
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
-| Hotel Lobby | `lobby_build_v15.py` | `--final` | `lobby` |
+| Hotel Lobby | `lobby_build_v18.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
 | Hotel Room | `room_build_v11.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v2.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
 | Office Workspace | `office_own_v2.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed` |
@@ -109,6 +109,14 @@ rail. Its own docstring is the changelog.
 
 The lesson generalises: a script that has rendered a shipped plate set
 belongs in this folder on the same commit as the plates, not afterwards.
+
+The lobby line said `lobby_build_v15.py` until 2026-12-21 and was two
+revisions stale. The shipped plates were v16's, rendered 26 November; v17 sat
+unrendered in this folder for most of a month with a real fix in it — v16 put
+the art profile's lamp inside its own housing, so `ca_accent` rendered the art
+wall black and needed a gain of 2916 to register at all. v18 is v17 plus the
+client's shading and the ceiling speakers, and it is the first lobby script to
+render three sets rather than one.
 
 `office_own_v2.py` is the script that produced the shipped office plates,
 confirmed against render timestamps. The author's folder also holds

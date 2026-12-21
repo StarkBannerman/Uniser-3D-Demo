@@ -152,6 +152,29 @@ export interface ShadeDevice extends DeviceBase {
    */
   presets?: { label: string; sheer?: number; blackout: number; hint?: string }[];
   /**
+   * Whether the two layers are controlled separately or in sequence.
+   *
+   * Left off, a two-track window is one curtain whose sheer is the first
+   * half of its travel: the card runs a single slider that holds the
+   * sheer until it is across and then hands over to the blackout, which
+   * is what the guest room's track actually does.
+   *
+   * Set, the layers are two different coverings that happen to share a
+   * window — the lobby's facade carries a full-height sheer and a solar
+   * blind to the transom, doing different jobs at different heights —
+   * and the card gives each its own slider. The engine needed nothing
+   * for this: `sheer` and `blackout` have always been stored and
+   * rendered independently, and only the card sequenced them.
+   */
+  independentLayers?: boolean;
+  /**
+   * What to call each layer, where "blackout" is not what it is.
+   *
+   * A solar shade is not a blackout and a card that calls it one is
+   * describing different hardware from the one quoted.
+   */
+  layerNames?: Partial<Record<ShadeLayerId, string>>;
+  /**
    * Whether the card offers Stop as well as the presets.
    *
    * Declared, like the presets, because only the space knows what is on
@@ -204,6 +227,21 @@ export interface ClimateDevice extends DeviceBase {
 export interface AvDevice extends DeviceBase {
   kind: "av";
   sources: string[];
+  /**
+   * Which bed each source plays, where the name is not the filename.
+   *
+   * `audioCandidates` derives a file from the source name, which is right
+   * when a room's sources were named after its own tracks and useless when
+   * they were not: the lobby asks for "Lobby Ambient" and "Lounge Jazz"
+   * and there is no `lobby-ambient.mp3`, so every button fell through to
+   * the synthesised pad.
+   *
+   * A map rather than four copies of the same mp3 under four names. The
+   * beds are 0.6-0.9 MB each and the lobby's four sources need three of
+   * them; duplicating bytes into the repo to satisfy a filename rule is
+   * the wrong half of the problem to fix.
+   */
+  sourceFiles?: Record<string, string>;
   /**
    * What to print under "Now playing", by source.
    *

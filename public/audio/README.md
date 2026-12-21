@@ -26,17 +26,33 @@ tracks where this is 2.9 MB.
 If you replace one, it only has to loop cleanly; everything else is the
 loader's problem.
 
-**The other music rooms are still on the pad** — the restaurant, lobby,
-cabin, office and living room name sources these files do not cover. A
-`default.mp3` would give all of them something; per-source files would give
-them their own.
+**The lobby plays these four too**, by name rather than by filename — see
+`sourceFiles` on its `ca-music` device:
+
+| Lobby source | Bed |
+|---|---|
+| Lobby Ambient | `ambient.mp3` |
+| Morning | `lounge.mp3` |
+| Lounge Jazz | `lounge.mp3` |
+| Event Set | `launch-set.mp3` |
+
+Morning doubles up on the lounge bed, and that is a gap stated rather than
+a choice: a lighter breakfast track is a sourcing job. Mapping beat copying
+— four more mp3s under four more names is 2.9 MB of duplicate bytes to
+satisfy a filename rule.
+
+**The restaurant, cabin, office and living room are still on the pad** —
+they name sources these files do not cover and have no `sourceFiles` map. A
+`default.mp3` would give all of them something; per-source files or a map
+would give them their own.
 
 ## Naming
 
-A room looks for three files in order and plays the first one it finds:
+A room looks for up to four files in order and plays the first it finds:
 
 | Looked for | Covers |
 |---|---|
+| `sourceFiles[source].mp3` | one button, named by the space |
 | `<source>.mp3` | one button — `launch-set.mp3`, `lounge-jazz.mp3` |
 | `<room>.mp3` | one room — `showroom.mp3`, `restaurant.mp3` |
 | `default.mp3` | everywhere else |

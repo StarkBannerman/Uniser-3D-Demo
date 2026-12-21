@@ -310,7 +310,9 @@ function Curtains() {
         moving
           ? "travelling…"
           : (here?.label.toLowerCase() ??
-            (twoTrack ? `sheer ${sheer}% · blackout ${blackout}%` : `${blackout}% down`))
+            (twoTrack
+              ? `${(shade.layerNames?.sheer ?? "sheer").toLowerCase()} ${sheer}% · ${(shade.layerNames?.blackout ?? "blackout").toLowerCase()} ${blackout}%`
+              : `${blackout}% down`))
       }
     >
       <div className="mb-2 flex gap-1">
@@ -380,18 +382,55 @@ function Curtains() {
           </div>
         </div>
       )}
-      <div className="mb-1 flex items-center justify-between text-[10px] text-shell-500">
-        <span>{liveName}</span>
-        <span className="tabular-nums text-shell-300">{position}%</span>
-      </div>
-      <Slider
-        value={position}
-        min={0}
-        max={100}
-        label={`${liveName} position`}
-        disabled={moving}
-        onChange={(v) => patch(shade.id, { [live]: v })}
-      />
+      {/**
+        * One slider, or one per layer.
+        *
+        * A curtain track whose sheer is the first half of its travel gets
+        * the hand-over slider above: holding the blackout while the sheer
+        * is still crossing would be a control for a motor that cannot
+        * move yet. Two coverings that share a window and nothing else get
+        * one each, because there is no order between them — the lobby's
+        * blind is useful with the sheer off the glass, and the sheer is
+        * useful with the blind up.
+        */}
+      {twoTrack && shade.independentLayers ? (
+        (["sheer", "blackout"] as const).map((layer) => {
+          const value = layer === "sheer" ? sheer : blackout;
+          const name =
+            shade.layerNames?.[layer] ?? (layer === "sheer" ? "Sheer" : "Blackout");
+          return (
+            <div key={layer} className="mb-2 last:mb-0">
+              <div className="mb-1 flex items-center justify-between text-[10px] text-shell-500">
+                <span>{name}</span>
+                <span className="tabular-nums text-shell-300">{value}%</span>
+              </div>
+              <Slider
+                value={value}
+                min={0}
+                max={100}
+                label={`${name} position`}
+                disabled={moving}
+                onChange={(v) => patch(shade.id, { [layer]: v })}
+              />
+            </div>
+          );
+        })
+      ) : (
+        <>
+          <div className="mb-1 flex items-center justify-between text-[10px] text-shell-500">
+            <span>{liveName}</span>
+            <span className="tabular-nums text-shell-300">{position}%</span>
+          </div>
+          <Slider
+            value={position}
+            min={0}
+            max={100}
+            label={`${liveName} position`}
+            disabled={moving}
+            onChange={(v) => patch(shade.id, { [live]: v })}
+          />
+        </>
+      )}
       <p className="mt-1.5 text-[10px] leading-relaxed text-shell-500">
         {moving
           ? "Motor running. The control is held until it arrives — the same lock a wall switch would have."
