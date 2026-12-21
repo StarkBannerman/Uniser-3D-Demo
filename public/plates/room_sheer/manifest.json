@@ -1,5 +1,5 @@
 {
-  "rev": "a1a9a42351e3",
+  "rev": "c0bc143f57db",
   "gamma": 5,
   "width": 1920,
   "height": 1080,
@@ -9,27 +9,27 @@
   ],
   "layers": {
     "day_sky": {
-      "scale": 1.902475,
+      "scale": 1.901953,
       "clipped_pct": 0
     },
     "rm_bath": {
-      "scale": 36.5625,
+      "scale": 36.600002,
       "clipped_pct": 0
     },
     "rm_bedside": {
-      "scale": 2.559375,
-      "clipped_pct": 0.001
+      "scale": 2.905977,
+      "clipped_pct": 0.003
     },
     "rm_cove": {
-      "scale": 11.182048,
-      "clipped_pct": 0.002
+      "scale": 12.225,
+      "clipped_pct": 0
     },
     "rm_deco": {
-      "scale": 11.880832,
+      "scale": 11.90625,
       "clipped_pct": 0
     },
     "rm_dnd": {
-      "scale": 7.439063,
+      "scale": 7.440869,
       "clipped_pct": 0
     },
     "rm_entry": {
@@ -37,19 +37,19 @@
       "clipped_pct": 0
     },
     "rm_night": {
-      "scale": 10.203195,
+      "scale": 10.212622,
       "clipped_pct": 0
     },
     "rm_reading": {
-      "scale": 4.916386,
-      "clipped_pct": 0.004
+      "scale": 4.925805,
+      "clipped_pct": 0.003
     },
     "rm_service": {
-      "scale": 5.384306,
+      "scale": 5.361952,
       "clipped_pct": 0
     },
     "rm_tunable": {
-      "scale": 6.145313,
+      "scale": 6.140625,
       "clipped_pct": 0
     },
     "rm_wardrobe": {
@@ -61,15 +61,15 @@
       "clipped_pct": 0
     },
     "day_morning": {
-      "scale": 1.207371,
+      "scale": 1.207368,
       "clipped_pct": 0.003
     },
     "day_midday": {
-      "scale": 0.712471,
+      "scale": 0.712907,
       "clipped_pct": 0
     },
     "day_evening": {
-      "scale": 0.298613,
+      "scale": 0.30056,
       "clipped_pct": 0.003
     }
   }

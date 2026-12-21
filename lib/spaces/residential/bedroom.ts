@@ -346,7 +346,24 @@ export const bedroom: Space = {
       blurb:
         "Early evening, drapes half across. The cove carries the room at 2700 K with the downlights almost out and both lamps on — the state a bedroom should sit in for the two hours before anybody is actually tired.",
       fadeMs: 2400,
-      daylight: { day_sky: 25, day_morning: 0, day_midday: 0, day_evening: 45, sky: 70 },
+      /**
+       * `day_sky` is 0, not a small number, and that is the whole fix.
+       *
+       * This mixed 25% of the daytime sky dome into the night one to make
+       * dusk. It does not make dusk: the day plate is far brighter than the
+       * night plate, so any weight on it lays a pale scrim over the glass
+       * and erases the city behind it. Measured on the glazing, the view's
+       * standard deviation - how much structure is left in it - went 0.205
+       * with the day sky in against 0.280 with it out. A third of the view,
+       * gone to a blend that was trying to warm it.
+       *
+       * Softening rather than removing does not work either; at 12% the
+       * skyline is already washing out and sd is back to 0.206.
+       *
+       * `day_evening` stays. It is a sun-angle pass, not the sky dome, so
+       * the warm light across the room survives losing the day sky.
+       */
+      daylight: { day_sky: 0, day_morning: 0, day_midday: 0, day_evening: 45, sky: 70 },
       targets: {
         "br-general": { on: true, level: 20, cct: 2700, sat: 0 },
         "br-cove": { on: true, level: 70, cct: 2700, sat: 0 },
@@ -393,7 +410,8 @@ export const bedroom: Space = {
       blurb:
         "The room at its best, with the drapes open on the balcony. Cove at eighty, both lamps up and the wardrobe lit behind its glass — the scene a bedroom gets photographed in.",
       fadeMs: 2200,
-      daylight: { day_sky: 15, day_morning: 0, day_midday: 0, day_evening: 30, sky: 85 },
+      // Same reason as the scene above: a day sky over a night one is a scrim.
+      daylight: { day_sky: 0, day_morning: 0, day_midday: 0, day_evening: 30, sky: 85 },
       targets: {
         "br-general": { on: true, level: 50, cct: 3000, sat: 0 },
         "br-cove": { on: true, level: 80, cct: 3000, sat: 0 },

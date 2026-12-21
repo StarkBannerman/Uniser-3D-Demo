@@ -3,7 +3,32 @@ import type { PlateProfile } from "../profile";
 /**
  * The hotel guest room's calibration.
  *
- * Re-derived against the v12 plates, November 2026.
+ * Re-derived against the v12 plates, November 2026; re-solved against the
+ * v13 plates, December 2026.
+ *
+ * v13 moved one fixture. The client asked for the wash on the marble behind
+ * the bed to throw from the bottom up instead of from the ceiling down, so
+ * the concealed slot above it is gone and the fitting sits on top of the
+ * headboard, which now stands 60 mm off the wall to give it a shadow gap.
+ *
+ * Every gain below is solved to reproduce exactly what the v12 set put on
+ * screen, circuit alone at full with daylight off, which is what keeps this
+ * a change of DIRECTION rather than a change of level riding in behind one.
+ * Eight of the eleven landed within 0.5% of where they were — that is the
+ * check that nothing else moved. `rm_cove` went 53.07 to 150.7 because its
+ * fixture is a shorter throw over the same width and the plate decodes
+ * dimmer per watt; at that gain its frame mean, its peak and its clipping
+ * are all within a hundredth of the old set's — 0.2610, 0.9312 and 6.34%
+ * against 0.2610, 0.9310 and 6.47%. `rm_bedside` moved 14.9%, which is the
+ * headboard's 60 mm showing up on the circuit nearest to it.
+ *
+ * One thing worth knowing before any future re-render of this room, and
+ * written up at length in `render/README.md`: the shipped v12 plates were
+ * made by a script that was never committed, and that file's table named
+ * v11. Rendering from v11 produced a room whose `rm_tunable` scale was
+ * 30.99 against the shipped 6.15, and installing it would have thrown this
+ * whole 0.25 anchor away. v13 reproduces it at 6.1453. Compare converter
+ * scales before trusting a script.
  *
  * Derived by `scripts/measure-plates.py --gains`, anchored so `rm_tunable`
  * alone at full reads about 0.25 mean display luminance, and spread across
@@ -50,15 +75,15 @@ import type { PlateProfile } from "../profile";
  */
 export const ROOM_PROFILE: PlateProfile = {
   gain: {
-    rm_tunable: 602.8,
-    rm_entry: 396.2,
-    rm_bedside: 87.65,
-    rm_reading: 465.7,
-    rm_cove: 53.07,
-    rm_bath: 23.57,
-    rm_wardrobe: 8.843,
-    rm_deco: 14.46,
-    rm_night: 15.14,
+    rm_tunable: 603.2,
+    rm_entry: 396.9,
+    rm_bedside: 100.7,
+    rm_reading: 453.4,
+    rm_cove: 150.7,
+    rm_bath: 23.547,
+    rm_wardrobe: 8.8616,
+    rm_deco: 14.4067,
+    rm_night: 15.131,
     /**
      * The two door indicators, and they are on the lumen line like
      * everything else.
@@ -74,8 +99,8 @@ export const ROOM_PROFILE: PlateProfile = {
      * 0.199 to 0.620 in Housekeeping with the curtains back at midday. The
      * honest number was already the right one.
      */
-    rm_dnd: 18.95,
-    rm_service: 8.156,
+    rm_dnd: 18.9326,
+    rm_service: 8.1692,
 
     /**
      * The view, and the sun on top of it.

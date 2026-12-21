@@ -333,6 +333,23 @@ export const living: Space = {
       blurb:
         "Walking in. Everything on and nothing at full — seventy on the ceiling and the cove, the pendants and the accents behind them, drapes open on the balcony and something quiet on the speakers. The state a living room should be in when the front door opens.",
       fadeMs: 2200,
+      /**
+       * `day_sky` stays IN here, where the guest room and the bedroom had
+       * it taken out.
+       *
+       * Same blend, opposite result, because the two windows look at
+       * different things. The guest room is twenty floors up over a city:
+       * the day sky there is a pale scrim that erases a skyline, and
+       * removing it gave back 39% of the view's structure. This window
+       * opens onto a balcony and a wall of planting, and the sky is the
+       * only thing in it carrying depth and an hour of the day. Taken out,
+       * the glass reads as a green hedge in flat daylight - measured, the
+       * view lost 23% of its structure rather than gaining any.
+       *
+       * The rule is not "never mix the two skies". It is that a day sky
+       * over a night one is a scrim wherever the view is the subject, and
+       * the sky itself is the subject here.
+       */
       daylight: { day_sky: 25, day_morning: 0, day_midday: 0, day_evening: 50, sky: 70 },
       targets: {
         "lv-general": { on: true, level: 70, cct: 3500, sat: 0 },
@@ -357,6 +374,7 @@ export const living: Space = {
       blurb:
         "Two people and a book. The ceiling drops to a quarter, the cove carries the room at 2700 K, the drapes come halfway across and the colour run goes to a low amber — warm enough to sit in for three hours without anyone reaching for a switch.",
       fadeMs: 2600,
+      // Kept, for the reason given on the scene above: this view is sky.
       daylight: { day_sky: 15, day_morning: 0, day_midday: 0, day_evening: 35, sky: 85 },
       targets: {
         "lv-general": { on: true, level: 25, cct: 2700, sat: 0 },

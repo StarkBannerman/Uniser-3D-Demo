@@ -77,12 +77,12 @@ highest version number in the author's working folder.
 
 | Room | Script | Renders | Plate sets in `public/plates/` |
 |---|---|---|---|
-| Hotel Restaurant | `restaurant_build_v7i.py` | `--final`, `--daysky` | `restaurant` |
+| Hotel Restaurant | `restaurant_build_v8.py` (unverified, see below) | `--final`, `--daysky` | `restaurant` |
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v18.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
-| Hotel Room | `room_build_v11.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
-| CXO Cabin | `cabin_build_v2.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
-| Office Workspace | `office_own_v2.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed` |
+| Hotel Room | `room_build_v13.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
+| CXO Cabin | `cabin_build_v3.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
+| Office Workspace | `office_build_v18.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed` |
 | Boardroom | `boardroom_build_v1.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |
 | Living Room | `living_build_v1.py` | `--final`, `--closed`, `--fanblur` | `living`, `living_closed`, `living_fan` |
@@ -118,12 +118,49 @@ wall black and needed a gain of 2916 to register at all. v18 is v17 plus the
 client's shading and the ceiling speakers, and it is the first lobby script to
 render three sets rather than one.
 
-`office_own_v2.py` is the script that produced the shipped office plates,
-confirmed against render timestamps. The author's folder also holds
-`office_build_v16.py` and `office_build_v17.py`, which are a later 380-line
-revision that was **never rendered**; v16 differs from v17 only in its own
-docstring. Re-render the office from either and you will get a different
-room from the one the app ships.
+## Four rows in that table were wrong on 2026-12-21, and one nearly cost a room
+
+This file was written to stop exactly one mistake and then made it four
+more times. The Hotel Room row said `room_build_v11.py`; the shipped room
+was rendered by `room_build_v12.py`, which had never been committed. A
+re-render off v11 produced a room whose converter scales were five times
+the shipped set's, and installing it would have thrown away the whole
+0.25 re-anchor. It was caught only because the gain solve returned
+drifts — `rm_tunable` -78.6%, `rm_bath` -0.4% — that no single fixture
+could explain.
+
+The check that settles it, and the one to run before trusting any row
+here: **re-render, convert, and compare `manifest.json` scales against
+the shipped set.** The right script reproduces them within a few per
+cent. v11 gave `rm_tunable` 30.99 against the shipped 6.15; v13, branched
+from the real v12, gives 6.31. Timestamps are evidence, scales are proof.
+
+The commit that shipped each plate set names its version in the subject
+line, which is the cheapest place to look first:
+
+| Plates | Commit says | Table had said |
+|---|---|---|
+| `restaurant` | "Restaurant v8h" | `restaurant_build_v7i.py` |
+| `room` | "Hotel room v12" | `room_build_v11.py` |
+| `cabin` | "Cabin v3" | `cabin_build_v2.py` |
+| `office` | "Office v18" | `office_own_v2.py` |
+
+`cabin_build_v3.py` and `office_build_v18.py` were already in this folder
+and only the table was wrong. `room_build_v12.py` is here now, beside the
+v13 that supersedes it.
+
+**The restaurant row is still unverified.** Its commit says v8h and the
+only v8 in the author's folder calls itself v8 in its own docstring, 41
+minutes older than the plates. `restaurant_build_v8.py` is in here as the
+closest known candidate and is certainly nearer than the v7i the table
+named, but nobody has run the scale check on it. Do that before trusting
+it with a re-render.
+
+The older note this replaces said `office_own_v2.py` was "the script that
+produced the shipped office plates, confirmed against render timestamps".
+It was true when written and stopped being true at the v18 re-render on
+27 November, which is the way every row here goes wrong: not by being
+written carelessly, but by being right once.
 
 `office --fanblur` was never run — `public/plates/office_fan/` does not
 exist, and the app handles its absence by showing a spinning hotspot marker

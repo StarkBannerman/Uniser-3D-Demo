@@ -476,7 +476,24 @@ export const room: Space = {
       blurb:
         "The room as the guest finds it, with the curtains back on a dusk skyline. Warm, even and bright enough to unpack in — every circuit on except the reading spots and the night path, which are the two nobody wants on walking through the door.",
       fadeMs: 1800,
-      daylight: { day_sky: 30, day_morning: 0, day_midday: 0, day_evening: 45, sky: 70 },
+      /**
+       * `day_sky` is 0, not a small number, and that is the whole fix.
+       *
+       * This mixed 30% of the daytime sky dome into the night one to make
+       * dusk. It does not make dusk: the day plate is far brighter than the
+       * night plate, so any weight on it lays a pale scrim over the glass
+       * and erases the city behind it. Measured on the glazing, the view's
+       * standard deviation - how much structure is left in it - went 0.205
+       * with the day sky in against 0.280 with it out. A third of the view,
+       * gone to a blend that was trying to warm it.
+       *
+       * Softening rather than removing does not work either; at 12% the
+       * skyline is already washing out and sd is back to 0.206.
+       *
+       * `day_evening` stays. It is a sun-angle pass, not the sky dome, so
+       * the warm light across the room survives losing the day sky.
+       */
+      daylight: { day_sky: 0, day_morning: 0, day_midday: 0, day_evening: 45, sky: 70 },
       targets: {
         "rm-entry": { on: true, level: 80 },
         "rm-bedside": { on: true, level: 70 },
@@ -552,7 +569,8 @@ export const room: Space = {
       blurb:
         "Back from dinner with the curtains open on the city. Warmer and lower than Welcome but still a working room — the bedside lamps lead, the cove holds the ceiling and the downlights drop to 2700 K behind both.",
       fadeMs: 2000,
-      daylight: { day_sky: 15, day_morning: 0, day_midday: 0, day_evening: 30, sky: 85 },
+      // Same reason as Welcome above: a day sky over a night one is a scrim.
+      daylight: { day_sky: 0, day_morning: 0, day_midday: 0, day_evening: 30, sky: 85 },
       targets: {
         "rm-entry": { on: true, level: 30 },
         "rm-bedside": { on: true, level: 70 },
