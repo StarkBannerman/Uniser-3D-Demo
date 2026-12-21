@@ -75,13 +75,13 @@ import type { PlateProfile } from "../profile";
  */
 export const SHOWROOM_PROFILE: PlateProfile = {
   gain: {
-    sr_general: 50.956,
-    sr_linear: 11.412,
+    sr_general: 53.532,
+    sr_linear: 9.7302,
 
-    sr_spot: 351.2,
-    sr_track: 405.6,
-    sr_tunable: 4.8565,
-    sr_arch: 2.8391,
+    sr_spot: 491.0,
+    sr_track: 426.0,
+    sr_tunable: 3.7505,
+    sr_arch: 3.2413,
 
     /**
      * Six four-head circuits, solved on the car and then on the room.
@@ -139,13 +139,27 @@ export const SHOWROOM_PROFILE: PlateProfile = {
      * 0.219, red 0.360 -> 0.358, white saloon 0.235 -> 0.239, graphite
      * saloon 0.235 -> 0.220.
      *
-     *   zone  gain     car box  room   contrast  clip   binds on
-     *   1     123.2    0.356    0.060  6.0x      7.5%   room
-     *   2     664.8    0.120    0.060  2.1x      2.1%   room
-     *   3     1845.2   0.165    0.060  2.8x      1.9%   room
-     *   4     436.7    0.227    0.029  7.9x      9.7%   paint
-     *   5     2763.2   0.332    0.019  17.8x     9.7%   paint
-     *   6     4762.5   0.415    0.004  117.3x   10.2%   paint
+     *   zone  gain     car box  room   clip   binds on
+     *   1     128.5    0.360    0.060  7.9%   room
+     *   2     718.0    0.123    0.060  2.2%   room
+     *   3     3453.4   0.192    0.060  6.2%   room
+     *   4     466.7    0.224    0.024  10.1%  paint
+     *   5     1793.8   0.359    0.021  10.0%  paint
+     *   6     4367.1   0.417    0.004  9.9%   paint
+     *
+     * Zone 3 is the one to read. Its gain nearly doubled and its car box
+     * rose with it, 0.165 -> 0.190, which only happens when a circuit stops
+     * wasting light: all four of its heads used to sit on the ceiling grid
+     * at 5.45 m, directly above the three-metre feature disc hanging at
+     * 4.4 m, firing into the top of a light fitting. They are under the disc
+     * now. Gain-independent car-to-room contrast measured straight off the
+     * plates went 4.7x -> 35.2x. Zone 4 gained two heads it never had, both
+     * of its eastern pair having hung in open air past the raft edge; zones
+     * 5 and 6 each got back a head that was inside the experience wall.
+     *
+     * Zone 5's gain FELL, 2763 -> 1762, while its car box rose 0.332 ->
+     * 0.357. Same reading: a plate with more light actually on the car
+     * needs less amplifying to reach the same clip ceiling.
      *
      * Every one of those is the v15 side fill, which is the answer to "only
      * part of the car's top is lit". The four heads are at 5.6 m, offset
@@ -200,17 +214,17 @@ export const SHOWROOM_PROFILE: PlateProfile = {
      * fiftieth of the original power, with the paint rule above to keep it
      * honest. Redness comes back to 0.204 against the top-lit set's 0.228.
      */
-    sr_zone_1: 123.2,
-    sr_zone_2: 664.8,
-    sr_zone_3: 1845.2,
-    sr_zone_4: 436.7,
-    sr_zone_5: 2763.2,
-    sr_zone_6: 4762.5,
+    sr_zone_1: 128.5,
+    sr_zone_2: 718.0,
+    sr_zone_3: 3453.4,
+    sr_zone_4: 466.7,
+    sr_zone_5: 1793.8,
+    sr_zone_6: 4367.1,
 
-    sr_deco: 179.8,
-    sr_floor: 4.6227,
-    sr_accent: 2.0154,
-    sr_rgb: 110.3,
+    sr_deco: 183.0,
+    sr_floor: 5.0359,
+    sr_accent: 2.0777,
+    sr_rgb: 111.1,
   },
   /**
    * 0.20. Gain and exposure are one calibration — only their product

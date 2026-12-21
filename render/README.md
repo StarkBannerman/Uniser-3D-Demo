@@ -78,7 +78,7 @@ highest version number in the author's working folder.
 | Room | Script | Renders | Plate sets in `public/plates/` |
 |---|---|---|---|
 | Hotel Restaurant | `restaurant_build_v7i.py` | `--final`, `--daysky` | `restaurant` |
-| Car Showroom | `showroom_build_v14.py` | `--final` | `showroom` |
+| Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v15.py` | `--final` | `lobby` |
 | Hotel Room | `room_build_v11.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v2.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
@@ -98,6 +98,14 @@ committed — it sat in the author's working folder, so for three weeks the one
 mapping this file exists to record pointed at a script that cannot reproduce
 the room. It is in here now. Its own docstring is the changelog: hidden
 strips, lens trims, the desk grazer and the opal pendants over reception.
+
+It said `showroom_build_v14.py` until 2026-12-17, which was right at the
+time and stopped being right when v15 rendered the shipped set. v15 is v14
+plus the client's three rounds of notes: 4000 K pinned on the circuits that
+were falling through to the engine's 3000 K seed, the side fill that lights
+a whole car instead of its roof, the stretch ceiling, and the vehicle heads
+moved off the feature disc, out of the experience wall and onto the track
+rail. Its own docstring is the changelog.
 
 The lesson generalises: a script that has rendered a shipped plate set
 belongs in this folder on the same commit as the plates, not afterwards.

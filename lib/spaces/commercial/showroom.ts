@@ -33,7 +33,7 @@ export const showroom: Space = {
   segment: "hospitality",
   category: "Commercial",
   blurb:
-    "A 900 m² luxury car showroom, path-traced offline and relit live — ten lighting types across the display floor, a turntable, a brand wall and a mezzanine, with the adjustable spotlights split per vehicle so any of the six cars can be made the subject of the room.",
+    "A 900 m² luxury car showroom, path-traced offline and relit live — ten lighting types across the display floor, a turntable under a backlit stretch ceiling, a brand wall and a mezzanine, with the adjustable spotlights split per vehicle so any of the six cars can be made the subject of the room.",
   renderer: "plates",
   plates: {
     dir: "/plates/showroom",
@@ -105,10 +105,16 @@ export const showroom: Space = {
    * aim at `@selected` and `@others` rather than at a car by name, and
    * Vehicle Presentation works on whichever one the presenter last touched.
    *
-   * The turntable car is the exception worth knowing about. Its own four
-   * spots barely register in the plates; what actually lights that car is
-   * the ring of high-CRI product spots above it, so `sr-spot` is attached to
-   * it as a companion and follows it in and out of selection.
+   * The turntable car is the exception worth knowing about, and for a long
+   * time the reason was recorded here as a fact of the room rather than as
+   * the bug it was: its own four spots "barely register in the plates". They
+   * barely registered because all four sat on the ceiling grid at 5.45 m,
+   * directly above the three-metre feature disc that hangs at 4.4 m. They
+   * were firing into the top of a light fitting. They now sit under the drum
+   * with the high-CRI ring, and the circuit measures 33.1x car-to-room
+   * contrast against the 4.7x it had. `sr-spot` stays attached as a
+   * companion because that ring is still half of what lights the car, and it
+   * follows it in and out of selection.
    */
   selection: {
     label: "Vehicles",
@@ -203,7 +209,7 @@ export const showroom: Space = {
       productId: "magneto-track",
       subsystem: "lighting",
       pitch:
-        "Four heads on the turntable car, backed by the product ring above it. The turntable is where the launch car goes, so this is the position the room is designed around.",
+        "Four heads recessed into the border of the stretch ceiling overhead, alongside the twelve product spots. A car on a turntable is shown from every angle in turn, so this is the one position in the room where the lighting has to hold up through a full revolution rather than just from the door.",
       dimmable: true,
       tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
@@ -219,7 +225,7 @@ export const showroom: Space = {
       productId: "magneto-track",
       subsystem: "lighting",
       pitch:
-        "Four heads on the car right of the platform. Saturated paint is the hardest thing in the room to light honestly — too cool and it goes pink, too warm and it goes brown — which is why this circuit is tunable and not fixed.",
+        "Two heads in the lowered ceiling and two clipped to the track rail that runs past the bay — the ceiling steps up from 5.5 m to 7.1 m at this car's far shoulder, so there is nothing overhead on that side to fix a head to. Saturated paint is the hardest thing in the room to light honestly — too cool and it goes pink, too warm and it goes brown — which is why this circuit is tunable and not fixed.",
       dimmable: true,
       tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
@@ -235,7 +241,7 @@ export const showroom: Space = {
       productId: "magneto-track",
       subsystem: "lighting",
       pitch:
-        "Four heads under the mezzanine. A low soffit is the one place in a showroom where a car can be in shadow without anyone noticing it has happened, so these exist to stop the back of the room reading as storage.",
+        "Four heads under the mezzanine. A low soffit is the one place in a showroom where a car can sit in shadow without anyone noticing it has happened, so these exist to stop the back of the room reading as storage — and one of the four used to be inside the wall behind it, which is a quarter of this circuit that never reached the car.",
       dimmable: true,
       tunable: { minK: 3000, maxK: 6500 },
       fixtures: 4,
@@ -359,7 +365,7 @@ export const showroom: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "The backlit stretch ceiling over the launch stage behind reception, plus twenty-four washers on the pillars and side walls — 3000 K to 6500 K across the full range. The panel is twenty-three square metres of lit fabric and it dominates this circuit, which is the price of the showroom already owning sixteen and the shader having sixteen texture units: a seventeenth light has to share. The washers still move with it; they simply no longer lead it.",
+        "The backlit stretch ceiling — the lit face of the six-metre drum over the turntable, 3.4 m above the car's roof — plus twenty-four washers on the pillars and side walls, 3000 K to 6500 K across the full range. The panel is twenty-three square metres of lit fabric and it dominates this circuit, which is the price of the showroom already owning sixteen and the shader having sixteen texture units: a seventeenth light has to share. The washers still move with it; they simply no longer lead it.",
       dimmable: true,
       tunable: { minK: 3000, maxK: 6500 },
       fixtures: 24,
@@ -644,7 +650,7 @@ export const showroom: Space = {
       name: "New Car Launch",
       icon: "✦",
       blurb:
-        "Evening, with the turntable car as the only subject in the building. The other five go dark, the product ring wraps the launch car in white 4000 K so its paint is the paint, and the colour is on the feature wall behind it and nowhere else.",
+        "Evening, with the turntable car as the only subject in the building. The other five go dark, the stretch ceiling and the product ring above it wrap the launch car in white 4000 K so its paint is the paint, and the colour is on the feature wall behind it and nowhere else.",
       fadeMs: 2200,
       targets: {
         /**

@@ -2,6 +2,15 @@
 v15 (client feedback, 2026-12): the decorative light over reception replaced with the
 twin-globe bar from the client's own reference, and flush ceiling speakers in the raft.
 
+Third round of the client's notes, same file. The stretch ceiling moved onto the
+fitting that is already over the hero car - the turntable drum now has a lit face
+inset inside its rim - instead of sitting over empty floor behind reception. And
+every vehicle head was audited for what stands between it and its car: three of
+the six had heads that could not reach, four firing into the top of the feature
+disc, two hanging in open air past the raft edge, two buried inside the experience
+wall. None of it was visible in any render; all of it is written up where the rig
+is built.
+
 The speakers carry NO lightgroup on purpose. They are not a circuit - they are an
 object the room's own fixtures light - so they cost no plate layer and no texture
 unit. That matters here more than anywhere else in the demo: the showroom already
@@ -55,6 +64,8 @@ SLAT_X = -0.5
 MEZZ = dict(x0=-0.5, x1=9.0, y0=18.0, y1=D, z=3.0)
 PILLARS = [(-1.2, 12.7), (-0.2, 19.2)]
 RGBX = 9.0
+TRACK_X = (-2.6, -2.0)                        # the two track rails, hung at 5.6 m
+DISC_FABRIC = 2.2                             # lit face of the turntable fitting; 2.2 to 3.0 is its border
 CIRCUITS = ["sr_general", "sr_spot", "sr_track", "sr_linear", "sr_tunable", "sr_accent", "sr_floor", "sr_arch", "sr_rgb", "sr_deco"]
 DAY = []
 GROUPS = CIRCUITS
@@ -284,14 +295,21 @@ def aim(ob, target):
     d = Vector(target) - ob.location
     ob.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
 
-def light(name, kind, watts, loc, group, target=None, radius=0.03, spot=60, blend=0.5, size=(1, 1), rot=None, spread=None):
+def light(name, kind, watts, loc, group, target=None, radius=0.03, spot=60, blend=0.5, size=(1, 1), rot=None, spread=None, shape="RECTANGLE"):
     ld = bpy.data.lights.new(name, kind); ld.energy = watts; ld.color = (1, 1, 1)
     if kind in ("POINT", "SPOT"):
         ld.shadow_soft_size = radius
     if kind == "SPOT":
         ld.spot_size = rad(spot); ld.spot_blend = blend
     if kind == "AREA":
-        ld.shape = "RECTANGLE"; ld.size = size[0]; ld.size_y = size[1]
+        # A round fitting needs a round emitter. A square source behind a disc
+        # of fabric spills past the rim at the corners, which on a 4.4 m panel
+        # is half a metre of light arriving where the border is supposed to be
+        # dark.
+        if size[0] == size[1] and shape == "DISK":
+            ld.shape = "DISK"; ld.size = size[0]
+        else:
+            ld.shape = "RECTANGLE"; ld.size = size[0]; ld.size_y = size[1]
         # Blender's default is a full 180 degrees, i.e. a panel that emits into
         # the whole hemisphere in front of it. For a fill aimed at one car from
         # three metres away that sends most of its output past the car and onto
@@ -475,9 +493,64 @@ for j in range(10):
     cyl(f"lens_mid_{j}", 0.07, 0.07, 0.008, (-1.9, y, H - 0.008), MAT["lens"], seg=24, group="sr_general")
     light(f"downlight_mid_{j}", "SPOT", 160, (-1.9, y, H - 0.02), "sr_general", spot=55, blend=0.6, radius=0.03)
 
-# ---------------------------------------------------------------- high-CRI ring over the turntable
+# ------------------------------------------- the turntable fitting: stretch ceiling + high-CRI ring
+# The client asked for a stretch ceiling over the car, and the fitting that is
+# already over the car is this one.
+#
+# It was built twice in the wrong place first, and both attempts are worth
+# keeping written down because they failed for the same reason in two
+# different ways. A flat raft let into the slat ceiling at 7.1 m over the open
+# bay behind reception: correct showroom plan, useless photograph, because a
+# camera 1.7 m up and sixteen metres back puts a fitting at 7.1 m in the top
+# eighth of the frame and a car under it in the middle, with the mezzanine in
+# the gap. Then the same panel hung at 5.0 m with a car moved under it: closer
+# in frame, but it bought that by parking a saloon in front of the two cars
+# under the mezzanine and hiding one of them almost completely.
+#
+# Both were answers to "put a car under the panel". The question was the other
+# way round. There is a car that is already the subject of this room, under a
+# six-metre fitting hung at 4.4 m that reads as a white drum - and a drum with
+# a lit face is what a stretch ceiling is. Nothing moves, nothing is hidden,
+# the panel is 3.4 m over the roof instead of 5.7, and it lands in frame
+# exactly where the eye already goes.
+#
+# Construction is the references', in the round: a lit face inset to 2.2 m, a
+# border from 2.2 to the 3.0 rim, and the heads recessed into that border -
+# the twelve high-CRI product spots at 2.5 and the car's own four at 2.8. The
+# LED line round the rim was already there and is already on sr_arch.
+#
+# The fabric is sr_tunable, the room's full-range tunable white, which is what
+# a stretch ceiling is. Not sr_spot: a face this size on the product circuit
+# would dominate its plate, and when the gain re-solved to its frame-mean
+# target the product ring under it would dim by the same factor - the hero
+# light diluted by its lodger.
+#
+# The drum has to be OPEN underneath. Built as a capped cylinder with the
+# fabric set up inside it, the bottom cap is a solid face across the whole
+# 6 m and all the camera sees is the dark underside of a closed lid - which
+# is the exact failure the flat version hit the first time it was built, in a
+# box instead of a drum. Side wall, a lid on top, and an annulus for the
+# soffit, so there is a 4.4 m hole for the lit face to show through.
 dx, dy, dr, dz = DISC["x"], DISC["y"], DISC["r"], DISC["z"]
-cyl("disc", dr, dr, 0.35, (dx, dy, dz), MAT["ceiling_light"], seg=96)
+cyl("disc", dr, dr, 0.35, (dx, dy, dz), MAT["ceiling_light"], seg=96, caps=False)
+cyl("disc_lid", dr, dr, 0.01, (dx, dy, dz + 0.34), MAT["ceiling_light"], seg=96)
+# The band round the fabric is DARK, and the drum's outer wall stays pale.
+# With the whole soffit painted the same light grey as the drum, the lit face
+# measured 0.692 against a 0.628 border in the composite - ten per cent, which
+# reads as a recessed grey panel and not as a light. Every one of the client's
+# five reference photographs has a dark band round the fabric, and that is
+# why: the surround is a shadow gap, not a painted ceiling. The side wall and
+# the LED line at the rim keep the fitting looking like the white drum the
+# room already knows from across the floor.
+flat_ring("disc_soffit", circle(dx, dy, dr, 4), circle(dx, dy, DISC_FABRIC, 4), dz, MAT["dark_wall"])
+# Set 160 mm up inside the drum, not flush with the soffit. A flush face has
+# no shadow at this distance and reads as a bright circle painted on the
+# ceiling rather than as a fitting with a depth to it. The reveal is the dark
+# ring you see round it at this angle.
+cyl("disc_reveal", DISC_FABRIC, DISC_FABRIC, 0.17, (dx, dy, dz), MAT["dark_wall"], seg=96, caps=False)
+cyl("disc_fabric", DISC_FABRIC, DISC_FABRIC, 0.01, (dx, dy, dz + 0.16), MAT["stretch"], seg=96, group="sr_tunable")
+light("disc_area", "AREA", 1100, (dx, dy, dz + 0.05), "sr_tunable",
+      size=(DISC_FABRIC * 2, DISC_FABRIC * 2), shape="DISK")
 for k in range(3):
     a = k * 2 * math.pi / 3
     cyl(f"disc_hanger_{k}", 0.008, 0.008, rz - dz - 0.35, (dx + math.cos(a) * 2, dy + math.sin(a) * 2, dz + 0.35), MAT["metal"], seg=6)
@@ -509,7 +582,7 @@ CARS = [  # name, x, y, heading (deg, nose direction), paint, kind
     ("car_3", PLAT["x"], PLAT["y"], -71, "green", "suv"), ("car_4", -3.6, 16.2, 200, "red", "coupe"),
     ("car_5", 2.4, 21.6, -80, "white", "sedan"), ("car_6", 5.6, 22.0, 180, "graphite", "sedan"),
 ]
-for r, tx in enumerate((-2.6, -2.0)):
+for r, tx in enumerate(TRACK_X):
     tz = 5.6
     boxb(f"track_rail_{r}", tx - 0.025, tx + 0.025, -2.0, 20.0, tz, tz + 0.05, MAT["metal"])
     for k in range(3):
@@ -641,8 +714,9 @@ MODEL_FILES = {
 }
 CAR_LENGTH = {"car_1": 4.43, "car_2": 4.57, "car_3": 4.43, "car_4": 4.43, "car_5": 4.57, "car_6": 4.57}
 FLIP = {"car_1", "car_2", "car_3", "car_4", "car_5", "car_6"}  # these models are authored nose -x
+CAR_Z = {"car_3": 0.16}                             # the turntable car stands on its platform
 for name, x, y, heading, paint, kind in CARS:
-    e = bpy.data.objects.new(name, None); e.location = (x, y, 0.16 if name == "car_3" else 0); e.rotation_euler = (0, 0, rad(heading))
+    e = bpy.data.objects.new(name, None); e.location = (x, y, CAR_Z.get(name, 0.0)); e.rotation_euler = (0, 0, rad(heading))
     ROOT.objects.link(e)
     path = os.path.join(BASE, "models", MODEL_FILES.get(name, f"{name}.glb"))
     if os.path.exists(path):
@@ -661,21 +735,76 @@ for idx, (name, x, y, heading, paint, kind) in enumerate(CARS, start=1):
     if g not in CIRCUITS:
         CIRCUITS.append(g)
     ZONES.append((g, x, y))
+    # Where the four heads actually go, and why "2.6 m fore, 2.2 m across" is
+    # not an answer on its own.
+    #
+    # The client asked us to check the spotlight positions. He was right to:
+    # three of the six cars had heads that could not reach them at all, and
+    # not one of the three showed up in the picture.
+    #
+    #   the turntable car  all four sat on the ceiling downlight grid at
+    #       5.45 m - directly above the three-metre feature disc that hangs at
+    #       4.4 m. Every one of them was firing into the top of a light
+    #       fitting. That is the real reason this circuit needed a gain of
+    #       1845 to register at all and still read as bounce: it WAS bounce.
+    #       Its heads belong under the disc, with the high-CRI ring.
+    #   the red coupe  two heads fell east of the raft edge, where the ceiling
+    #       steps from 5.5 m up to 7.1 m, so they hung in open air with
+    #       nothing above them to hold them. They belong on the track rails
+    #       that run right past that bay.
+    #   the two cars under the mezzanine  one head each landed at y 24.16 and
+    #       y 24.20, inside the experience wall at y 24.0-24.3. Buried in
+    #       masonry, contributing nothing - which is a quarter of the light
+    #       missing from the darkest part of the room.
+    #
+    # None of it was visible. A head inside a wall renders as a wall, a head
+    # above a disc renders as a disc, and a circuit that is nine-tenths bounce
+    # still solves cleanly to its frame-mean gain target. It only comes out by
+    # asking, of every fixture, what is between it and the car.
+    on_disc = math.hypot(x - DISC["x"], y - DISC["y"]) < DISC["r"]
     under_raft = x < RAFT[1] and y < RAFT[3]
     under_mezz = MEZZ["x0"] < x < MEZZ["x1"] and y > MEZZ["y0"]
     z0 = MEZZ["z"] - 0.05 if under_mezz else (RAFT[4] - 0.05 if under_raft else 5.6)
+    cz = CAR_Z.get(name, 0.0)
     hdg = rad(heading)
-    for k, (fwd, side) in enumerate(((2.6, 0.0), (-2.6, 0.0), (0.0, 2.2), (0.0, -2.2))):
-        ox = math.cos(hdg) * fwd - math.sin(hdg) * side
-        oy = math.sin(hdg) * fwd + math.cos(hdg) * side
-        px_, py_ = x + ox, y + oy
-        if under_raft and px_ < RAFT[1]:
-            px_, py_ = snap_half(px_, py_)
-        pos = Vector((px_, py_, z0)); tgt = Vector((x, y, 0.7))
-        light(f"{g}_spot_{k}", "SPOT", 340 if not under_mezz else 160, tuple(pos + (tgt - pos).normalized() * 0.18), g,
+    heads = []                                   # (position, stem length or None)
+    if on_disc:
+        # Just inside the disc rim at 3.0 and outboard of the twelve-head ring
+        # at 2.5, so they clear both. From there they rake the car at 41
+        # degrees off vertical instead of the 28 the ceiling grid gave, which
+        # is a better angle than the one they were blocked at anyway.
+        for k in range(4):
+            a = hdg + rad(45) + k * math.pi / 2
+            heads.append((Vector((DISC["x"] + math.cos(a) * 2.8, DISC["y"] + math.sin(a) * 2.8, DISC["z"] - 0.15)), None))
+    else:
+        for fwd, side in ((2.6, 0.0), (-2.6, 0.0), (0.0, 2.2), (0.0, -2.2)):
+            px_ = x + math.cos(hdg) * fwd - math.sin(hdg) * side
+            py_ = y + math.sin(hdg) * fwd + math.cos(hdg) * side
+            pz_, stem = z0, None
+            if under_mezz:
+                # Keep it under the soffit and clear of the experience wall.
+                px_ = min(max(px_, MEZZ["x0"] + 0.4), MEZZ["x1"] - 0.4)
+                py_ = min(max(py_, MEZZ["y0"] + 0.4), 23.6)
+            elif under_raft and px_ < RAFT[1] - 0.2:
+                px_, py_ = snap_half(px_, py_)
+            else:
+                # Past the raft edge there is no ceiling at this height to fix
+                # a head to. Clip it to the nearer track rail and give it the
+                # drop every other head on that rail has.
+                px_, pz_, stem = min(TRACK_X, key=lambda t: abs(t - px_)), 5.4, 0.2
+            heads.append((Vector((px_, py_, pz_)), stem))
+    # Wattage follows the throw, because these are three different rigs now and
+    # the fill below has to stay in the same proportion to all of them: the disc
+    # heads are 4.2 m from the car against the 5.4 m the ceiling grid gave.
+    watts = 210 if on_disc else (160 if under_mezz else 340)
+    for k, (pos, stem) in enumerate(heads):
+        tgt = Vector((x, y, cz + 0.7))
+        light(f"{g}_spot_{k}", "SPOT", watts, tuple(pos + (tgt - pos).normalized() * 0.18), g,
               target=tuple(tgt), spot=36, blend=0.55, radius=0.02)
         head = cyl(f"{g}_head_{k}", 0.05, 0.06, 0.16, (0, 0, 0), MAT["metal"], seg=16)
         head.location = pos; head.rotation_euler = (tgt - pos).to_track_quat("Z", "Y").to_euler()
+        if stem:
+            cyl(f"{g}_stem_{k}", 0.009, 0.009, stem, (pos.x, pos.y, pos.z), MAT["metal"], seg=8)
     # Side fill, and the reason the client could see only the top of a car.
     #
     # The four heads above are at 5.6 m, offset 2.6 m fore and aft and 2.2 m
@@ -733,7 +862,7 @@ for idx, (name, x, y, heading, paint, kind) in enumerate(CARS, start=1):
     for k, side in ((0, 3.5), (1, -3.5)):
         fx = x - math.sin(hdg) * side
         fy = y + math.cos(hdg) * side
-        fpos = Vector((fx, fy, 2.3)); ftgt = Vector((x, y, 0.9))
+        fpos = Vector((fx, fy, 2.3)); ftgt = Vector((x, y, cz + 0.9))
         light(f"{g}_fill_{k}", "AREA", 2.3 if not under_mezz else 1.1,
               tuple(fpos + (ftgt - fpos).normalized() * 0.1), g,
               target=tuple(ftgt), size=(2.2, 1.4), spread=50)
@@ -746,80 +875,6 @@ boxb("mezz_rail", mx0, mx1, my0, my0 + 0.02, mz + 0.35, mz + 1.4, MAT["glass_rai
 for k, (cx_, cy_) in enumerate(((1.4, 19.6), (3.2, 19.4), (5.0, 19.7), (6.8, 19.5))):
     boxb(f"mezz_seat_{k}", cx_ - 0.45, cx_ + 0.45, cy_ - 0.45, cy_ + 0.45, mz + 0.35, mz + 0.8, MAT["fabric"], bevel=0.05)
     light(f"mezz_down_{k}", "SPOT", 80, (cx_, cy_, H - 0.5), "sr_general", spot=70, blend=0.6)
-# ------------------------------------------------- stretch ceiling, launch area
-# The client's reference: a large backlit fabric panel over the launch car with
-# a thin bright line round its edge, let into the ceiling rather than hung.
-#
-# It goes in the SLAT ceiling at 7.1 m, over the open floor behind reception
-# and in front of the mezzanine - not in the mezzanine soffit, which was the
-# first attempt and was invisible. The camera is 1.7 m high and that soffit is
-# 3 m, twenty-one metres away: it reads the underside at about four degrees,
-# edge-on, so the panel lit the cars beautifully and could not itself be seen.
-# Measured on the preview pass, every bright pixel of it landed on the cars.
-#
-# The housing is a solid box across the panel, which is what hides the slat
-# fins running through above it - the fins span the full depth of the room and
-# cannot simply be skipped without opening a gap the length of the ceiling.
-# Real construction does the same thing: a flat raft let into a slatted ceiling,
-# with the fabric recessed inside it.
-#
-# Two circuits, neither of them new, because the room already declares sixteen
-# and that is every texture unit the shader has.
-#   the fabric  sr_tunable, the room's full-range tunable white, which is what
-#               a stretch ceiling is. Not sr_spot: a panel this size on the
-#               product circuit would dominate its plate, and when the gain
-#               re-solved to its frame-mean target the turntable ring would dim
-#               by the same factor - the hero light diluted by its lodger.
-#   the edge    sr_rgb, already the launch-colour circuit.
-# Projected through the camera rather than guessed at. The camera sits at
-# (0, 0, 1.7), so a ceiling plane at 7 m rises out of frame the CLOSER it is:
-# at y 10-15.5 this panel landed at u 0.73-1.33, v -0.19-0.18, with more than
-# half of it outside the picture. Pushed back toward the mezzanine and left,
-# every corner falls inside: u 0.68-0.99, v 0.09-0.24.
-#
-# y stops at 17.9 because the mezzanine begins at 18, and x stops at -0.45
-# because the slat ceiling begins at -0.5. The floor underneath is the open
-# bay behind reception - no car parked on it, which is what makes it the
-# launch stage.
-SX0, SX1, SY0, SY1 = -0.45, 5.6, 14.0, 17.9
-# The tray's lower lip. It hangs 100 mm BELOW the slat fins, which is where
-# the reveal depth has to come from: the fins start at H-0.4 (7.10) and the
-# fabric has to stay under them or they hang in front of it. Deepening the
-# reveal by lifting the fabric instead put it at 7.14, inside the fin zone,
-# and the slats showed straight through the lit panel.
-SZ = H - 0.62
-# A TRAY, not a box. The first cut was one solid volume with the fabric set
-# 60 mm up inside it, which seals the glowing face in: from below all the
-# camera can see is the dark underside of a closed lid. Four walls and an
-# open bottom, and the fabric itself is what stops you seeing the fins above.
-for nm, a, b, c, d in (("n", SX0 - 0.10, SX1 + 0.10, SY1, SY1 + 0.10),
-                       ("s", SX0 - 0.10, SX1 + 0.10, SY0 - 0.10, SY0),
-                       ("w", SX0 - 0.10, SX0, SY0, SY1), ("e", SX1, SX1 + 0.10, SY0, SY1)):
-    boxb(f"stretch_housing_{nm}", a, b, c, d, SZ, H - 0.02, MAT["dark_wall"])
-# Set 160 mm up inside the tray, not 60. The shallower reveal gave no shadow
-# at this distance and the panel read as a flat hole cut in the ceiling
-# rather than as a fitting with a depth to it.
-boxb("stretch_fabric", SX0, SX1, SY0, SY1, SZ + 0.16, SZ + 0.17, MAT["stretch"], group="sr_tunable")  # 7.04, clear of the fins
-light("stretch_area", "AREA", 1400, ((SX0 + SX1) / 2, (SY0 + SY1) / 2, SZ + 0.05),
-      "sr_tunable", size=(SX1 - SX0, SY1 - SY0))
-# The perimeter line, on the housing's lower lip so it reads as the reveal.
-#
-# sr_arch, NOT sr_rgb. The edge was on the colour circuit first, and the
-# colour circuit is off during trading hours - so for the scene anyone opens
-# the demo on, the panel had no border at all and read as a flat white hole
-# cut in the slats. In every one of the client's references that bright line
-# round the edge is the thing that makes it a fitting. sr_arch is already
-# exactly this: the raft edge, the turntable ring, the pillar slots, the
-# mezzanine edge and the desk. A reveal line belongs with them, and it is lit
-# whenever the architecture is.
-#
-# The colour still reaches the panel for a launch - sr_rgb washes the whole
-# bay from the feature wall, and the fabric takes it like every other surface.
-for nm, a, b, c, d in (("n", SX0 - 0.055, SX1 + 0.055, SY1, SY1 + 0.055),
-                       ("s", SX0 - 0.055, SX1 + 0.055, SY0 - 0.055, SY0),
-                       ("w", SX0 - 0.055, SX0, SY0, SY1), ("e", SX1, SX1 + 0.055, SY0, SY1)):
-    boxb(f"stretch_edge_{nm}", a, b, c, d, SZ, SZ + 0.025, MAT["led_cove"], group="sr_arch")
-
 boxb("experience_panel", 0.8, 6.8, 24.0 - 0.02, 24.0, 0.4, mz - 0.25, MAT["blue_panel"], group="sr_accent")
 boxb("experience_wall", -0.5, 9.0, 24.0, 24.3, 0, mz, MAT["dark_wall"])
 label("experience_text", "EXPERIENCE\nTHE EXTRAORDINARY", (1.3, 24.0 - 0.03, 2.1), FACE_NY, 0.2, MAT["white_text"], "sr_accent")
@@ -1052,7 +1107,7 @@ T.links.new(acc or rl.outputs["Image"], comp.inputs["Image"])
 HOT = {
     "sr-general": Vector((-9.6, 4.0, RAFT[4])), "sr-spot": Vector((DISC["x"], DISC["y"] - DISC["r"] + 0.5, DISC["z"] - 0.15)),
     "sr-track": Vector((-2.3, 5.0, 5.4)), "sr-linear": Vector((4.4, 12.0, H - 0.41)),
-    "sr-tunable": Vector((PILLARS[0][0] - 0.6, PILLARS[0][1], 3.0)), "sr-accent": Vector((X0 + 0.16, (PA[0] + PA[1]) / 2, 3.0)),
+    "sr-tunable": Vector((DISC["x"], DISC["y"], DISC["z"] + 0.16)), "sr-accent": Vector((X0 + 0.16, (PA[0] + PA[1]) / 2, 3.0)),
     "sr-floor": Vector((PLAT["x"], PLAT["y"] - PLAT["r"], 0.05)), "sr-arch": Vector((3.3, 6.75, 0.6)),
     "sr-rgb": Vector((RGBX - 0.3, 18.0, 2.0)), "sr-deco": Vector((3.3, 7.2, 2.4)),
 }
