@@ -4,7 +4,22 @@ import type { PlateProfile } from "../profile";
  * The hotel guest room's calibration.
  *
  * Re-derived against the v12 plates, November 2026; re-solved against the
- * v13 plates, December 2026.
+ * v13 plates and again against v14, December 2026.
+ *
+ * v14 moved the daytime sky card from 420 m to 2000 m so it stands behind
+ * the city instead of in front of two thirds of it. That is geometry
+ * outside the window and should not have touched a single electric
+ * circuit, and very nearly did not: the bathroom, the wardrobe and the
+ * door indicators came back within 1%. The circuits that see the window
+ * lost 3-8% of their plate, which is the old dome having been close
+ * enough to act as a faint bounce surface - 420 m of sky subtends four
+ * times the solid angle 2000 m does. Every gain is re-solved to put the
+ * circuit back exactly where it was, so Welcome composites to a view
+ * standard deviation of 0.2965 against 0.2967 before: the same room.
+ *
+ * What changed is the daytime view. Housekeeping went from a smooth pale
+ * gradient to a skyline - view sd 0.204 to 0.268 - because for three
+ * versions the sky was standing in front of the city.
  *
  * v13 moved one fixture. The client asked for the wash on the marble behind
  * the bed to throw from the bottom up instead of from the ceiling down, so
@@ -75,15 +90,15 @@ import type { PlateProfile } from "../profile";
  */
 export const ROOM_PROFILE: PlateProfile = {
   gain: {
-    rm_tunable: 603.2,
-    rm_entry: 396.9,
-    rm_bedside: 100.7,
-    rm_reading: 453.4,
-    rm_cove: 150.7,
-    rm_bath: 23.547,
-    rm_wardrobe: 8.8616,
-    rm_deco: 14.4067,
-    rm_night: 15.131,
+    rm_tunable: 676.9,
+    rm_entry: 426.6,
+    rm_bedside: 109.4,
+    rm_reading: 797.8,
+    rm_cove: 202.9,
+    rm_bath: 23.7542,
+    rm_wardrobe: 8.9433,
+    rm_deco: 14.5758,
+    rm_night: 15.306,
     /**
      * The two door indicators, and they are on the lumen line like
      * everything else.
@@ -99,8 +114,8 @@ export const ROOM_PROFILE: PlateProfile = {
      * 0.199 to 0.620 in Housekeeping with the curtains back at midday. The
      * honest number was already the right one.
      */
-    rm_dnd: 18.9326,
-    rm_service: 8.1692,
+    rm_dnd: 18.9312,
+    rm_service: 8.0157,
 
     /**
      * The view, and the sun on top of it.
