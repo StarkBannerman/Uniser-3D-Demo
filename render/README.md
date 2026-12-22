@@ -79,8 +79,8 @@ highest version number in the author's working folder.
 |---|---|---|---|
 | Hotel Restaurant | `restaurant_build_v8.py` (unverified, see below) | `--final`, `--daysky` | `restaurant` |
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
-| Hotel Lobby | `lobby_build_v18.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
-| Hotel Room | `room_build_v13.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
+| Hotel Lobby | `lobby_build_v19.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
+| Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v3.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
 | Office Workspace | `office_build_v18.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed` |
 | Boardroom | `boardroom_build_v1.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
@@ -117,6 +117,17 @@ the art profile's lamp inside its own housing, so `ca_accent` rendered the art
 wall black and needed a gain of 2916 to register at all. v18 is v17 plus the
 client's shading and the ceiling speakers, and it is the first lobby script to
 render three sets rather than one.
+
+v19 is v18 with the art wall re-lit. The client asked for the framed piece to
+be "illuminate[d] ... uniformly instead of creating only a circular light
+effect", and he was reading the render correctly: v18 threw one centred 420 W
+profile with a 22 degree half-angle at a 4.2 m canvas, so it lit the middle
+half and left the outer half at exactly zero. v19 puts four cross-aimed 260 W
+heads on the same track at 58 degrees — the arrangement `cabin_build_v3.py`
+had already solved — and the whole canvas is lit. All three sets were
+re-rendered; eleven of the twelve plate scales came back within 0.6% of the
+shipped set, and the twelfth is `ca_accent`, which is the circuit that
+changed.
 
 ## Four rows in that table were wrong on 2026-12-21, and one nearly cost a room
 

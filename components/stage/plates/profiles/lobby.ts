@@ -45,26 +45,19 @@ import type { PlateProfile } from "../profile";
  * (0.0234 to 0.0570 alone at full). Evening clips 0.45% of the frame with
  * it at 100, against the 2% the brief allows, so it keeps the whole rise.
  *
- * `ca_accent` was 2916 and is 800, which is the re-render this file has been
- * waiting on since November finally arriving. v16 put the art profile's lamp
- * inside its own housing, so the circuit lit nothing: measured at the same
- * gain on both plate sets, the art wall reads 0.00033 on v16 and 0.09802 on
- * v18 — three hundred times the light, from unsealing one fixture.
+ * `ca_accent` was 800 and is 343.6, re-solved on the v19 plates. The art
+ * wall is now washed by four cross-aimed heads instead of one centred
+ * profile, because the client said the single spot "creat[ed] only a
+ * circular light effect" and the canvas is twice as wide as the pool it
+ * threw. The long note on the circuit below has the measurements; the
+ * short version is that the same highlight costs less than half the gain
+ * once the light covers the whole piece.
  *
- * So the old gain was not a calibration, it was a circuit being shouted at
- * to make up for a lamp in a box, and carrying it over would have blown the
- * artwork to white. 800 is solved on the art wall rather than on the frame:
- * 0.02% of that box clipped against 8.55% at the old figure, and the piece
- * keeps its surface instead of reading as a lit oval of nothing. A frame-mean
- * target is no use for this circuit for the reason the paragraph below gives
- * — thirty narrow spots in a wide shot leave almost every pixel black, and
- * anchoring on that asks for 23 260.
- *
- * The other five fixed circuits are solved to reproduce v16 exactly, because
- * nothing else in the room changed: the only new geometry is the shading
- * hardware, the ceiling speakers and that one unsealed lamp. Their gains all
- * landed within 0.3% of where they were, which is the check that the
- * re-render did what it was supposed to and nothing more.
+ * The other six circuits are solved to reproduce the shipped set exactly,
+ * because nothing but the art heads changed. Their gains landed within
+ * 0.8% of where they were, and eleven of the twelve plate scales came back
+ * within 0.6% across all three covering states — which is the check that
+ * the re-render did what it was supposed to and nothing more.
  *
  * The widest gap is still the accent circuit, and that is honest: thirty
  * narrow spots on artwork and plants in a wide shot leave almost every
@@ -72,34 +65,62 @@ import type { PlateProfile } from "../profile";
  */
 export const LOBBY_PROFILE: PlateProfile = {
   gain: {
-    ca_tunable: 133.2,
-    ca_arch: 3.6086,
-    ca_deco: 6.4074,
-    ca_feature: 7.8919,
+    ca_tunable: 132.1532,
+    ca_arch: 3.6098,
+    ca_deco: 6.4067,
+    ca_feature: 7.8996,
     /**
-     * Unchanged at 2916, and it cannot fix what is wrong here.
+     * 343.6, down from 800, and the drop is the point rather than a cost.
      *
-     * v16 replaced the art wall's two 260 W spots with one centred 420 W
-     * profile, and the wall went dark: its pixels decode to 0.00000 in
-     * this layer against v15's 0.00742, which is not dimmer, it is
-     * nothing. In the Event scene the wall reads 0.231 where v15 read
-     * 0.758 — 30% of it, and all of that from other circuits.
+     * The client's words: "modify the accent lighting to illuminate the
+     * entire frame uniformly instead of creating only a circular light
+     * effect". He was right, and v18's own comment admitted it in advance
+     * — "the 22 degree half-angle puts a pool about 2.1 m across on the
+     * canvas", "the canvas corners fall outside it by design". The canvas
+     * is 4.2 m wide. Sampled on a 14 x 14 grid across it, the v18 plate
+     * lights columns 4 to 10 and leaves the other seven at exactly zero:
+     * the middle half lit, the outer half black, which photographs as an
+     * oval and is what he circled.
      *
-     * The cause is in `render/lobby_build_v16.py:463`. `cyl()` places a
-     * cylinder with its *base* at the point given, so `art_profile_head`
-     * spans z 4.40 to 4.60, and `art_profile` sits at z 4.52 — the spot is
-     * inside its own closed metal housing, on its axis. A gain cannot
-     * reach light that was never traced: taking this layer to 150 000
-     * brings the wall to 0.125, still a sixth of v15, and by then the
-     * plants and floor pools the circuit also lights are at 23x.
+     * v19 replaces the one centred 420 W profile with four cross-aimed
+     * 260 W heads on the same track, 58 degree beam, blend 0.95 — the
+     * technique `cabin_build_v3.py` already had solved ("art spots
+     * cross-aimed, 58 deg beam, soft edge -> even wash"). Every cell of
+     * that grid is now lit. On the plate itself the coefficient of
+     * variation across the canvas goes 1.12 to 0.38.
      *
-     * So it is left where it is, which keeps everything the circuit still
-     * reaches at exactly its v15 brightness, and the fix belongs in the
-     * next render — drop the light below the housing, or shorten it.
+     * The gain is solved on the artwork, not the frame — a frame-mean
+     * target is no use for a circuit of narrow spots in a wide shot, which
+     * is the reason the old header gave and it still holds. The target is
+     * the 99th percentile of the canvas in the opening scene, so the
+     * brightest part of the piece reads exactly as bright as it did
+     * before: the art is not being turned up, it is being spread, and 343
+     * rather than 800 is what the same highlight costs once the light is
+     * not piled into a fifth of the surface.
+     *
+     * Measured across all seven scenes, canvas mean-over-peak - the
+     * flatness the client asked for - goes:
+     *
+     *   Morning 0.615 -> 0.757   Day     0.619 -> 0.758
+     *   Evening 0.621 -> 0.815   Night   0.532 -> 0.756
+     *   Welcome 0.687 -> 0.843   Event   0.583 -> 0.849
+     *   Cleaning 0.698 -> 0.864
+     *
+     * The darkest point on the canvas rises in every one of them (Night
+     * 0.015 to 0.060, Event 0.035 to 0.190), clipping on the canvas falls
+     * where there was any (Event 0.25% to 0.05%, Cleaning 0.94% to 0.53%),
+     * and whole-frame clipping moves by less than 0.02 points anywhere,
+     * because nothing outside the art wall changed.
+     *
+     * History worth keeping: this circuit was 2916 before v18, when v16
+     * had sealed the art profile's lamp inside its own closed housing and
+     * the wall decoded to 0.00000. 800 was the first honest number for it.
+     * 343 is the second, and the fixture it describes is four heads, not
+     * one.
      */
-    ca_accent: 800,
-    ca_cove: 12.9087,
-    ca_facade: 17.4013,
+    ca_accent: 343.5709,
+    ca_cove: 12.9046,
+    ca_facade: 17.3977,
     /**
      * The view and the sun, separately.
      *
