@@ -39,19 +39,18 @@ export const restaurant: Space = {
     dir: "/plates/restaurant",
     profile: "restaurant",
     hotspotAliases: {
-      // Inside the oval raft, above the pendant cluster.
         /**
-         * Hand-placed, not projected. A speaker has no emitter and no
-         * light object, so the offline renderer will never give it a
-         * point however many times the room is rebuilt - `markerPoints`
-         * in PlateStage exists for exactly this. The position is clear
-         * ceiling picked off the still; re-measure it against the frame
-         * if the camera moves, or once real grilles are modelled.
+         * Projected, at last. This used to be a point picked off the still
+         * by hand, with a note saying to re-measure it "once real grilles
+         * are modelled" - v9 models them, so the build now projects the
+         * grille nearest the camera that lands in frame and this is its
+         * answer. It moved 15 points in u and 9 in v, which is the
+         * distance between clear plaster and an actual speaker.
          */
       speakers: {
         deviceId: "rs-music",
         label: "Ceiling speakers",
-        at: { u: 0.45, v: 0.145 },
+        at: { u: 0.304, v: 0.2323 },
       },
     },
   },
@@ -77,10 +76,24 @@ export const restaurant: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Forty-two recessed heads on the dining floor, tunable 2700 K to 5000 K. The only layer in the room whose job is lux rather than atmosphere, which is why dinner service keeps it under a tenth and Fine Dining switches it off outright — and why the two scenes that run it hardest, Private Event and Cleaning, are the two where the room has stopped being a dining room.",
+        "Forty-four recessed heads on a uniform grid across the dining floor, tunable 2700 K to 4000 K. The only layer in the room whose job is lux rather than atmosphere, which is why dinner service keeps it under a tenth and Fine Dining switches it off outright — and why the two scenes that run it hardest, Private Event and Cleaning, are the two where the room has stopped being a dining room.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
-      fixtures: 42,
+      /**
+       * 4000 K, down from 5000, on the client's CCT-by-circuit sheet: the
+       * restaurant's area range is 2700-4000 K and its standard is
+       * 2700-3000 K. His own presets for this circuit are Day 3000 K,
+       * Evening 2700 K and Cleaning 3500 K, and none of them needed the
+       * top 1000 K the slider used to carry.
+       */
+      tunable: { minK: 2700, maxK: 4000 },
+      /**
+       * 44, up from 42, because v9 lays the downlight grid uniformly.
+       * Three of v8's exception rules came out - no heads on the bar
+       * strip, none within 600 mm of a wall, one centred head per pier -
+       * and twenty of the forty-four now sit on the bar strip that was
+       * bare when the client marked it up.
+       */
+      fixtures: 44,
       wattsEach: 12,
       lumensEach: 1200,
       baselineWattsEach: 50,
@@ -96,7 +109,7 @@ export const restaurant: Space = {
       pitch:
         "Thirty-four track heads on six runs, 2200 K to 5000 K across the full range. This is the layer that makes one room serve breakfast and then serve dinner: same fixtures, same positions, and a colour temperature shift that does more to change the hour than any amount of dimming.",
       dimmable: true,
-      tunable: { minK: 2200, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 34,
       wattsEach: 11,
       lumensEach: 900,
@@ -122,7 +135,7 @@ export const restaurant: Space = {
        * reads as a colour cast. Day and Lunch need the cove to agree with the
        * window rather than argue with it.
        */
-      tunable: { minK: 2200, maxK: 4000 },
+      tunable: { minK: 2700, maxK: 4000 },
       /**
        * Eighteen is the ceiling for this circuit in every scene but
        * Cleaning, and it is a measurement rather than a preference.
@@ -164,11 +177,15 @@ export const restaurant: Space = {
        * Capped at 2900 K, deliberately narrow.
        *
        * A decorative filament above 3000 K stops looking like a filament and
-       * starts looking like a lamp somebody fitted wrongly. The range here is
-       * the range a warm globe is believable across, and nothing wider is a
-       * feature anyone would want.
+       * starts looking like a lamp somebody fitted wrongly, so the range was
+       * always narrow. The client's sheet closes it completely: `rs_pendant`
+       * is Fixed 2700 K. No `tunable` key, so the panel shows a dimmer and
+       * no colour slider, which is what a smoked-glass globe actually is.
+       *
+       * Nothing changes on screen. The layer is in `neutralLayers` in the
+       * plate profile - the amber is a property of the glass, baked into
+       * the plate - so its CCT never reached the renderer anyway.
        */
-      tunable: { minK: 1900, maxK: 2900 },
       fixtures: 18,
       wattsEach: 6,
       lumensEach: 280,
@@ -184,7 +201,17 @@ export const restaurant: Space = {
       pitch:
         "Grazing runs up the stone columns and along the timber fins of the ceiling raft. Light aimed at a material rather than at a surface — it is what makes stone read as stone across a dining room instead of as a grey rectangle.",
       dimmable: true,
-      tunable: { minK: 2400, maxK: 4000 },
+      /**
+       * Fixed 3000 K on the client's sheet, so the range is gone and
+       * `fixedTint` in the plate profile pins the white instead - without
+       * that pin a dimmer-only circuit falls through to the engine's
+       * generic 3000 K seed, which lands in the same place by accident
+       * rather than on purpose.
+       *
+       * It stays in `rgbwLayers`. Fixed white and RGBW are not in conflict:
+       * the sheet fixes where the white dies sit, and the colour dies are
+       * still there for the scenes that drive them off `rs-rgb`.
+       */
       fixtures: 22,
       wattsEach: 8,
       lumensEach: 620,
@@ -200,7 +227,7 @@ export const restaurant: Space = {
       pitch:
         "The bar back, the wine wall and the art panel by the entrance. A restaurant's feature lighting is a revenue layer, not a decorative one: a lit wine wall sells wine, and a dark one is storage.",
       dimmable: true,
-      tunable: { minK: 2400, maxK: 4000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 16,
       wattsEach: 9,
       lumensEach: 700,
@@ -216,7 +243,16 @@ export const restaurant: Space = {
       pitch:
         "A cordless shaded lamp on every table, plus tight narrow-beam heads centred on each top. The pool of light on a tablecloth is the single most recognisable thing in fine dining, and it is the layer guests mean when they say a room felt intimate.",
       dimmable: true,
-      tunable: { minK: 1900, maxK: 2700 },
+      /**
+       * 2700-4000 K, where this used to be 1900-2700 K.
+       *
+       * The client's sheet moved this circuit from fixed to tunable and
+       * put its floor where the old ceiling was. His note on the row is
+       * "prefer 2700 K for intimate dining; ensure suitable CRI for food
+       * presentation", so every scene still sits at 2700 - the range is
+       * headroom for a daytime service, not a new look.
+       */
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 26,
       wattsEach: 4,
       lumensEach: 180,
@@ -259,7 +295,13 @@ export const restaurant: Space = {
       pitch:
         "Colour-changing runs behind the planters and up the window piers, off for every normal service. This is the layer that lets a dining room be sold twice — the same floor at eight o'clock on a Tuesday and at eleven on a Saturday, with nothing rebuilt in between.",
       dimmable: true,
-      tunable: { minK: 2200, maxK: 6500 },
+      /**
+       * The white band only. The sheet's row reads "RGB + tunable white,
+       * RGB + 2700-3000 K white" with the note "use warm white for normal
+       * scenes; RGB only for feature effects" - so the colour bus is
+       * untouched and it is the white point that narrows.
+       */
+      tunable: { minK: 2700, maxK: 3000 },
       rgb: true,
       fixtures: 20,
       wattsEach: 10,
@@ -372,8 +414,8 @@ export const restaurant: Space = {
         "Breakfast and the room between services. Cool, bright and even, with the façade doing most of it — the decorative layers are off because a filament globe in daylight is a switched-on bulb and nothing more.",
       fadeMs: 2200,
       targets: {
-        "rs-general": { on: true, level: 100, cct: 4000, sat: 0 },
-        "rs-tunable": { on: true, level: 74, cct: 4000, sat: 0 },
+        "rs-general": { on: true, level: 100, cct: 3000, sat: 0 },
+        "rs-tunable": { on: true, level: 74, cct: 3500, sat: 0 },
         "rs-cove": { on: false },
         "rs-pendant": { on: false },
         "rs-arch": { on: false },
@@ -408,13 +450,13 @@ export const restaurant: Space = {
         "Full service in daylight. Brighter on the tables than Day and a little warmer overall, so the room reads as hospitality rather than as a canteen, while the window still carries the floor.",
       fadeMs: 2000,
       targets: {
-        "rs-general": { on: true, level: 60, cct: 4200, sat: 0 },
-        "rs-tunable": { on: true, level: 41, cct: 4000, sat: 0 },
-        "rs-cove": { on: true, level: 18, cct: 3400, sat: 0 },
+        "rs-general": { on: true, level: 60, cct: 3000, sat: 0 },
+        "rs-tunable": { on: true, level: 41, cct: 3500, sat: 0 },
+        "rs-cove": { on: true, level: 18, cct: 3000, sat: 0 },
         "rs-pendant": { on: true, level: 29, cct: 2700, sat: 0 },
-        "rs-arch": { on: true, level: 41, cct: 3400, sat: 0 },
-        "rs-feature": { on: true, level: 45, cct: 3400, sat: 0 },
-        "rs-table": { on: true, level: 35, cct: 2600, sat: 0 },
+        "rs-arch": { on: true, level: 41, cct: 3000, sat: 0 },
+        "rs-feature": { on: true, level: 45, cct: 3000, sat: 0 },
+        "rs-table": { on: true, level: 35, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 58 },
         "rs-rgb": { on: false },
         "rs-ac": { on: true, setpointC: 22, mode: "cool", fan: 3 },
@@ -431,12 +473,12 @@ export const restaurant: Space = {
         "The turn. Daylight has gone, the downlights drop to under a fifth, and the room hands itself to the cove, the pendants and the lit bar — enough light left on the floor to work a full service, little enough that the glazing stops being a dark wall and starts being a view.",
       fadeMs: 2400,
       targets: {
-        "rs-general": { on: true, level: 18, cct: 3000, sat: 0 },
-        "rs-tunable": { on: true, level: 15, cct: 3000, sat: 0 },
-        "rs-cove": { on: true, level: 18, cct: 3000, sat: 0 },
-        "rs-pendant": { on: true, level: 32, cct: 2900, sat: 0 },
+        "rs-general": { on: true, level: 18, cct: 2700, sat: 0 },
+        "rs-tunable": { on: true, level: 15, cct: 2800, sat: 0 },
+        "rs-cove": { on: true, level: 18, cct: 2700, sat: 0 },
+        "rs-pendant": { on: true, level: 32, cct: 2700, sat: 0 },
         "rs-arch": { on: true, level: 26, cct: 3000, sat: 0 },
-        "rs-feature": { on: true, level: 32, cct: 3000, sat: 0 },
+        "rs-feature": { on: true, level: 32, cct: 2800, sat: 0 },
         "rs-table": { on: true, level: 26, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 37 },
         "rs-rgb": { on: false },
@@ -469,12 +511,12 @@ export const restaurant: Space = {
        * still runs, still prints its five labels, and shows nothing.
        */
       targets: {
-        "rs-general": { on: true, level: 20, cct: 3400, sat: 0 },
-        "rs-tunable": { on: true, level: 13, cct: 3200, sat: 0 },
+        "rs-general": { on: true, level: 20, cct: 3000, sat: 0 },
+        "rs-tunable": { on: true, level: 13, cct: 3000, sat: 0 },
         "rs-cove": { on: true, level: 14, cct: 3000, sat: 0 },
-        "rs-pendant": { on: true, level: 13, cct: 2900, sat: 0 },
+        "rs-pendant": { on: true, level: 13, cct: 2700, sat: 0 },
         "rs-arch": { on: true, level: 13, cct: 3000, sat: 0 },
-        "rs-feature": { on: true, level: 25, cct: 2700, sat: 0 },
+        "rs-feature": { on: true, level: 25, cct: 3000, sat: 0 },
         "rs-table": { on: true, level: 17, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 33 },
         "rs-rgb": { on: false },
@@ -522,7 +564,7 @@ export const restaurant: Space = {
           holdMs: 1300,
           targets: {
             "rs-pendant": { on: true, level: 29, cct: 2700, fadeMs: 1300, sat: 0 },
-            "rs-arch": { on: true, level: 17, cct: 2700, fadeMs: 1300, sat: 0 },
+            "rs-arch": { on: true, level: 17, cct: 3000, fadeMs: 1300, sat: 0 },
           },
         },
         {
@@ -558,12 +600,12 @@ export const restaurant: Space = {
          * its light anyway.
          */
         "rs-general": { on: false },
-        "rs-tunable": { on: true, level: 12, cct: 2400, sat: 0 },
-        "rs-cove": { on: true, level: 9, cct: 2400, sat: 0 },
-        "rs-pendant": { on: true, level: 16, cct: 2400, sat: 0 },
-        "rs-arch": { on: true, level: 12, cct: 2400, sat: 0 },
-        "rs-feature": { on: true, level: 18, cct: 2400, sat: 0 },
-        "rs-table": { on: true, level: 43, cct: 2400, sat: 0 },
+        "rs-tunable": { on: true, level: 12, cct: 2700, sat: 0 },
+        "rs-cove": { on: true, level: 9, cct: 2700, sat: 0 },
+        "rs-pendant": { on: true, level: 16, cct: 2700, sat: 0 },
+        "rs-arch": { on: true, level: 12, cct: 3000, sat: 0 },
+        "rs-feature": { on: true, level: 18, cct: 2700, sat: 0 },
+        "rs-table": { on: true, level: 43, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 24 },
         "rs-rgb": { on: false },
         "rs-ac": { on: true, setpointC: 22, mode: "cool", fan: 1 },
@@ -580,12 +622,12 @@ export const restaurant: Space = {
         "A booked floor, and the brightest the room goes while it is still hosting anybody. Every layer on and a little cooler at 3300 K, because this is a venue rather than a restaurant — people stand, circulate and look at each other rather than at a plate, and a scene lit for a plate leaves the rest of the floor dark. Still well clear of Cleaning, which is the only scene here that stops being hospitality.",
       fadeMs: 2000,
       targets: {
-        "rs-general": { on: true, level: 32, cct: 3300, sat: 0 },
-        "rs-tunable": { on: true, level: 32, cct: 3300, sat: 0 },
-        "rs-cove": { on: true, level: 18, cct: 3300, sat: 0 },
-        "rs-pendant": { on: true, level: 41, cct: 2900, sat: 0 },
-        "rs-arch": { on: true, level: 29, cct: 3300, sat: 0 },
-        "rs-feature": { on: true, level: 41, cct: 3300, sat: 0 },
+        "rs-general": { on: true, level: 32, cct: 3000, sat: 0 },
+        "rs-tunable": { on: true, level: 32, cct: 3000, sat: 0 },
+        "rs-cove": { on: true, level: 18, cct: 3000, sat: 0 },
+        "rs-pendant": { on: true, level: 41, cct: 2700, sat: 0 },
+        "rs-arch": { on: true, level: 29, cct: 3000, sat: 0 },
+        "rs-feature": { on: true, level: 41, cct: 3000, sat: 0 },
         "rs-table": { on: true, level: 36, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 47 },
         "rs-rgb": { on: false },
@@ -616,11 +658,11 @@ export const restaurant: Space = {
       targets: {
         "rs-general": { on: true, level: 12, cct: 2700, sat: 0 },
         "rs-tunable": { on: false },
-        "rs-cove": { on: true, level: 18, cct: 2200, sat: 0 },
-        "rs-pendant": { on: true, level: 15, cct: 2200, sat: 0 },
-        "rs-arch": { on: true, level: 36, cct: 2400, sat: 0 },
+        "rs-cove": { on: true, level: 18, cct: 2700, sat: 0 },
+        "rs-pendant": { on: true, level: 15, cct: 2700, sat: 0 },
+        "rs-arch": { on: true, level: 36, cct: 3000, sat: 0 },
         "rs-feature": { on: true, level: 18, cct: 2700, sat: 0 },
-        "rs-table": { on: true, level: 21, cct: 2200, sat: 0 },
+        "rs-table": { on: true, level: 21, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 54 },
         "rs-rgb": { on: true, level: 48, hue: 30, sat: 88 },
         /**
@@ -670,12 +712,12 @@ export const restaurant: Space = {
         "Every circuit at the same level, cool, with the colour off. Nobody is being sold anything at one in the morning and the staff turning the room around need to see what they are doing — this is the one scene in the restaurant allowed to blow its highlights, and the cove line is where it shows.",
       fadeMs: 900,
       targets: {
-        "rs-general": { on: true, level: 50, cct: 4000, sat: 0 },
-        "rs-tunable": { on: true, level: 50, cct: 4000, sat: 0 },
-        "rs-cove": { on: true, level: 50, cct: 4000, sat: 0 },
-        "rs-pendant": { on: true, level: 50, cct: 2900, sat: 0 },
-        "rs-arch": { on: true, level: 50, cct: 4000, sat: 0 },
-        "rs-feature": { on: true, level: 50, cct: 4000, sat: 0 },
+        "rs-general": { on: true, level: 50, cct: 3500, sat: 0 },
+        "rs-tunable": { on: true, level: 50, cct: 3500, sat: 0 },
+        "rs-cove": { on: true, level: 50, cct: 3500, sat: 0 },
+        "rs-pendant": { on: true, level: 50, cct: 2700, sat: 0 },
+        "rs-arch": { on: true, level: 50, cct: 3000, sat: 0 },
+        "rs-feature": { on: true, level: 50, cct: 3500, sat: 0 },
         "rs-table": { on: true, level: 50, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 50 },
         "rs-rgb": { on: false },
@@ -731,11 +773,11 @@ export const restaurant: Space = {
       curve: [
         { min: 0, cct: 2700 },
         { min: 360, cct: 3400 },
-        { min: 540, cct: 4600 },
-        { min: 780, cct: 4800 },
+        { min: 540, cct: 4000 },
+        { min: 780, cct: 4000 },
         { min: 1020, cct: 3600 },
         { min: 1140, cct: 2800 },
-        { min: 1320, cct: 2500 },
+        { min: 1320, cct: 2700 },
       ],
     },
   ],
@@ -743,14 +785,14 @@ export const restaurant: Space = {
   /* ---------------------------------------------------------------- */
 
   defaults: {
-    "rs-general": { on: true, level: 44, cct: 3400, sat: 0 },
-    "rs-tunable": { on: true, level: 58, cct: 3200, sat: 0 },
+    "rs-general": { on: true, level: 44, cct: 3000, sat: 0 },
+    "rs-tunable": { on: true, level: 58, cct: 3000, sat: 0 },
     "rs-cove": { on: true, level: 60, cct: 2800, sat: 0 },
-    "rs-pendant": { on: true, level: 40, cct: 2500, sat: 0 },
-    "rs-arch": { on: true, level: 55, cct: 2900, sat: 0 },
+    "rs-pendant": { on: true, level: 40, cct: 2700, sat: 0 },
+    "rs-arch": { on: true, level: 55, cct: 3000, sat: 0 },
     "rs-feature": { on: true, level: 70, cct: 3000, sat: 0 },
-    "rs-table": { on: true, level: 45, cct: 2300, sat: 0 },
-    "rs-rgb": { on: false, level: 0, cct: 2600, hue: 312, sat: 90 },
+    "rs-table": { on: true, level: 45, cct: 2700, sat: 0 },
+    "rs-rgb": { on: false, level: 0, cct: 2700, hue: 312, sat: 90 },
     "rs-ac": { on: true, setpointC: 22, mode: "cool", fan: 2 },
     "rs-music": { on: false, source: "Jazz Trio", volume: 32 },
   },

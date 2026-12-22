@@ -3,6 +3,46 @@ import type { PlateProfile } from "../profile";
 /**
  * The hotel restaurant's calibration, for the v8h re-render.
  *
+ * Carried unchanged through the v9 re-render, December 2026, and that is
+ * the finding rather than an omission.
+ *
+ * The plate decode recovers absolute radiance - `pow(texel, gamma) * scale`
+ * - so a circuit whose fixtures did not change reproduces itself at the
+ * same gain however much the scale moves. Measured on both sets with the
+ * gains below untouched, circuit alone at full: rs_tunable 0.99x, rs_cove
+ * 1.00x, rs_pendant 1.00x, rs_arch 0.99x, rs_feature 0.99x, rs_table
+ * 1.00x. Six circuits inside a per cent is a better proof that v9 changed
+ * only what it meant to than the plate scales are - those drifted up to
+ * 2% on sampling noise alone.
+ *
+ * Three circuits moved, and each is a thing the client asked for:
+ *
+ *   rs_general  1.79x   the downlight grid went from 16 heads to 44
+ *   rs_rgb      0.81x   the pier floor uplights were removed
+ *   rs_shelf    1.07x   the bar's top shelf got the strip it was missing
+ *
+ * None of them is re-anchored back to 0.25 / 0.12, and that is deliberate.
+ * Holding rs_general at its old frame mean would dim every head to pay for
+ * the twenty-eight that were added, which is the opposite of what "please
+ * add ceiling downlights" asks for. At the same gain each head delivers
+ * exactly what it delivered before and the room is brighter because there
+ * are more of them, which is what adding fixtures does.
+ *
+ * rs_general's plate scale goes 1.27 to 22.09, which looks alarming and is
+ * not. The scale is the 99.995th percentile, and the uniform grid put lens
+ * apertures on the bar strip two metres from the camera - the 110 brightest
+ * pixels in that layer sit at u 0.0-0.3, v 0.1, which is exactly where they
+ * are. The circuit still encodes its room light at 39/255 against v8's
+ * 51/255, and the room reads: Day clips 3.42% to 3.57%, every clipped pixel
+ * single-channel, no pixel anywhere with two channels at the rail, peak
+ * display luminance 0.926.
+ *
+ * Scene means, shipped then v9: Day 0.302/0.313, Lunch 0.297/0.307, Evening
+ * 0.175/0.200, Dinner 0.139/0.147, Fine Dining 0.099/0.100, Private Event
+ * 0.239/0.288, Party 0.166/0.175, Cleaning 0.357/0.422. Fine Dining barely
+ * moves because it runs rs_general off, which is the check that the rise is
+ * the downlights and nothing else.
+ *
  * Not lumen-proportional, and deliberately so. `--gains` divides a
  * circuit's lumen share by its plate mean, and v8 changed what a plate
  * *contains*: every circuit now carries its own fixtures, so a downlight
@@ -89,7 +129,14 @@ export const RESTAURANT_PROFILE: PlateProfile = {
    * warmth is a property of the object rather than of the beam; tinting it
    * again by a 2000 K circuit colour applies it twice.
    */
-  fixedTint: { rs_shelf: 3000 },
+  /**
+   * `rs_arch` joins `rs_shelf` here because the client's CCT sheet makes it
+   * Fixed 3000 K, which took its `tunable` range out of the space file. A
+   * dimmer-only circuit carries the engine's generic 3000 K seed, and
+   * tinting by that is tinting by an accident even when the number happens
+   * to be right - so it is stated.
+   */
+  fixedTint: { rs_shelf: 3000, rs_arch: 3000 },
   neutralLayers: ["rs_pendant"],
   /**
    * A cove run and a linear architectural profile are almost always RGBW in

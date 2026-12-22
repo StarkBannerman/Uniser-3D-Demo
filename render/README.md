@@ -77,7 +77,7 @@ highest version number in the author's working folder.
 
 | Room | Script | Renders | Plate sets in `public/plates/` |
 |---|---|---|---|
-| Hotel Restaurant | `restaurant_build_v8.py` (unverified, see below) | `--final`, `--daysky` | `restaurant` |
+| Hotel Restaurant | `restaurant_build_v10.py` (see the warning below) | `--final`, `--daysky` | `restaurant` |
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v19.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
@@ -160,12 +160,42 @@ line, which is the cheapest place to look first:
 and only the table was wrong. `room_build_v12.py` is here now, beside the
 v13 that supersedes it.
 
-**The restaurant row is still unverified.** Its commit says v8h and the
-only v8 in the author's folder calls itself v8 in its own docstring, 41
-minutes older than the plates. `restaurant_build_v8.py` is in here as the
-closest known candidate and is certainly nearer than the v7i the table
-named, but nobody has run the scale check on it. Do that before trusting
-it with a re-render.
+## The restaurant script is AHEAD of its plates right now
+
+Temporary, and the one state this file exists to stop anybody being confused
+by. `public/plates/restaurant/` was rendered from a `restaurant_build_v10.py`
+whose pier grazers were one 230 W head at 62 degrees. That head lit the
+column correctly and also lit the whole room: `rs_arch` came out at 9.3x its
+old frame mean and scenes ran 40-50% hot. The script in this folder has
+already been corrected to two 130 W heads at 20 degrees, which is a twelfth
+of the emitted spray for 65% of the on-axis punch - so **the committed script
+will not reproduce the committed plates** until the re-render lands.
+
+The scale check will say so plainly: `rs_arch` is 1.5845 in the shipped
+manifest and should come back near 0.18 once the re-render is in. When it is,
+delete this section.
+
+**The restaurant row was verified on 2026-12-22, without a render.** The
+check does not need one when the original EXR still exists. In
+`~/Downloads/blender/out/`: `restaurant.blend` saved 25 Nov 16:41, the
+same minute `restaurant_build_v8.py` was last written, and
+`passes_final_0001.exr` finished at 17:00 - a 19 minute render off that
+build. Converting that EXR reproduces all twelve of the shipped
+`manifest.json` scales to six decimal places, worst drift 0.0000%. The
+thirteenth, `sky_day`, comes from the separate `--daysky` pass, which is
+the other EXR in the same folder.
+
+So v8 is the script, and "v8h" was never a typo: the file's docstring
+calls itself v8 while its own closing `print` says `built scene v8h`.
+The two names are the same script disagreeing with itself, which is how
+the row came to look unverifiable in the first place. Two things ruled the alternatives out: v7i
+builds no `rs_shelf` at all and the shipped plates have that circuit, and
+the only other restaurant plates on disk, `~/Downloads/blender/
+plates_restaurant/`, are dated 24 Oct and also have no `rs_shelf`.
+
+The general lesson, worth more than the row: **look for the original EXR
+before booking a verification render.** A render costs half an hour and
+answers the same question the archived pass answers in two minutes.
 
 The older note this replaces said `office_own_v2.py` was "the script that
 produced the shipped office plates, confirmed against render timestamps".

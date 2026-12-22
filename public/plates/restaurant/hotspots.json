@@ -45,6 +45,11 @@
       "u": 0.2482,
       "v": 0.6201,
       "visible": true
+    },
+    "speakers": {
+      "u": 0.304,
+      "v": 0.2323,
+      "visible": true
     }
   }
 }
