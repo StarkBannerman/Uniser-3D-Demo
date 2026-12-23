@@ -26,8 +26,17 @@ tracks where this is 2.9 MB.
 If you replace one, it only has to loop cleanly; everything else is the
 loader's problem.
 
-**The lobby plays these four too**, by name rather than by filename — see
-`sourceFiles` on its `ca-music` device:
+**The lobby and the restaurant play these four too**, by name rather than
+by filename — see `sourceFiles` on `ca-music` and on `rs-music`. The
+restaurant's map was missing until 23 December, which is why switching its
+speakers on produced nothing: with no name matching a file the loader
+falls through to the synthesised pad, and the pad under a room is quiet
+enough to read as silence. **A room with named sources and no
+`sourceFiles` is a room with no music** — that is the check to run before
+anybody reports it as a bug again. Still unmapped: the cabin, the office
+and the living room.
+
+The lobby's, for the shape:
 
 | Lobby source | Bed |
 |---|---|

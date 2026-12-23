@@ -332,6 +332,23 @@ export const restaurant: Space = {
       pitch:
         "Distributed ceiling speakers across the floor, carried on the same scenes as the light. Lighting and music are one atmosphere control or they are two things fighting each other, and a guest notices the music stopping before they notice anything else.",
       sources: ["Brunch", "Bossa", "Jazz Trio", "Club Set"],
+      /**
+       * Which bed each source names, because none of them is a filename.
+       *
+       * Without this the loader tries `/audio/brunch.mp3`, then
+       * `/audio/restaurant.mp3`, then `/audio/default.mp3`, misses all
+       * three and falls back to the synthesised pad — which runs at a
+       * gain of 0.05 under a room and is, in practice, silence. That is
+       * what the client heard when he switched the speakers on. The
+       * lobby and the showroom have been mapped this way for weeks and
+       * this room was simply never done.
+       */
+      sourceFiles: {
+        Brunch: "ambient",
+        Bossa: "lounge",
+        "Jazz Trio": "lounge",
+        "Club Set": "launch-set",
+      },
       hasScreen: false,
       ratedWatts: 320,
       glow: [],
