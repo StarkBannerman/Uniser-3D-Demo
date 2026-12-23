@@ -39,7 +39,7 @@ import { bladeRadPerSec, MAX_BLADE_STEP_RAD } from "../lib/sim/fan";
 import { paceFade, paceHold } from "../lib/sim/pace";
 import { classifyRenderer, isSoftware } from "../lib/device";
 import { sceneIcon } from "../components/keypad/sceneIcon";
-import { curtainWindow, project } from "../components/stage/plates/window";
+import { curtainWindow, curtainWindows, project } from "../components/stage/plates/window";
 import { readFileSync } from "node:fs";
 
 let failures = 0;
@@ -1203,6 +1203,88 @@ console.log("\n20. The curtain window — the homography the wipe runs on\n");
     "a collapsed quad is rejected",
     curtainWindow({ quad: [[0, 0], [0, 0], [0, 0], [0, 0]] }, { width: 1920, height: 1080 }) === null,
     "four coincident corners -> null",
+  );
+}
+
+console.log("\n21. Glazing that turns a corner — one homography per wall\n");
+/*
+ * The office is the case and the reason the plural path exists. Its
+ * curtain wall runs down two elevations, and a single quad fitted across
+ * both carries a bottom rail at an angle belonging to neither — straight
+ * on screen, parallel to no glass in the room. What has to hold is that
+ * each plane resolves on its own, and that the two agree on the shared
+ * corner, because that is the seam the eye lands on.
+ */
+{
+  const office = spaces.find((sp) => sp.id === "office");
+  const specs = office?.plates?.curtain?.windows;
+  check(
+    "the office declares both of its glazed planes",
+    specs?.length === 2,
+    `${specs?.length ?? 0} quad(s)`,
+  );
+
+  const glass = curtainWindows(specs, { width: 1536, height: 1064 });
+  check("both resolve to a transform", glass.length === 2, `${glass.length} resolved`);
+
+  if (specs && glass.length === 2) {
+    // Each plane's own corners, on its own homography.
+    const want: [number, number][] = [[0, 0], [1, 0], [1, 1], [0, 1]];
+    let worst = 0;
+    glass.forEach((w, p) => {
+      specs[p].quad.forEach((corner, i) => {
+        const [t, sAxis] = project(w.matrix, corner[0], corner[1]);
+        worst = Math.max(worst, Math.abs(t - want[i][0]), Math.abs(sAxis - want[i][1]));
+      });
+    });
+    check(
+      "every corner of every plane lands on the unit square",
+      worst < 1e-9,
+      `worst corner is off by ${worst.toExponential(1)}`,
+    );
+
+    /**
+     * The seam. The back elevation's near jamb and the left elevation's
+     * far jamb are the same vertical line in the room — the corner — so
+     * a blind at any height must read the same `s` on both. Disagree
+     * here and the rail steps as it crosses the corner.
+     */
+    const corner: [number, number][] = [[0.2403, 0.6076], [0.2403, 0.4071]];
+    let gap = 0;
+    for (const [u, v] of corner) {
+      const a = project(glass[0].matrix, u, v)[1];
+      const b = project(glass[1].matrix, u, v)[1];
+      gap = Math.max(gap, Math.abs(a - b));
+    }
+    check(
+      "the two planes agree on the shared corner",
+      gap < 1e-6,
+      `sill and head differ by at most ${gap.toExponential(1)} in s`,
+    );
+
+    /**
+     * And the rail is level on the back elevation, which is the defect
+     * this replaced. At half travel the old single quad dropped 0.077 in
+     * `v` across the frame; the back wall's own transoms drop 0.002.
+     */
+    // The half-travel line, as the midpoints of the quad's two jambs.
+    // A homography maps the edge to a line, so its ends are enough.
+    const q = specs[0].quad;
+    const atHalf = (sill: [number, number], head: [number, number]) =>
+      [(sill[0] + head[0]) / 2, (sill[1] + head[1]) / 2] as [number, number];
+    const left = atHalf(q[0], q[3]);
+    const right = atHalf(q[1], q[2]);
+    check(
+      "the back elevation's rail runs level",
+      Math.abs(right[1] - left[1]) < 0.01,
+      `drops ${(right[1] - left[1]).toFixed(4)} in v across the elevation`,
+    );
+  }
+
+  check(
+    "no planes degrades rather than throws",
+    curtainWindows(undefined, { width: 1536, height: 1064 }).length === 0,
+    "undefined -> [], so the stage crossfades instead",
   );
 }
 

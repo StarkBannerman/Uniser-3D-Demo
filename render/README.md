@@ -77,12 +77,12 @@ highest version number in the author's working folder.
 
 | Room | Script | Renders | Plate sets in `public/plates/` |
 |---|---|---|---|
-| Hotel Restaurant | `restaurant_build_v10.py` (see the warning below) | `--final`, `--daysky` | `restaurant` |
+| Hotel Restaurant | `restaurant_build_v10.py` | `--final`, `--daysky` | `restaurant` |
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v19.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v3.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
-| Office Workspace | `office_build_v18.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed` |
+| Office Workspace | `office_build_v19.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
 | Boardroom | `boardroom_build_v1.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |
 | Living Room | `living_build_v1.py` | `--final`, `--closed`, `--fanblur` | `living`, `living_closed`, `living_fan` |
@@ -160,20 +160,19 @@ line, which is the cheapest place to look first:
 and only the table was wrong. `room_build_v12.py` is here now, beside the
 v13 that supersedes it.
 
-## The restaurant script is AHEAD of its plates right now
+## The restaurant row is settled
 
-Temporary, and the one state this file exists to stop anybody being confused
-by. `public/plates/restaurant/` was rendered from a `restaurant_build_v10.py`
-whose pier grazers were one 230 W head at 62 degrees. That head lit the
-column correctly and also lit the whole room: `rs_arch` came out at 9.3x its
-old frame mean and scenes ran 40-50% hot. The script in this folder has
-already been corrected to two 130 W heads at 20 degrees, which is a twelfth
-of the emitted spray for 65% of the on-axis punch - so **the committed script
-will not reproduce the committed plates** until the re-render lands.
+This section used to carry a warning that `restaurant_build_v10.py` was
+ahead of its plates — written while the pier grazer was still one 230 W
+head at 62 degrees, which lit the column correctly and also lit the whole
+room. That is no longer true and has not been since the v10 re-render
+landed on 2026-12-22. The grazers are one 260 W spot per pier aimed
+straight down, `rs_arch` is **0.577975** in the shipped manifest, and the
+script in this folder reproduces the plates beside it.
 
-The scale check will say so plainly: `rs_arch` is 1.5845 in the shipped
-manifest and should come back near 0.18 once the re-render is in. When it is,
-delete this section.
+The warning outlived the thing it warned about by one commit, which is
+worth more than the correction: a temporary section is only temporary if
+deleting it is part of the work that makes it false.
 
 **The restaurant row was verified on 2026-12-22, without a render.** The
 check does not need one when the original EXR still exists. In
@@ -203,10 +202,50 @@ It was true when written and stopped being true at the v18 re-render on
 27 November, which is the way every row here goes wrong: not by being
 written carelessly, but by being right once.
 
-`office --fanblur` was never run — `public/plates/office_fan/` does not
-exist, and the app handles its absence by showing a spinning hotspot marker
-instead of composited blades. Render it and the composite lights up on its
-own, with no code change.
+`office --fanblur` has been run since: `public/plates/office_fan/` is on
+disk and so is `public/plates/office_fanseq/`, a 24-frame atlas with one
+layer per circuit. **The tool that built the atlas is not in this repo.**
+`--fanblur` makes the still crop; nothing committed here makes the
+sequence. That is fine while the fan rectangle does not change — it is
+the top-right corner under the coffer, nowhere near the glazing — but a
+re-render that moves the light inside that rectangle has no committed way
+to rebuild the atlas to match. Measure the rect before assuming it got
+away with it.
+
+## The office, v19 — what the second round changed
+
+Four things, and three of them needed the render.
+
+**The blinds were at eight different heights.** `venetian()` drew each
+1.5 m bay to `rb.uniform(0.2, 0.45)` of the drop in the open render, so
+the *raised* state was a staircase of bottom rails while the shade's own
+Open preset called itself "Raised, the full elevation". The client saw
+that and asked for blinds that move in a single straight line. Raised is
+now the slats bundled at 11 mm pitch under the head, identical in every
+bay, so the travelling edge the app wipes is the only edge in the
+picture.
+
+**The motion sensor was twelve pixels of flat white.** One
+`boxb("occupancy_sensor", ...)`, 100 x 100 x 20 mm, set flush in the
+slab. It is now a trim ring with a dome hanging below it, and there are
+two — over zone A and zone B — because the floor's automation story is
+two zones that can disagree and they had one sensor between them.
+
+**The glazing turns a corner and the quad did not.** `office.ts` declared
+a single hand-measured quad fitted across both elevations. Measured at
+half travel it dropped 0.077 in `v` across the frame where the back
+elevation's own transoms drop 0.002, so the rail crossed the glass
+diagonally. The script now projects both planes and the space declares
+both; `curtainWindows` in the app and `window_coords` in
+`measure-plates.py` loop them. Coverage went from 86% to 95.1%.
+
+**`tv_rect`,** projected from `tv_screen`'s corners, so the meeting
+display can carry a call instead of a glow.
+
+None of this touches a light source, so every circuit's gain should come
+back where it was. The two that will not are the ones the slats were
+bouncing daylight off: check `sky` and the day passes against the shipped
+scales before assuming a re-solve is needed.
 
 ## 4. The three passes
 
@@ -312,6 +351,13 @@ that has moved fails loudly instead of quietly wiping the wrong rectangle.
   `[u0, v0, u1, v1]` with **v measured downward**, and a screen's rect drops
   from `v0` to `v1`.
 - **Rect names in use:** `fan_rect`, `tv_rect`, `screen_rect`, `curtain_rect`.
+- **A curtain quad is one flat wall.** `hotspots.json` carries `curtain.quad`
+  for a single plane and `curtain.quads` for glazing that turns a corner —
+  the office is the only room with the second. Corner order is the same
+  either way: near-sill, far-sill, far-head, near-head. One quad fitted
+  across two walls resolves, masks and wipes without complaining, and
+  carries a bottom rail at an angle matching neither; that is what the
+  plural key is for.
 - **Check a curtain rect before trusting it.** The den shipped
   `curtain_rect` as `[0, 0, 0.7802, 1]`, which describes the room *beside*
   the drapes rather than the drapes; the space file declares the measured

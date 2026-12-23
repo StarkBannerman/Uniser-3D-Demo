@@ -3,7 +3,27 @@ import type { PlateProfile } from "../profile";
 /**
  * The open-plan floor's calibration.
  *
- * Re-derived against the v18 plates, November 2026.
+ * **Unchanged through the v19 re-render, December 2026, and that is the
+ * finding rather than an oversight.** v19 levelled the blinds in the open
+ * set and put two real sensors in the ceiling; it moved no fixture. The
+ * decode recovers absolute radiance — `linear = pow(texel, gamma) * scale`
+ * — so a circuit whose emitters did not move reproduces its own frame mean
+ * however far the converter's percentile drifted, and all nine come back
+ * between 0.973x and 1.003x. The outlier is `ow_task_b` at 0.973: the back
+ * rows' strips were bouncing a little of their own light off the slats
+ * that are no longer hanging there.
+ *
+ * The daylight layers did move, and they should have: `day_midday` 0.552x,
+ * `day_evening` 0.800x, `day_morning` 0.918x, `sky` 1.028x. v18's open
+ * render had every bay drawn 20-45% down, and a thousand pale slats
+ * scatter a sun beam broadly across the frame. Raise them and the same
+ * beam goes through clean glass to the floor instead — a concentrated
+ * patch rather than a wash, so the *mean* falls while the glass itself
+ * gets brighter. Scene means move by less than 0.001 either way, which is
+ * why the three sun passes are still a presence setting rather than a
+ * calibration.
+ *
+ * Originally derived against the v18 plates, November 2026.
  *
  * Derived by `scripts/measure-plates.py --gains`, anchored on `ow_general`
  * and spread across the other circuits in proportion to
@@ -100,11 +120,24 @@ export const OFFICE_PROFILE: PlateProfile = {
    */
   neutralLayers: ["ow_display"],
   /**
-   * The two circuits the sheet fixes, which are exactly the two dimmable
-   * lights with no colour control. Everything else is absent for a
-   * reason: `ow_general`, `ow_linear`, `ow_task_a`, `ow_task_b`,
-   * `ow_cove` and `ow_meeting` all declare `tunable`, so their colour is
-   * real and belongs to the scene, and `ow_display` is in
+   * The four circuits the client's sheet fixes.
+   *
+   * Two of them are new here and one of those moved. The sheet puts both
+   * task circuits at a fixed 4000 K — a desk surface somebody reads off
+   * for ten hours is the last one whose colour should wander — so they
+   * lost their `tunable` declaration in the space file and need their
+   * colour from here instead, or they would fall through to the engine's
+   * generic 3000 K seed and the desks would go amber under a neutral
+   * ceiling. `ow_accent` moves 3000 to 4000, which is a plain correction:
+   * the sheet asked for 4000 in both the proposed and the agreed column
+   * and 3000 is what shipped.
+   *
+   * `ow_break` is unchanged at 2700, and the lounge staying warm against
+   * a 4000 K floor is the whole point of it.
+   *
+   * Everything else is absent for a reason: `ow_general`, `ow_linear`,
+   * `ow_cove` and `ow_meeting` all still declare `tunable`, so their
+   * colour is real and belongs to the scene, and `ow_display` is in
    * `neutralLayers` above because it is a screen rather than a luminaire.
    *
    * An earlier note here said `ow_cove` would be in this list if it had a
@@ -112,7 +145,12 @@ export const OFFICE_PROFILE: PlateProfile = {
    * all along, and it is tunable, so it would not belong here in any
    * case.
    */
-  fixedTint: { ow_break: 2700, ow_accent: 3000 },
+  fixedTint: {
+    ow_break: 2700,
+    ow_accent: 4000,
+    ow_task_a: 4000,
+    ow_task_b: 4000,
+  },
   rgbwLayers: [],
   colourBus: null,
 };

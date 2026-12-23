@@ -849,6 +849,33 @@ export interface Space {
         /** Feathered edge in pixels. Default four. */
         softPx?: number;
       };
+      /**
+       * Several openings, for a covering that crosses more than one plane.
+       *
+       * One quad is one homography and one homography is one flat wall.
+       * An office floor behind a curtain wall that wraps a corner has two
+       * of them, and a single quad fitted across both is wrong on each:
+       * the travelling bottom rail comes out at an angle that matches
+       * neither elevation's own transoms, so a blind reads as a diagonal
+       * wipe rather than as hardware coming down. The office's measured
+       * at half travel: one fitted quad dropped 0.077 in `v` across the
+       * frame where the back elevation's glazing lines drop 0.002.
+       *
+       * Each entry is its own plane with its own homography, and the
+       * shader takes whichever one a pixel falls inside. `pad`, `travel`
+       * and `split` still come from the first: it is one motor group
+       * driving several openings, not several kinds of hardware.
+       *
+       * Takes precedence over `window`, which stays for the single-plane
+       * rooms — most of them.
+       */
+      windows?: Array<{
+        quad: [number, number][];
+        pad?: number;
+        travel?: "split" | "drop";
+        split?: [number, number];
+        softPx?: number;
+      }>;
     };
     /**
      * A plate set composited *over* the room rather than summed into it.
@@ -925,6 +952,20 @@ export interface Space {
      * near a television and a television that is on.
      */
     cues?: ("tv" | "screen" | "airflow")[];
+    /**
+     * What the `screen` cue paints inside `tv_rect`.
+     *
+     * `ambient` is the default and what the living room has always shown:
+     * a slow abstract wash that reads as "something is playing" without
+     * claiming to be any particular thing.
+     *
+     * `videocall` is a meeting-room screen mid-call — participant tiles,
+     * a speaking ring and the call bar — because a glass meeting room
+     * with a lit rectangle in it is asking what the meeting *is*. It is
+     * the one thing on this stage that is neither path-traced nor
+     * photometric, which is the price of answering that question.
+     */
+    screenArt?: "ambient" | "videocall";
     /**
      * Hotspots that are not named after a device, and what they mean.
      *

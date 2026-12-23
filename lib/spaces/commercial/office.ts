@@ -54,16 +54,61 @@ export const office: Space = {
     curtain: {
       closedDir: "/plates/office_closed",
       deviceId: "ow-blinds",
-      window: {
-        quad: [
-          [0.0, 0.5355],
-          [0.5352, 0.5995],
-          [0.5352, 0.4286],
-          [0.0, 0.3379],
-        ],
-        pad: 0.02,
-        travel: "drop",
-      },
+      /**
+       * Two planes, because the glazing turns a corner.
+       *
+       * This replaces one hand-measured quad fitted across both walls,
+       * and the reason is measurable. A quad is a homography and a
+       * homography is one flat surface: fitted across a corner it
+       * matches neither, and the bottom rail it carries comes down at an
+       * angle belonging to no wall in the room. At half travel the old
+       * quad's rail dropped 0.077 in `v` across the frame where the back
+       * elevation's own transoms drop 0.002 — a diagonal wipe over glass
+       * whose every other line is level, which is exactly what the
+       * client saw and asked about.
+       *
+       * Both quads are projected rather than measured: the hero camera
+       * at (8.9, 2.6, 1.5), 22 mm on a 36 mm sensor, reproduces all five
+       * stored hotspots to four decimal places, so the glazing's own
+       * corners go through the same arithmetic. The back elevation is
+       * `glass_back`, the plane y = 18 from x 0 to 12.2. The left is
+       * `glass_left`, the plane x = 0 — and its near end is cut at y 2.9
+       * rather than at the glass's real start of y 1.0, because 1.0 is
+       * behind the lens and a projection mirrors a point behind the lens
+       * instead of refusing it. That is the lobby's old bug, and the
+       * cut costs nothing: every pixel of that wall still in frame is
+       * beyond y 2.9.
+       *
+       * They share the corner edge, so the rail is at the same height on
+       * both walls where they meet and the seam is continuous.
+       */
+      windows: [
+        {
+          // Back elevation: y = 18, x 0 to 12.2. Near-sill, far-sill,
+          // far-head, near-head, as `hotspots.json` orders them.
+          quad: [
+            [0.2403, 0.6076],
+            [0.7116, 0.6154],
+            [0.7116, 0.3949],
+            [0.2403, 0.4071],
+          ],
+          pad: 0.02,
+          travel: "drop",
+        },
+        {
+          // Left elevation: x = 0, y 2.9 to 18. Its near corners are far
+          // off the left of the frame, which is correct and not a typo —
+          // a wall receding past the camera projects there.
+          quad: [
+            [-3.3889, 1.4606],
+            [0.2403, 0.6076],
+            [0.2403, 0.4071],
+            [-3.3889, -0.9134],
+          ],
+          pad: 0.02,
+          travel: "drop",
+        },
+      ],
     },
     /**
      * The fan, composited over the room rather than summed into it.
@@ -89,8 +134,21 @@ export const office: Space = {
        */
       sequence: true,
     },
+    /**
+     * The meeting-room screen, which no plate was rendered awake.
+     *
+     * `ow_display` lights the glass — that part is path-traced — but a
+     * lit rectangle in a glass room invites the question of what the
+     * meeting is, and the client asked for the answer to be a call.
+     * `tv_rect` in `hotspots.json` is the panel's own corners, projected
+     * from `tv_screen` in the build script, so the picture is clipped to
+     * the television rather than blurred near it.
+     */
+    cues: ["screen"],
+    screenArt: "videocall",
     hotspotAliases: {
       blinds: { deviceId: "ow-blinds", label: "Motorised blinds" },
+      tv: { deviceId: "ow-display", label: "Meeting display" },
       hvac: { deviceId: "ow-ac", label: "Air conditioning" },
       fan: { deviceId: "ow-fan", label: "Ceiling fan" },
       occupancy: { deviceId: "ow-occ-a", label: "Occupancy · zone A" },
@@ -125,9 +183,9 @@ export const office: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Thirty-four heads: black cans surface-mounted on the exposed slab over the desks, and recessed downlights in the dropped ceiling over the lounge. 2700 K to 6500 K. The circuit daylight response trims first, because it is the one the window is actually standing in for.",
+        "Thirty-four heads: black cans surface-mounted on the exposed slab over the desks, and recessed downlights in the dropped ceiling over the lounge. 3000 K to 5000 K. The circuit daylight response trims first, because it is the one the window is actually standing in for.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 6500 },
+      tunable: { minK: 3000, maxK: 5000 },
       fixtures: 34,
       wattsEach: 12,
       lumensEach: 1100,
@@ -142,9 +200,9 @@ export const office: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "Forty-eight metres of slim suspended bar, one run over each desk row, 3000 K to 6500 K. Suspended rather than recessed on purpose: a bar at two and a half metres puts light on the desk and on the face across it, which is the difference between a floor that photographs well and one people want to sit in.",
+        "Forty-eight metres of slim suspended bar, one run over each desk row, 3000 K to 5000 K. Suspended rather than recessed on purpose: a bar at two and a half metres puts light on the desk and on the face across it, which is the difference between a floor that photographs well and one people want to sit in.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 6500 },
+      tunable: { minK: 3000, maxK: 5000 },
       fixtures: 48, // metres of run
       wattsEach: 7,
       lumensEach: 450,
@@ -159,9 +217,8 @@ export const office: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "Under-screen strips on the front rows, 3000 K to 6500 K. Split from zone B for one reason: half a floor going home should take half the task light with it, and a single task circuit cannot do that.",
+        "Under-screen strips on the front rows, fixed at 4000 K. Dimmed rather than tuned on purpose: the one surface in this room somebody reads off all day is the one whose colour should not move under them. Split from zone B for one reason: half a floor going home should take half the task light with it, and a single task circuit cannot do that.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 12,
       wattsEach: 4,
       lumensEach: 180,
@@ -175,9 +232,8 @@ export const office: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "The same strips on the back rows, on their own circuit and their own sensor. Mark zone B vacant and only these go out — the front of the floor does not notice.",
+        "The same strips on the back rows, fixed at 4000 K like zone A, on their own circuit and their own sensor. Mark zone B vacant and only these go out — the front of the floor does not notice.",
       dimmable: true,
-      tunable: { minK: 3000, maxK: 6500 },
       fixtures: 12,
       wattsEach: 4,
       lumensEach: 180,
@@ -191,9 +247,9 @@ export const office: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "Fourteen metres hidden in the dropped-ceiling tray over the lounge, 2700 K to 4000 K. The circuit that stops the lounge reading as the part of the office where the ceiling got lower.",
+        "Fourteen metres hidden in the dropped-ceiling tray over the lounge, 3000 K to 5000 K. The circuit that stops the lounge reading as the part of the office where the ceiling got lower.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 4000 },
+      tunable: { minK: 3000, maxK: 5000 },
       fixtures: 14, // metres of run
       wattsEach: 5,
       lumensEach: 420,
@@ -238,7 +294,7 @@ export const office: Space = {
       productId: "magneto-track",
       subsystem: "lighting",
       pitch:
-        "Uplights into the planting and the backlight on the wall keypad. Eight fittings and a hundred and thirty watts of nothing useful, which is exactly the point: it is the layer that stops an open-plan floor looking like a car park.",
+        "The backlit wall keypad and the matte panel beside it, fixed at 4000 K to match the floor. Eight fittings and forty watts of nothing useful, which is exactly the point: it is the layer that stops an open-plan floor looking like a car park.",
       dimmable: true,
       fixtures: 8,
       wattsEach: 5,
@@ -410,14 +466,14 @@ export const office: Space = {
         "The floor as the first people reach it. Everything on and nothing at full, 4000 K across the desks with the blinds up — a morning office should feel like the day has started rather than like a switch has been thrown.",
       fadeMs: 1800,
       targets: {
-        "ow-general": { on: true, level: 70, cct: 4000, sat: 0 },
-        "ow-linear": { on: true, level: 70, cct: 4000, sat: 0 },
-        "ow-task-a": { on: true, level: 60, cct: 4000, sat: 0 },
-        "ow-task-b": { on: true, level: 60, cct: 4000, sat: 0 },
-        "ow-cove": { on: true, level: 60, cct: 4000, sat: 0 },
-        "ow-meeting": { on: true, level: 40, cct: 4000, sat: 0 },
-        "ow-break": { on: true, level: 60 },
-        "ow-accent": { on: true, level: 80 },
+        "ow-general": { on: true, level: 80, cct: 4000, sat: 0 },
+        "ow-linear": { on: true, level: 80, cct: 4000, sat: 0 },
+        "ow-task-a": { on: true, level: 70 },
+        "ow-task-b": { on: true, level: 70 },
+        "ow-cove": { on: true, level: 70, cct: 4000, sat: 0 },
+        "ow-meeting": { on: true, level: 50, cct: 4000, sat: 0 },
+        "ow-break": { on: true, level: 70 },
+        "ow-accent": { on: true, level: 90 },
         "ow-display": { on: false },
         "ow-fan": { on: false },
         "ow-blinds": { blackout: 0 },
@@ -445,14 +501,14 @@ export const office: Space = {
        * 4000 K and the air conditioning at twenty-four.
        */
       targets: {
-        "ow-general": { on: true, level: 70, cct: 4000, sat: 0 },
-        "ow-linear": { on: true, level: 70, cct: 4000, sat: 0 },
-        "ow-task-a": { on: true, level: 60, cct: 4000, sat: 0 },
-        "ow-task-b": { on: true, level: 60, cct: 4000, sat: 0 },
-        "ow-cove": { on: true, level: 60, cct: 4000, sat: 0 },
-        "ow-meeting": { on: true, level: 40, cct: 4000, sat: 0 },
-        "ow-break": { on: true, level: 60 },
-        "ow-accent": { on: true, level: 80 },
+        "ow-general": { on: true, level: 80, cct: 4000, sat: 0 },
+        "ow-linear": { on: true, level: 80, cct: 4000, sat: 0 },
+        "ow-task-a": { on: true, level: 70 },
+        "ow-task-b": { on: true, level: 70 },
+        "ow-cove": { on: true, level: 70, cct: 4000, sat: 0 },
+        "ow-meeting": { on: true, level: 50, cct: 4000, sat: 0 },
+        "ow-break": { on: true, level: 70 },
+        "ow-accent": { on: true, level: 90 },
         "ow-display": { on: false },
         "ow-fan": { on: false },
         "ow-blinds": { blackout: 0 },
@@ -480,31 +536,38 @@ export const office: Space = {
              * client's wording for this beat is the room evening out,
              * and that is what those are doing.
              */
-            "ow-general": { on: true, level: 60, cct: 4000, sat: 0, fadeMs: 2000 },
-            "ow-linear": { on: true, level: 80, cct: 4000, sat: 0, fadeMs: 2000 },
-            "ow-cove": { on: true, level: 30, cct: 4000, sat: 0, fadeMs: 2000 },
-            "ow-meeting": { on: true, level: 30, cct: 4000, sat: 0, fadeMs: 2000 },
-            "ow-break": { on: true, level: 20, fadeMs: 2000 },
-            "ow-accent": { on: true, level: 50, fadeMs: 2000 },
+            "ow-general": { on: true, level: 70, cct: 4000, sat: 0, fadeMs: 2000 },
+            "ow-linear": { on: true, level: 90, cct: 4000, sat: 0, fadeMs: 2000 },
+            "ow-cove": { on: true, level: 40, cct: 4000, sat: 0, fadeMs: 2000 },
+            "ow-meeting": { on: true, level: 40, cct: 4000, sat: 0, fadeMs: 2000 },
+            "ow-break": { on: true, level: 30, fadeMs: 2000 },
+            "ow-accent": { on: true, level: 60, fadeMs: 2000 },
           },
         },
         {
           label: "Task lighting up",
           holdMs: 6050,
           targets: {
-            "ow-task-a": { on: true, level: 100, cct: 4000, sat: 0, fadeMs: 1500 },
-            "ow-task-b": { on: true, level: 100, cct: 4000, sat: 0, fadeMs: 1500 },
+            "ow-task-a": { on: true, level: 100, fadeMs: 1500 },
+            "ow-task-b": { on: true, level: 100, fadeMs: 1500 },
           },
         },
         {
           label: "Neutral-cool white for focus",
           holdMs: 6050,
           targets: {
-            // The shared workspace colour, all four circuits together.
-            "ow-general": { on: true, level: 60, cct: 5000, sat: 0, fadeMs: 1500 },
-            "ow-linear": { on: true, level: 80, cct: 5000, sat: 0, fadeMs: 1500 },
-            "ow-task-a": { on: true, level: 100, cct: 5000, sat: 0, fadeMs: 1500 },
-            "ow-task-b": { on: true, level: 100, cct: 5000, sat: 0, fadeMs: 1500 },
+            /**
+             * The shared workspace colour — the ceiling, now, and not the
+             * desks.
+             *
+             * This beat used to take all four circuits to 5000 K. The
+             * client's sheet fixes both task circuits at 4000 K, so they
+             * are left out rather than commanded to a colour they cannot
+             * reach: they came to full in the beat before and they stay
+             * there. The room still goes neutral-cool, from above.
+             */
+            "ow-general": { on: true, level: 70, cct: 5000, sat: 0, fadeMs: 1500 },
+            "ow-linear": { on: true, level: 90, cct: 5000, sat: 0, fadeMs: 1500 },
           },
         },
         {
@@ -526,14 +589,14 @@ export const office: Space = {
         "The glass room is in use and the floor is working around it. Meeting lighting to full with the screen awake, the desk circuits pulled back so the room reads as the centre of attention, and the fan on low over the lounge.",
       fadeMs: 1600,
       targets: {
-        "ow-general": { on: true, level: 70, cct: 4000, sat: 0 },
-        "ow-linear": { on: true, level: 60, cct: 4000, sat: 0 },
-        "ow-task-a": { on: true, level: 50, cct: 4000, sat: 0 },
-        "ow-task-b": { on: true, level: 50, cct: 4000, sat: 0 },
-        "ow-cove": { on: true, level: 60, cct: 4000, sat: 0 },
+        "ow-general": { on: true, level: 80, cct: 4000, sat: 0 },
+        "ow-linear": { on: true, level: 70, cct: 4000, sat: 0 },
+        "ow-task-a": { on: true, level: 60 },
+        "ow-task-b": { on: true, level: 60 },
+        "ow-cove": { on: true, level: 70, cct: 4000, sat: 0 },
         "ow-meeting": { on: true, level: 100, cct: 4000, sat: 0 },
-        "ow-break": { on: true, level: 50 },
-        "ow-accent": { on: true, level: 70 },
+        "ow-break": { on: true, level: 60 },
+        "ow-accent": { on: true, level: 80 },
         "ow-display": { on: true, level: 100 },
         "ow-fan": { on: true, speed: 1 },
         "ow-blinds": { blackout: 30 },
@@ -551,12 +614,12 @@ export const office: Space = {
         "Lunch. The desks drop to a third, the cove and the pantry go to full at 3000 K and the music comes on — the one scene where the lounge end is the room and the desks are the background.",
       fadeMs: 2000,
       targets: {
-        "ow-general": { on: true, level: 40, cct: 3000, sat: 0 },
-        "ow-linear": { on: true, level: 30, cct: 3000, sat: 0 },
-        "ow-task-a": { on: true, level: 20, cct: 3000, sat: 0 },
-        "ow-task-b": { on: true, level: 20, cct: 3000, sat: 0 },
-        "ow-cove": { on: true, level: 90, cct: 3000, sat: 0 },
-        "ow-meeting": { on: true, level: 30, cct: 3000, sat: 0 },
+        "ow-general": { on: true, level: 50, cct: 3000, sat: 0 },
+        "ow-linear": { on: true, level: 40, cct: 3000, sat: 0 },
+        "ow-task-a": { on: true, level: 30 },
+        "ow-task-b": { on: true, level: 30 },
+        "ow-cove": { on: true, level: 100, cct: 3000, sat: 0 },
+        "ow-meeting": { on: true, level: 40, cct: 3000, sat: 0 },
         "ow-break": { on: true, level: 100 },
         "ow-accent": { on: true, level: 100 },
         "ow-display": { on: false },
@@ -576,14 +639,14 @@ export const office: Space = {
         "Low sun on the elevation, so the blinds are more than half down and the floor makes up the difference at 4500 K. The hour daylight response earns its keep in reverse — the glass gives less, the ceiling gives more.",
       fadeMs: 2000,
       targets: {
-        "ow-general": { on: true, level: 60, cct: 4500, sat: 0 },
-        "ow-linear": { on: true, level: 70, cct: 4500, sat: 0 },
-        "ow-task-a": { on: true, level: 80, cct: 4500, sat: 0 },
-        "ow-task-b": { on: true, level: 80, cct: 4500, sat: 0 },
-        "ow-cove": { on: true, level: 50, cct: 4000, sat: 0 },
-        "ow-meeting": { on: true, level: 50, cct: 4500, sat: 0 },
-        "ow-break": { on: true, level: 50 },
-        "ow-accent": { on: true, level: 70 },
+        "ow-general": { on: true, level: 70, cct: 4500, sat: 0 },
+        "ow-linear": { on: true, level: 80, cct: 4500, sat: 0 },
+        "ow-task-a": { on: true, level: 90 },
+        "ow-task-b": { on: true, level: 90 },
+        "ow-cove": { on: true, level: 60, cct: 4000, sat: 0 },
+        "ow-meeting": { on: true, level: 60, cct: 4500, sat: 0 },
+        "ow-break": { on: true, level: 60 },
+        "ow-accent": { on: true, level: 80 },
         "ow-display": { on: false },
         "ow-fan": { on: true, speed: 1 },
         "ow-blinds": { blackout: 60 },
@@ -604,14 +667,14 @@ export const office: Space = {
       // rather than swapped. See the note above the scene list.
       daylightTint: "#5b6f9e",
       targets: {
-        "ow-general": { on: true, level: 30, cct: 3000, sat: 0 },
-        "ow-linear": { on: true, level: 40, cct: 3000, sat: 0 },
-        "ow-task-a": { on: true, level: 20, cct: 3000, sat: 0 },
+        "ow-general": { on: true, level: 40, cct: 3000, sat: 0 },
+        "ow-linear": { on: true, level: 50, cct: 3000, sat: 0 },
+        "ow-task-a": { on: true, level: 30 },
         "ow-task-b": { on: false },
-        "ow-cove": { on: true, level: 80, cct: 3000, sat: 0 },
-        "ow-meeting": { on: true, level: 20, cct: 3000, sat: 0 },
-        "ow-break": { on: true, level: 60 },
-        "ow-accent": { on: true, level: 80 },
+        "ow-cove": { on: true, level: 90, cct: 3000, sat: 0 },
+        "ow-meeting": { on: true, level: 30, cct: 3000, sat: 0 },
+        "ow-break": { on: true, level: 70 },
+        "ow-accent": { on: true, level: 90 },
         "ow-display": { on: false },
         "ow-fan": { on: false },
         "ow-blinds": { blackout: 30 },
@@ -710,9 +773,9 @@ export const office: Space = {
       sensorId: "ow-occ-a",
       holdMin: 15,
       onOccupied: {
-        "ow-task-a": { on: true, level: 60, fadeMs: 1200, sat: 0 },
-        "ow-task-b": { on: true, level: 60, fadeMs: 1200, sat: 0 },
-        "ow-linear": { on: true, level: 70, fadeMs: 1400, sat: 0 },
+        "ow-task-a": { on: true, level: 70, fadeMs: 1200, sat: 0 },
+        "ow-task-b": { on: true, level: 70, fadeMs: 1200, sat: 0 },
+        "ow-linear": { on: true, level: 80, fadeMs: 1400, sat: 0 },
       },
       onVacant: {
         "ow-task-a": { on: false, fadeMs: 2400 },
@@ -725,9 +788,9 @@ export const office: Space = {
       kind: "circadian",
       name: "Circadian Tuning",
       explain:
-        "The four tunable workspace circuits follow the hour when no scene has claimed them — neutral-cool through the middle of the day, warm from six onward. The break and accent layers hold 2700 K around the clock, which is what keeps the lounge reading as the lounge at every hour.",
+        "The two tunable ceiling circuits follow the hour when no scene has claimed them — neutral-cool through the middle of the day, warm from six onward. The task strips sit out: the client's sheet fixes them at 4000 K, and a surface somebody reads off all day is the last one whose colour should wander. The break pendants hold 2700 K around the clock, which is what keeps the lounge reading as the lounge at every hour.",
       enabledByDefault: true,
-      deviceIds: ["ow-general", "ow-linear", "ow-task-a", "ow-task-b"],
+      deviceIds: ["ow-general", "ow-linear"],
       curve: [
         { min: 0, cct: 3000 },
         { min: 420, cct: 3500 },
@@ -752,8 +815,8 @@ export const office: Space = {
   defaults: {
     "ow-general": { on: false, level: 0, cct: 4000, sat: 0 },
     "ow-linear": { on: false, level: 0, cct: 4000, sat: 0 },
-    "ow-task-a": { on: false, level: 0, cct: 4000, sat: 0 },
-    "ow-task-b": { on: false, level: 0, cct: 4000, sat: 0 },
+    "ow-task-a": { on: false, level: 0 },
+    "ow-task-b": { on: false, level: 0 },
     "ow-cove": { on: false, level: 0, cct: 3000, sat: 0 },
     "ow-meeting": { on: false, level: 0, cct: 4000, sat: 0 },
     "ow-break": { on: false, level: 0 },

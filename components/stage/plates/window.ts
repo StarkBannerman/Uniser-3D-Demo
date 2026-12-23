@@ -182,3 +182,44 @@ export function curtainWindow(
     split: spec.split && spec.split.length === 2 ? spec.split : [0.5, 0.5],
   };
 }
+
+/**
+ * The same, for a covering that crosses more than one plane.
+ *
+ * A quad is a flat wall. A curtain wall that wraps a corner is two of
+ * them, and fitting one quad across both gives a bottom rail that is
+ * straight on screen and parallel to neither elevation — which is a
+ * diagonal wipe, not a blind. Each plane gets its own homography here
+ * and the shader takes whichever one a pixel falls inside.
+ *
+ * Quads that will not resolve are dropped rather than failing the set:
+ * one good plane travelling and one crossfading is still better than the
+ * whole frame dissolving. An empty result is `[]`, which the renderer
+ * treats exactly as it treats no window at all.
+ *
+ * `travel`, `pad` and `split` are read per quad, as they are for a single
+ * window — but a caller should be giving the same hardware the same
+ * numbers, because one motor group is what these planes have in common.
+ */
+export function curtainWindows(
+  specs: CurtainQuad[] | undefined,
+  plate: { width: number; height: number },
+): CurtainWindow[] {
+  if (!specs?.length) return [];
+  const out: CurtainWindow[] = [];
+  for (const spec of specs) {
+    const w = curtainWindow(spec, plate);
+    if (w) out.push(w);
+  }
+  return out;
+}
+
+/**
+ * How many openings the shader is compiled to carry.
+ *
+ * Two, because the office is the only room with a corner in its glazing
+ * and two is what a corner needs. Raising it costs a pair of uniforms and
+ * a loop iteration, not a texture unit, so it is a number rather than a
+ * limit anybody has to design around.
+ */
+export const MAX_WINDOWS = 2;

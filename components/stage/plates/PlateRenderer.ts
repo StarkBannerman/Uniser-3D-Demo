@@ -14,7 +14,7 @@
  * the plates equivalent of `NoColorSpace`.
  */
 
-import type { CurtainWindow } from "./window";
+import { MAX_WINDOWS, type CurtainWindow } from "./window";
 
 export type ToneCurve = "agx" | "aces";
 
@@ -157,11 +157,11 @@ vec3 toneMap(vec3 color) {
  * fabric crosses the glass, it does not wipe.
  */
 const WIPE = `
-uniform mat3 uWindow;
+uniform mat3 uWindow[2];  // one homography per glazed plane
 uniform vec2 uCurtain;   // sheer, blackout, each 0 open to 1 drawn
-uniform vec2 uSoft;      // edge softness in (t, s), about four pixels
+uniform vec2 uSoft[2];   // edge softness in (t, s), about four pixels
 uniform float uPad;
-uniform float uHasWindow;
+uniform int uWindowN;    // how many of uWindow are real; 0 is a global crossfade
 uniform float uDrop;     // 1 for a blind down the glass, 0 for panels along the track
 uniform vec2 uSplit;     // how far each panel of a split reaches at full travel
 uniform vec4 uOverlayRect;   // u0, v0, u1, v1 — where an overlay set may show
@@ -260,22 +260,38 @@ float overlayShare() {
   return inRect * uOverlayMix;
 }
 
-float curtainCoef() {
-  float t = 0.0;
-  float s = 0.0;
-  float inside = 0.0;
-  if (uHasWindow > 0.5) {
-    vec3 w = uWindow * vec3(vUv, 1.0);
+/**
+ * How much of this pixel the covering has taken, across every opening.
+ *
+ * One quad is one flat wall. A curtain wall that turns a corner is two,
+ * and each needs its own homography or the travelling rail comes out
+ * parallel to neither elevation. Outside every opening the answer is the
+ * global crossfade \`p\`, which is correct: light spilling onto the far
+ * wall really does just fade as the fabric crosses the glass.
+ *
+ * The planes are allowed to meet. Two quads sharing a corner edge agree
+ * there — the rail is at the same height on both walls — so the nested
+ * mix is continuous across the seam rather than fighting over it.
+ */
+float covered(float p) {
+  float m = p;
+  for (int i = 0; i < 2; i++) {
+    if (i >= uWindowN) break;
+    vec3 w = uWindow[i] * vec3(vUv, 1.0);
     // Behind the camera plane the homography is meaningless, not merely
     // out of range, so those pixels are simply outside the window.
-    if (w.z > 1e-6) {
-      t = w.x / w.z;
-      s = w.y / w.z;
-      inside = edgeAxis(t, uPad, uSoft.x) * edgeAxis(s, uPad, uSoft.y);
-    }
+    if (w.z <= 1e-6) continue;
+    float t = w.x / w.z;
+    float s = w.y / w.z;
+    float inside = edgeAxis(t, uPad, uSoft[i].x) * edgeAxis(s, uPad, uSoft[i].y);
+    m = mix(m, coverAt(p, t, s), inside);
   }
-  float m1 = mix(uCurtain.x, coverAt(uCurtain.x, t, s), inside);
-  float m2 = mix(uCurtain.y, coverAt(uCurtain.y, t, s), inside);
+  return m;
+}
+
+float curtainCoef() {
+  float m1 = covered(uCurtain.x);
+  float m2 = covered(uCurtain.y);
   /**
    * The overlay replaces; the covering sets add up to what is left.
    *
@@ -652,13 +668,18 @@ export class PlateRenderer {
    * it the sets crossfade globally, which is what a venetian blind
    * lowering and tilting actually looks like: it is not an edge travelling
    * along a track, it is the whole aperture closing at once.
+   *
+   * It takes a list because an opening can be more than one plane — a
+   * curtain wall that turns a corner is two walls and two homographies.
+   * A single `CurtainWindow` is still accepted and means a list of one,
+   * which is every room but the office.
    */
   constructor(
     private canvas: HTMLCanvasElement,
     gamma: number,
     scales: number[][],
     tone: ToneCurve,
-    private window: CurtainWindow | null = null,
+    private window: CurtainWindow | CurtainWindow[] | null = null,
     /**
      * A final set composited over the room inside a rectangle, rather
      * than summed into it. `[u0, v0, u1, v1]`, v down.
@@ -827,25 +848,34 @@ export class PlateRenderer {
           overlayTravel === "drop" ? 1 : 0,
         );
       }
-      gl.uniform1f(gl.getUniformLocation(program, "uHasWindow"), window ? 1 : 0);
-      if (window) {
+      // One opening or several, carried the same way: the shader loops to
+      // `uWindowN` and anything past it is never read.
+      const glazing = (window ? (Array.isArray(window) ? window : [window]) : [])
+        .slice(0, MAX_WINDOWS);
+      gl.uniform1i(gl.getUniformLocation(program, "uWindowN"), glazing.length);
+      if (glazing.length) {
         // Column-major for GLSL, transposed here rather than by the driver:
         // `transpose = true` is legal in WebGL2 and was not in WebGL1, and
         // transposing nine floats once is cheaper than finding out which
         // drivers took the memo.
-        const m = window.matrix;
-        gl.uniformMatrix3fv(
-          gl.getUniformLocation(program, "uWindow"),
-          false,
-          new Float32Array([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]]),
-        );
-        gl.uniform1f(gl.getUniformLocation(program, "uPad"), window.pad);
-        gl.uniform2fv(gl.getUniformLocation(program, "uSoft"), window.soft);
+        const mats = new Float32Array(glazing.length * 9);
+        const softs = new Float32Array(glazing.length * 2);
+        glazing.forEach((w, i) => {
+          const m = w.matrix;
+          mats.set([m[0], m[3], m[6], m[1], m[4], m[7], m[2], m[5], m[8]], i * 9);
+          softs.set(w.soft, i * 2);
+        });
+        gl.uniformMatrix3fv(gl.getUniformLocation(program, "uWindow[0]"), false, mats);
+        gl.uniform2fv(gl.getUniformLocation(program, "uSoft[0]"), softs);
+        // One motor group, so the hardware's own numbers come from the
+        // first opening and the rest of the planes follow it.
+        const lead = glazing[0];
+        gl.uniform1f(gl.getUniformLocation(program, "uPad"), lead.pad);
         gl.uniform1f(
           gl.getUniformLocation(program, "uDrop"),
-          window.travel === "drop" ? 1 : 0,
+          lead.travel === "drop" ? 1 : 0,
         );
-        gl.uniform2fv(gl.getUniformLocation(program, "uSplit"), window.split);
+        gl.uniform2fv(gl.getUniformLocation(program, "uSplit"), lead.split);
       }
 
       const rvs = compile(gl, gl.VERTEX_SHADER, VERT_BLIT);

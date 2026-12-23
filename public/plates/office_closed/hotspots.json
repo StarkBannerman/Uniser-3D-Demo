@@ -61,11 +61,6 @@
       "v": 0.2906,
       "visible": true
     },
-    "occupancy": {
-      "u": 0.147,
-      "v": 0.2435,
-      "visible": true
-    },
     "music": {
       "u": 0.8167,
       "v": 0.3139,
@@ -75,6 +70,16 @@
       "u": 0.8541,
       "v": 0.5634,
       "visible": true
+    },
+    "occupancy": {
+      "u": 0.1857,
+      "v": 0.1625,
+      "visible": true
+    },
+    "occupancy-b": {
+      "u": 0.3326,
+      "v": 0.33,
+      "visible": true
     }
   },
   "fan_rect": [
@@ -83,5 +88,55 @@
     1,
     0.3498
   ],
-  "fan_rect_order": "u0, v0, u1, v1 (v down)"
+  "tv_rect": [
+    0.5791,
+    0.4761,
+    0.6683,
+    0.5471
+  ],
+  "rect_order": "u0, v0, u1, v1 (v down)",
+  "curtain": {
+    "quads": [
+      [
+        [
+          0.2403,
+          0.6076
+        ],
+        [
+          0.7116,
+          0.6154
+        ],
+        [
+          0.7116,
+          0.3949
+        ],
+        [
+          0.2403,
+          0.4071
+        ]
+      ],
+      [
+        [
+          -3.3889,
+          1.4606
+        ],
+        [
+          0.2403,
+          0.6076
+        ],
+        [
+          0.2403,
+          0.4071
+        ],
+        [
+          -3.3889,
+          -0.9134
+        ]
+      ]
+    ],
+    "order": "near-sill, far-sill, far-head, near-head",
+    "planes": "back elevation y=D, then left elevation x=0",
+    "travel": "drop",
+    "pad": 0.02
+  }
 }
