@@ -82,7 +82,7 @@ highest version number in the author's working folder.
 | Hotel Lobby | `lobby_build_v19.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v3.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
-| Office Workspace | `office_build_v19.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
+| Office Workspace | `office_build_v20.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
 | Boardroom | `boardroom_build_v1.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |
 | Living Room | `living_build_v1.py` | `--final`, `--closed`, `--fanblur` | `living`, `living_closed`, `living_fan` |
@@ -211,6 +211,56 @@ the top-right corner under the coffer, nowhere near the glazing — but a
 re-render that moves the light inside that rectangle has no committed way
 to rebuild the atlas to match. Measure the rect before assuming it got
 away with it.
+
+## The office, v20 — the third round
+
+Two things, both from one message and both needing the render.
+
+**A bare emitter disc under the fan.** He circled it and called it an
+unnecessary lighting effect, which is what it was: `fan_light_disc`, a
+flat 220 mm plate of `MAT["led"]` with no housing, rim or shade, 40 mm
+below the motor. At that distance it reads as a white ellipse stuck to
+the blades rather than as a fitting. v18 put a lens or a lip in front of
+every other bare source in this room — `hide_src` on the coves and the
+task strips — and missed this one. It and its 30 W lamp are gone, so
+`ow-break` is ten fittings now rather than eleven.
+
+The general lesson, which is why this is written down: **an emissive
+surface with no housing is a rendering artefact, not a light.** Every
+time one has shipped in this project a client has spotted it within a
+round, and the fix has never been to dim it.
+
+**The fan atlas had to be edited, not just left alone.** In v19 the stale
+`office_fanseq` was harmless — 1.4/255 mean. Removing the fan light broke
+that: the light was *inside* the fan rectangle, `ow_break` fell 79% there,
+and the atlas still held tiles with the disc in them. Left alone it would
+have painted the removed light straight back whenever the fan ran, at
+p99 33/255 and a worst pixel of 177/255.
+
+The fix needs no generator. `loadFanSeq` filters its layer list against
+the plate set's, so a layer the atlas does not name is simply not
+substituted and keeps the base plate. `ow_break` is out of
+`fanseq.json` and its two atlases are deleted — the spinning blades take
+their other twelve circuits from the sequence and their break light from
+the fresh plate, where `ow_break` is now a soft 5.6% of that rectangle
+rather than a structured 27%. Checked in the browser with the fan at
+speed 2: no disc, no ghost, no seam.
+
+**While checking that:** the *other* fan path, the `office_fan` still
+crop, composites as a visibly lighter rectangle. It is the fallback for a
+device that cannot load the sequence. The cause looks like the converter
+giving a near-empty layer a near-zero scale — `ow_accent` is 0.0004 there
+against a gain of 748 — and it is **pre-existing**, not from this round:
+the same manifest at 13c4f18 has `ow_accent` at 0.001227. Worth its own
+look.
+
+**The sensor, rebuilt to the photo he sent.** v19 had a white trim ring
+and a *dark* dome, picked for contrast against the exposed slab. His
+reference is the opposite and it is what the hardware looks like: a white
+body with a pale Fresnel dome standing proud of it. Built white it read
+as a flat smudge at nine metres — so look at the photo again and the lens
+is plainly a smoked grey, a clear step darker than the body. That step is
+doing the same work in the product that it does here.
 
 ## The office, v19 — what the second round changed
 

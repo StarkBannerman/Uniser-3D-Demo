@@ -279,9 +279,9 @@ export const office: Space = {
       productId: "pipeline-pendant",
       subsystem: "lighting",
       pitch:
-        "Corner pendants over the lounge, backlit pantry shelving and the light in the fan. Fixed 2700 K against a floor that runs at 4000 K and above — the warmth is what tells somebody at a desk that the other end of the room is not work.",
+        "Corner pendants over the lounge and the backlit pantry shelving. Fixed 2700 K against a floor that runs at 4000 K and above — the warmth is what tells somebody at a desk that the other end of the room is not work.",
       dimmable: true,
-      fixtures: 11,
+      fixtures: 10,
       wattsEach: 7,
       lumensEach: 420,
       glow: [],

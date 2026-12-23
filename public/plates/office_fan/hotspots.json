@@ -73,12 +73,12 @@
     },
     "occupancy": {
       "u": 0.1857,
-      "v": 0.1625,
+      "v": 0.164,
       "visible": true
     },
     "occupancy-b": {
       "u": 0.3326,
-      "v": 0.33,
+      "v": 0.3308,
       "visible": true
     }
   },

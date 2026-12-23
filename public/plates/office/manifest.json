@@ -1,5 +1,5 @@
 {
-  "rev": "6c2887de5954",
+  "rev": "a3ec30772f15",
   "gamma": 5,
   "width": 1536,
   "height": 1064,
@@ -9,55 +9,55 @@
   ],
   "layers": {
     "ow_accent": {
-      "scale": 1.444439,
+      "scale": 1.43322,
       "clipped_pct": 0.003
     },
     "ow_break": {
-      "scale": 36.206253,
+      "scale": 32.300293,
       "clipped_pct": 0
     },
     "ow_cove": {
-      "scale": 22.575001,
+      "scale": 22.63125,
       "clipped_pct": 0
     },
     "ow_display": {
-      "scale": 5.601562,
+      "scale": 5.60051,
       "clipped_pct": 0
     },
     "ow_general": {
-      "scale": 4.313463,
+      "scale": 4.350365,
       "clipped_pct": 0.004
     },
     "ow_linear": {
-      "scale": 5.741366,
-      "clipped_pct": 0
+      "scale": 5.748959,
+      "clipped_pct": 0.001
     },
     "ow_meeting": {
       "scale": 36.581253,
       "clipped_pct": 0
     },
     "ow_task_a": {
-      "scale": 3.658594,
+      "scale": 3.656487,
       "clipped_pct": 0
     },
     "ow_task_b": {
-      "scale": 3.012057,
+      "scale": 2.979924,
       "clipped_pct": 0.001
     },
     "sky": {
-      "scale": 1.098219,
+      "scale": 1.100309,
       "clipped_pct": 0
     },
     "day_morning": {
-      "scale": 0.597513,
+      "scale": 0.604229,
       "clipped_pct": 0.002
     },
     "day_midday": {
-      "scale": 0.860156,
+      "scale": 0.860742,
       "clipped_pct": 0
     },
     "day_evening": {
-      "scale": 1.163235,
+      "scale": 1.158497,
       "clipped_pct": 0.002
     }
   }
