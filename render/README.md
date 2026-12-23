@@ -77,7 +77,7 @@ highest version number in the author's working folder.
 
 | Room | Script | Renders | Plate sets in `public/plates/` |
 |---|---|---|---|
-| Hotel Restaurant | `restaurant_build_v10.py` | `--final`, `--daysky` | `restaurant` |
+| Hotel Restaurant | `restaurant_build_v11.py` | `--final`, `--daysky` | `restaurant` |
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v19.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
@@ -159,6 +159,41 @@ line, which is the cheapest place to look first:
 `cabin_build_v3.py` and `office_build_v18.py` were already in this folder
 and only the table was wrong. `room_build_v12.py` is here now, beside the
 v13 that supersedes it.
+
+## The restaurant, v11 — a grazer buried in the slats
+
+The client reported the V on one pier and nothing on the other, and asked
+for them to match. They already matched: `pier_graze_0` and
+`pier_graze_1` are the same 260 W spot at the same 38 degrees, aimed the
+same way, at the same height. Isolating the circuit measured the gap —
+pier_0's region max 0.4606, pier_1's 0.0362, two orders of magnitude
+apart from two identical lights.
+
+Ray-casting out of each lamp found it in one go. **`pier_graze_1` was
+sitting on top of a timber fin.** Every ray from it hit `slat_100` within
+150 mm; `pier_graze_0` happened to land in a gap and lit its column
+perfectly. The fins run `y = Y0 + 0.1 + k * 0.15`, each 50 mm deep, so
+the gaps are 100 mm wide — and y 12.6 falls exactly on a fin's leading
+edge while y 6.8 falls just clear of one. Both grazers are now placed in
+the gap on purpose.
+
+Two things worth keeping from this:
+
+**Grepping the build confirms intent, not result.** An earlier round
+answered "is there a double fixture on that pier?" by grepping every
+`light(...)` on `rs_arch` and finding one per pier. That was true and
+beside the point — the fixtures matched and the light did not, and
+nothing short of casting a ray out of the lamp would have shown it.
+
+**When two identical fixtures behave differently, the difference is in
+the room, not in the fixture.** Six attempts at this pier went into the
+optic — cone angle, wattage, aim, area versus spot. The seventh looked at
+what was in front of it and took a minute.
+
+Also in v11: three more downlights struck, `(3, 8)`, `(4, 8)` and
+`(5, 8)`, the row over the wine wall. The ring was detected in his
+annotation, closed by dilation, filled, and every projected lens tested
+against the enclosed region rather than read off the picture.
 
 ## The restaurant row is settled
 

@@ -53,6 +53,17 @@ import type { PlateProfile } from "../profile";
  * straight down the face. If it ever needs to be brighter than this, split
  * it the way rs_shelf was split out of rs_feature in v8.
  *
+ * **v11 raised rs_arch 1.24x without touching this gain, and that is a
+ * fix rather than a drift.** One of the two pier grazers had been sitting
+ * on top of a timber slat fin since v10 - every ray out of it stopped
+ * within 150 mm - so the circuit was only ever delivering one column's
+ * worth of light. Measured on the plate alone, pier_1's region max was
+ * 0.0362 against pier_0's 0.4606; it is 0.3260 against 0.4233 now, and
+ * the rest is viewing angle. Scene means move between +0.002 and +0.005,
+ * three-channel clipping stays at 0.000%, so the gain stays where it is:
+ * the circuit is doing the job it was calibrated for, finally with both
+ * fixtures in it. The warning above still stands for anything brighter.
+ *
  * Scene means, shipped then v10: Day 0.302/0.315, Lunch 0.297/0.318,
  * Evening 0.175/0.218, Dinner 0.139/0.154, Fine Dining 0.099/0.103, Private
  * Event 0.239/0.316, Party 0.166/0.191, Cleaning 0.357/0.449. Fine Dining
