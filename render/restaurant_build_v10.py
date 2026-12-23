@@ -518,8 +518,22 @@ def blocked(x, y):
 # 1.73 m. A 340 mm shift reads as nothing; a 2.7 m hole reads as a mistake.
 NUDGE = [(0, 0)] + [(dx, dy) for r in (0.22, 0.34)
                     for dx, dy in ((0, r), (0, -r), (r, 0), (-r, 0))]
+# Positions the client struck off in his December markup. Detected from the
+# rings he drew and projected back through this camera, they are the whole
+# i=0 column - the bar strip, every one of j=2..9 is inside a ring - plus
+# three heads on the right of the room.
+#
+# The i=0 column is the one R1/R17 kept clear and that this version put back
+# when he asked for a uniform grid. He has now seen it rendered and wants it
+# gone again, which is his call to make: the bar is lit by the track run and
+# the feature washer, and a row of heads 0.9 m off that wall adds scallops to
+# a narrow aisle more than it adds light.
+STRUCK = {(0, j) for j in range(NY)} | {(5, 4), (6, 4), (6, 3)}
+
 for i in range(NX):
     for j in range(NY):
+        if (i, j) in STRUCK:
+            continue
         gx, gy = GX0 + i * PX, GY0 + j * PY
         for dx, dy in NUDGE:
             x, y = gx + dx, gy + dy

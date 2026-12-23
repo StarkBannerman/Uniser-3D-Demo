@@ -3,45 +3,61 @@ import type { PlateProfile } from "../profile";
 /**
  * The hotel restaurant's calibration, for the v8h re-render.
  *
- * Carried unchanged through the v9 re-render, December 2026, and that is
+ * Carried unchanged through the v10 re-render, December 2026, and that is
  * the finding rather than an omission.
  *
  * The plate decode recovers absolute radiance - `pow(texel, gamma) * scale`
  * - so a circuit whose fixtures did not change reproduces itself at the
- * same gain however much the scale moves. Measured on both sets with the
- * gains below untouched, circuit alone at full: rs_tunable 0.99x, rs_cove
- * 1.00x, rs_pendant 1.00x, rs_arch 0.99x, rs_feature 0.99x, rs_table
- * 1.00x. Six circuits inside a per cent is a better proof that v9 changed
- * only what it meant to than the plate scales are - those drifted up to
- * 2% on sampling noise alone.
+ * same gain however much the scale moves. Measured against the shipped set
+ * with the gains below untouched, circuit alone at full: rs_tunable 1.00x,
+ * rs_cove 1.00x, rs_pendant 0.99x, rs_feature 0.99x, rs_table 1.01x. Five
+ * circuits inside a per cent is a better proof that v10 changed only what
+ * it meant to than the plate scales are - those drift up to 2% on sampling
+ * noise alone, and rs_arch's moved by a factor of ten.
  *
- * Three circuits moved, and each is a thing the client asked for:
+ * Four circuits moved, and each is a thing the client asked for:
  *
- *   rs_general  1.79x   the downlight grid went from 16 heads to 44
+ *   rs_general  2.10x   the downlight grid went from 16 heads to 62
+ *   rs_arch     2.74x   the columns are washed, not spotted
  *   rs_rgb      0.81x   the pier floor uplights were removed
  *   rs_shelf    1.07x   the bar's top shelf got the strip it was missing
  *
- * None of them is re-anchored back to 0.25 / 0.12, and that is deliberate.
- * Holding rs_general at its old frame mean would dim every head to pay for
- * the twenty-eight that were added, which is the opposite of what "please
- * add ceiling downlights" asks for. At the same gain each head delivers
- * exactly what it delivered before and the room is brighter because there
- * are more of them, which is what adding fixtures does.
+ * None is re-anchored back to 0.25 / 0.12, and that is deliberate. Holding
+ * rs_general at its old frame mean would dim every head to pay for the ones
+ * that were added, which is the opposite of what "please add ceiling
+ * downlights" asks for. At the same gain each head delivers exactly what it
+ * delivered before and the room is brighter because there are more of them,
+ * which is what adding fixtures does.
  *
- * rs_general's plate scale goes 1.27 to 22.09, which looks alarming and is
- * not. The scale is the 99.995th percentile, and the uniform grid put lens
- * apertures on the bar strip two metres from the camera - the 110 brightest
- * pixels in that layer sit at u 0.0-0.3, v 0.1, which is exactly where they
- * are. The circuit still encodes its room light at 39/255 against v8's
- * 51/255, and the room reads: Day clips 3.42% to 3.57%, every clipped pixel
- * single-channel, no pixel anywhere with two channels at the rail, peak
- * display luminance 0.926.
+ * 62 heads, not the 67 or 75 earlier passes built. v8 declared 80 grid
+ * positions and its own exception rules killed 64 of them, leaving 16 in a
+ * room whose space file claimed 42 - which is why the client kept asking
+ * for downlights. v10 lays the grid properly and then takes back out the
+ * thirteen he struck in his December markup, which are the whole bar-strip
+ * column plus three on the right.
  *
- * Scene means, shipped then v9: Day 0.302/0.313, Lunch 0.297/0.307, Evening
- * 0.175/0.200, Dinner 0.139/0.147, Fine Dining 0.099/0.100, Private Event
- * 0.239/0.288, Party 0.166/0.175, Cleaning 0.357/0.422. Fine Dining barely
- * moves because it runs rs_general off, which is the check that the rise is
- * the downlights and nothing else.
+ * rs_general's plate scale goes 1.27 to 22.18, which looks alarming and is
+ * not. The scale is the 99.995th percentile, and the grid put lens apertures
+ * two metres from the camera. The circuit still encodes its room light at
+ * 43/255 against v8's 51/255, and the room reads: Day clips 3.42% to 3.59%,
+ * every clipped pixel single-channel, and NO pixel in any scene with two
+ * channels at the rail.
+ *
+ * rs_arch is the circuit to watch if this room is ever re-lit. It carries
+ * both the pier grazers and the runs along the ceiling fins, and those are
+ * different jobs - any grazer bright enough to read on a column pushes the
+ * whole circuit past what the fins are calibrated for. Three versions were
+ * thrown away learning that: a 230 W spot at 62 degrees took it to 9.3x, a
+ * 62 W linear washer to 15.8x, and both lit the entire room rather than the
+ * columns. The 2.74x here is a single 260 W spot at 38 degrees aimed
+ * straight down the face. If it ever needs to be brighter than this, split
+ * it the way rs_shelf was split out of rs_feature in v8.
+ *
+ * Scene means, shipped then v10: Day 0.302/0.315, Lunch 0.297/0.318,
+ * Evening 0.175/0.218, Dinner 0.139/0.154, Fine Dining 0.099/0.103, Private
+ * Event 0.239/0.316, Party 0.166/0.191, Cleaning 0.357/0.449. Fine Dining
+ * barely moves because it runs rs_general off, which is the check that the
+ * rise is the downlights and nothing else.
  *
  * Not lumen-proportional, and deliberately so. `--gains` divides a
  * circuit's lumen share by its plate mean, and v8 changed what a plate
