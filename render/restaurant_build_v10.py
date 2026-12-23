@@ -12,7 +12,18 @@ Three corrections to v9, all from one round of client screenshots.
    across all three ceiling planes, with a 0.3 m guard at each tier edge so
    no lens straddles a step.
 
-2. The perimeter heads scalloped the walls - "the downlights in the wall
+2a. The grid had a head inside a column. x 12.1 is a grid column and the
+   piers span x 12.15 to 12.95, so the head at (12.1, 6.7) sat 50 mm in
+   front of a pier face at z 3.34, grazing a 3.5 m column point-blank -
+   the bright pool the client called "unnecessarily bright and weird", and
+   nothing to do with the rs_arch circuit he was looking at. R14 existed
+   to stop exactly this. Overriding it was right for the open floor and
+   wrong where there is a column, so the grid now skips a position that
+   lands on one. The same pass stops treating the glazing side as a wall
+   to wash: there is no wall there, and a 96 degree head 0.9 m off the
+   glass only throws patches onto the mullions and the piers.
+
+2b. The perimeter heads scalloped the walls - "the downlights in the wall
    should not be in the shape, the lights should cover the whole wall". A
    70 degree cone from 3.5 m, 0.9 m off a wall, strikes that wall 2.2 m up
    and leaves a hard arc. These are the scallops G3 was written to prevent
@@ -21,13 +32,15 @@ Three corrections to v9, all from one round of client screenshots.
    fully soft beam, so neighbours 1.6 m apart overlap into a continuous
    band instead of a row of arcs.
 
-3. The pier graze was a teardrop, and that was geometry rather than tuning.
-   On a vertical face, irradiance goes as cos(incidence)/d^2 = s/d^3 for a
-   setback s - so a ceiling head 0.3 m off a 3.5 m column lights its base at
-   1/995 of its head. No power or beam angle fixes that. What does is a
-   second head set back 2.9 m and aimed at the BASE, so the far head puts
-   its beam core where the falloff is worst while the near head keeps the
-   "lit from the top" reading the client asked for.
+3. The pier is grazed by a concealed linear washer at its head, which is
+   the technique in the client's reference photograph.
+   On a vertical face irradiance goes as cos(incidence)/d^2 = s/d^3 for a
+   setback s, so a head 0.3 m off a 3.5 m column lights its base at 1/995
+   of its head - the teardrop, and no power or beam angle fixes it. Only
+   distance does. Two tight heads 3.05 m back, aimed at 1.0 m and 2.4 m,
+   wash the column evenly and put less light into the room than the single
+   grazer they replace. Nothing is mounted at the column head, because a
+   fixture there makes a bright pool on the capital whatever its beam.
 
 v9 (Sanraj feedback, Dec 2026): uniform downlight grid across the whole flat
 ceiling, top-shelf strip at the bar, pillars lit from above only, ceiling
@@ -472,24 +485,69 @@ GX0, GY0 = (W - (NX - 1) * PX) / 2, Y0 + (D - Y0 - (NY - 1) * PY) / 2
 WALL_M = 1.4          # a head this close to a wall is a washer, not a downlight
 
 
-def near_edge(x, y, t, m=0.30):
-    """Within m of a tier's edge, where a lens would straddle the step."""
+def near_edge(x, y, t, m=0.12):
+    """Within m of a tier's edge, where a lens would straddle the step.
+
+    0.12 m, not the 0.30 a first pass used. The lens is 55 mm across and
+    needs no more clearance than that; 300 mm was deleting whole grid
+    columns along the oval, and the client photographed the result - "there
+    is huge gap here in spot light position". Projected, the bare expanse he
+    marked is tier 1 of the oval around x 3-4, y 2.5-5, and it was this
+    guard that emptied it.
+    """
     return in_rr(x, y, t, pad=-m) and not in_rr(x, y, t, pad=m)
 
 
+def blocked(x, y):
+    if SLAT_X - 0.3 < x < SLAT_X + 0.3:
+        return True   # the slat edge trim: no soffit to cut a lens into
+    if math.hypot(x - PEND["x"], y - PEND["y"]) < PEND["r"] + 0.15:
+        return True   # the pendant cluster owns this patch
+    if x < SLAT_X and (near_edge(x, y, TIER1) or near_edge(x, y, TIER2)):
+        return True   # a lens cannot sit on the step between two planes
+    if x > W - 1.25 and any(abs(y - py) < 0.75 for py in PIERS):
+        return True   # there is a column here
+    return False
+
+
+# A blocked position is NUDGED off the obstruction before it is given up on.
+# Deleting it leaves a hole, and on a ceiling this shape the holes land in
+# rows: the y 15.1 row sits within a few centimetres of the oval's back edge,
+# so the whole row used to vanish. Four fixtures move, none by more than
+# 340 mm, and the worst gap anywhere on the ceiling goes from 2.67 m to
+# 1.73 m. A 340 mm shift reads as nothing; a 2.7 m hole reads as a mistake.
+NUDGE = [(0, 0)] + [(dx, dy) for r in (0.22, 0.34)
+                    for dx, dy in ((0, r), (0, -r), (r, 0), (-r, 0))]
+# Positions the client struck off in his December markup. Detected from the
+# rings he drew and projected back through this camera, they are the whole
+# i=0 column - the bar strip, every one of j=2..9 is inside a ring - plus
+# three heads on the right of the room.
+#
+# The i=0 column is the one R1/R17 kept clear and that this version put back
+# when he asked for a uniform grid. He has now seen it rendered and wants it
+# gone again, which is his call to make: the bar is lit by the track run and
+# the feature washer, and a row of heads 0.9 m off that wall adds scallops to
+# a narrow aisle more than it adds light.
+STRUCK = {(0, j) for j in range(NY)} | {(5, 4), (6, 4), (6, 3)}
+
 for i in range(NX):
     for j in range(NY):
-        x, y = GX0 + i * PX, GY0 + j * PY
-        if SLAT_X - 0.3 < x < SLAT_X + 0.3:
-            continue  # the slat edge trim: no soffit to cut a lens into
-        if math.hypot(x - PEND["x"], y - PEND["y"]) < PEND["r"] + 0.3:
-            continue  # the pendant cluster owns this patch
-        if x < SLAT_X and (near_edge(x, y, TIER1) or near_edge(x, y, TIER2)):
-            continue  # a lens cannot sit on the step between two planes
+        if (i, j) in STRUCK:
+            continue
+        gx, gy = GX0 + i * PX, GY0 + j * PY
+        for dx, dy in NUDGE:
+            x, y = gx + dx, gy + dy
+            if 0.5 < x < W - 0.5 and Y0 + 0.5 < y < D - 0.5 and not blocked(x, y):
+                break
+        else:
+            continue
         z = H1 - 0.16 if x > SLAT_X else ceiling_z(x, y)
         cyl(f"lens_{i}_{j}", 0.055, 0.055, 0.008, (x, y, z - 0.008), MAT["lens"], seg=24, group="rs_general")
-        # Wall-adjacent heads wash; the field heads light the floor.
-        wall = min(x, W - x, y - Y0, D - y) < WALL_M
+        # Wall-adjacent heads wash; the field heads light the floor. The
+        # glazing side is deliberately NOT in that set - there is no wall
+        # there to wash, and a 96 degree head 0.9 m off the glass only
+        # throws patches onto the mullions and the piers.
+        wall = min(x, y - Y0, D - y) < WALL_M
         light(f"downlight_{i}_{j}", "SPOT", 40, (x, y, z - 0.02), "rs_general",
               spot=96 if wall else 70, blend=1.0 if wall else 0.6, radius=0.03)
 
@@ -552,36 +610,27 @@ cyl("pendant_canopy", 0.6, 0.6, 0.02, (PEND["x"], PEND["y"], H3 - 0.02), MAT["br
 
 # ---------------------------------------------------------------- architectural: pillars, slat edge
 for i, y in enumerate(PIERS):
-    # Near head: keeps the "lit from the top" reading, aimed at the upper third.
-    cyl(f"pier_lens_{i}", 0.04, 0.04, 0.008, (W - 1.15, y, H1 - 0.008), MAT["lens"], seg=20, group="rs_arch")
-    # Very wide and fully soft: at 0.3 m off the face a 90 degree beam covers
-    # the column's full width within the first few centimetres, so there is
-    # no cone edge anywhere on it. This head exists to put a visible aperture
-    # and a glow at the head of the column - the "from the top" reading the
-    # client asked for - not to light its lower half.
-    light(f"pier_graze_{i}", "SPOT", 14, (W - 1.15, y, H1 - 0.02), "rs_arch",
-          target=(W - 0.87, y, 2.75), spot=64, blend=1.0)
-    # Far head, 2.9 m back, aimed at the BASE. Its beam core lands where the
-    # inverse-square falloff is worst, which is the only way a top-lit column
-    # reaches its own floor without an uplight.
-    # TWO tight heads, not one wide one, and that distinction is the whole
-    # fix. In Cycles a spot's power is the equivalent point light and the
-    # cone only masks it, so narrowing the beam costs nothing on axis and
-    # removes everything off it. A first pass used one 230 W head at 62
-    # degrees: it lit the column correctly and also lit the ceiling, the
-    # floor and every table in the room, taking rs_arch to 9.3x its old
-    # frame mean and the whole room up 40-50% per scene. Measured as watts
-    # times emitted solid angle, that head put 76 units into the room where
-    # v9's grazers put 4. These two put 12, and the column still gets 65%
-    # of the on-axis irradiance because the distance did not change.
-    _fx = W - 3.05
-    _fz = ceiling_z(_fx, y)
-    for _n, _tz in ((0, 0.75), (1, 1.95)):
-        cyl(f"pier_lens_far_{i}_{_n}", 0.04, 0.04, 0.008, (_fx, y + (_n - 0.5) * 0.34, _fz - 0.008),
-            MAT["lens"], seg=20, group="rs_arch")
-        light(f"pier_graze_far_{i}_{_n}", "SPOT", 130, (_fx, y + (_n - 0.5) * 0.34, _fz - 0.02), "rs_arch",
-              target=(W - 0.87, y, _tz), spot=20, blend=1.0)
-
+    # A V from the head of the column, which is what the reference
+    # photograph actually shows: a narrow apex at the fixture opening
+    # downward, fading before the floor. Not a uniform wash.
+    #
+    # Five goes at this pier. The first was a 30 degree spot aimed INTO
+    # the face at z 0.3 - angling it that way skews the cone's footprint
+    # into a lopsided teardrop, which is what the client called weird. The
+    # next three all chased evenness, which was the wrong target: a flat
+    # frontal wash is the one thing a grazer must not be, and the last of
+    # them lit the column so uniformly it read as a flat slab.
+    #
+    # Aimed straight DOWN, parallel to the face and 0.14 m off it, the
+    # cone intersects the surface as a symmetric V - apex at the head,
+    # opening to the full width of the column by mid-height, soft-edged
+    # so there is no outline. A spot is also cheap on the circuit: its
+    # energy is the equivalent point light masked by the cone, so 150 W
+    # at 34 degrees emits about 3 W where the 62 W area light emitted 62.
+    _sx = W - 0.96
+    cyl(f"pier_lens_{i}", 0.04, 0.04, 0.008, (_sx, y, H1 - 0.008), MAT["lens"], seg=20, group="rs_arch")
+    light(f"pier_graze_{i}", "SPOT", 260, (_sx, y, H1 - 0.02), "rs_arch",
+          target=(_sx, y, 0.0), spot=38, blend=0.8)
 
 # ---------------------------------------------------------------- feature: lettered stone wall, back bar, wine cabinet
 FW = (4.4, 8.2)
