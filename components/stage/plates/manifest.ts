@@ -65,7 +65,17 @@ export interface HotspotFile {
    */
   curtain?: {
     /** Four `[u, v]` corners: near-bottom, far-bottom, far-top, near-top. */
-    quad: [number, number][];
+    quad?: [number, number][];
+    /**
+     * Several openings, for glazing that is not one flat plane.
+     *
+     * A curtain wall that turns a corner is two walls and two
+     * homographies, and a single quad fitted across both carries a
+     * bottom rail at an angle matching neither. A script that projects
+     * more than one plane writes them here; `quad` stays for the rooms
+     * with one, which is most of them.
+     */
+    quads?: [number, number][][];
     order?: string;
     travel?: string;
     pad?: number;

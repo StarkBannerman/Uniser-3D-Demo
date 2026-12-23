@@ -36,7 +36,7 @@ import type {
   ShadeState,
   Space,
 } from "@/lib/sim/types";
-import { curtainWindow } from "./window";
+import { curtainWindows } from "./window";
 import { classifyRenderer, detectRenderPath, rendererString } from "@/lib/device";
 import {
   DAY_ORDER,
@@ -187,6 +187,148 @@ function SoundWaves({ volume }: { volume: number }) {
   );
 }
 
+/**
+ * The brand on the call bar, as one constant.
+ *
+ * The client asked for the Zoom icon specifically, so that is what the
+ * screen carries: the mark's own blue and the camera glyph's shape, drawn
+ * small on a meeting-room screen the way it appears on a real one. It is
+ * one object in one room of a sales demo and it is here because a client
+ * named it — if anybody would rather this stage carried no third-party
+ * mark at all, change `CALL_BRAND` to a neutral slate and the camera glyph
+ * stops reading as any particular product. Nothing else moves.
+ */
+const CALL_BRAND = "#2d8cff";
+
+/**
+ * A meeting-room screen mid-call.
+ *
+ * Not photometry, and the only thing on this stage that is not: the plates
+ * light the glass, and this says what is on it. The brief is "when the TV
+ * is switched on, show the call", and the hard constraint is size — the
+ * screen is about a hundred pixels wide at the far end of the room, so
+ * nothing here can be read. What has to survive at that size is a dark
+ * panel, a grid of lit tiles, one of them outlined, and a blue mark. Any
+ * more detail is pixels spent on something nobody can resolve.
+ *
+ * The outline moves between two tiles on a six-second cycle. A ring that
+ * never moves is a screenshot and a ring that hops faster than that reads
+ * as a fault rather than as two people talking.
+ */
+function VideoCallScreen() {
+  // Four participants, two columns. Each tile gets its own grey so the
+  // grid reads as separate cameras rather than as one lit rectangle.
+  const tiles = ["#53585f", "#454a51", "#4b5057", "#3e434a"];
+  return (
+    <span aria-hidden className="absolute inset-0" style={{ background: "#14171b" }}>
+      {tiles.map((shade, i) => (
+        <span
+          key={i}
+          className="absolute"
+          style={{
+            left: `${3 + (i % 2) * 48.5}%`,
+            top: `${4 + Math.floor(i / 2) * 40}%`,
+            width: "45.5%",
+            height: "37%",
+            borderRadius: "6%",
+            background: `linear-gradient(150deg, ${shade}, #24282e 85%)`,
+          }}
+        >
+          {/* A head and shoulders, at the only fidelity this size allows. */}
+          <span
+            className="absolute left-1/2 -translate-x-1/2 rounded-full"
+            style={{ top: "22%", width: "26%", height: "34%", background: "#8d9299" }}
+          />
+          <span
+            className="absolute left-1/2 -translate-x-1/2"
+            style={{
+              bottom: "0%",
+              width: "46%",
+              height: "28%",
+              borderRadius: "40% 40% 0 0",
+              background: "#7b8087",
+            }}
+          />
+        </span>
+      ))}
+
+      {/* The speaking outline, alternating between the two left-hand tiles. */}
+      {[0, 2].map((i) => (
+        <span
+          key={`ring-${i}`}
+          className="absolute"
+          style={{
+            left: "3%",
+            top: `${4 + (i / 2) * 40}%`,
+            width: "45.5%",
+            height: "37%",
+            borderRadius: "6%",
+            boxShadow: `inset 0 0 0 1.5px ${CALL_BRAND}`,
+            animation: `${i === 0 ? "call-speaking" : "call-speaking-alt"} 6s ease-in-out infinite`,
+          }}
+        />
+      ))}
+
+      {/* The call bar, and the mark on it. */}
+      <span
+        className="absolute inset-x-0 bottom-0"
+        style={{ height: "16%", background: "#0c0e11" }}
+      >
+        <span
+          className="absolute left-[4%] top-1/2 -translate-y-1/2"
+          style={{
+            width: "13%",
+            height: "62%",
+            borderRadius: "28%",
+            background: CALL_BRAND,
+          }}
+        >
+          {/* The camera glyph: a rounded body and the lens tab beside it.
+              Both sized in per cent and the tab clipped rather than drawn
+              as a border triangle — a border in `em` is a glyph that
+              changes shape with the page's font size, on an object that
+              is a dozen pixels wide to begin with. */}
+          <span
+            className="absolute"
+            style={{
+              left: "17%",
+              top: "33%",
+              width: "40%",
+              height: "34%",
+              borderRadius: "26%",
+              background: "#ffffff",
+            }}
+          />
+          <span
+            className="absolute"
+            style={{
+              left: "60%",
+              top: "35%",
+              width: "22%",
+              height: "30%",
+              background: "#ffffff",
+              clipPath: "polygon(100% 0, 100% 100%, 0 62%, 0 38%)",
+            }}
+          />
+        </span>
+        {/* Mute, video, end — three dots, which is all that resolves. */}
+        {[62, 74, 86].map((x, i) => (
+          <span
+            key={x}
+            className="absolute top-1/2 -translate-y-1/2 rounded-full"
+            style={{
+              left: `${x}%`,
+              width: "7%",
+              height: "46%",
+              background: i === 2 ? "#d7483f" : "#30353c",
+            }}
+          />
+        ))}
+      </span>
+    </span>
+  );
+}
+
 /** Cubic ease-in-out. */
 const easeInOut = (p: number) =>
   p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
@@ -254,6 +396,7 @@ export function PlateStage({
   curtain,
   overlay,
   cues,
+  screenArt = "ambient",
   controlsOpen = false,
 }: {
   dir: string;
@@ -276,6 +419,14 @@ export function PlateStage({
       split?: [number, number];
       softPx?: number;
     };
+    /** Glazing that turns a corner: one plane per quad. See `Space.plates.curtain`. */
+    windows?: Array<{
+      quad: [number, number][];
+      pad?: number;
+      travel?: string;
+      split?: [number, number];
+      softPx?: number;
+    }>;
   };
   /** A set composited over the room inside a named rect. See `Space.plates.overlay`. */
   overlay?: {
@@ -289,6 +440,8 @@ export function PlateStage({
   };
   /** Soft overlays the space opts into. See `Space.plates.cues`. */
   cues?: ("tv" | "screen" | "airflow")[];
+  /** What the `screen` cue paints. See `Space.plates.screenArt`. */
+  screenArt?: "ambient" | "videocall";
   /** Controls tab is showing, so the room should say where each circuit is. */
   controlsOpen?: boolean;
 }) {
@@ -318,6 +471,7 @@ export function PlateStage({
   // object literal the space file rebuilds on every render.
   const sheerDir = curtain?.sheerDir;
   const declaredWindow = curtain?.window;
+  const declaredWindows = curtain?.windows;
   const overlayDir = overlay?.dir;
   const overlayRect = overlay?.rect;
   const overlayId = overlay?.deviceId;
@@ -476,14 +630,25 @@ export function PlateStage({
        * saying anything about.
        */
       // The space's own measurement wins where it has one; otherwise the
-      // quad the offline renderer projected into the plate set.
-      const spec = declaredWindow ?? hotspotFile.curtain;
+      // quad the offline renderer projected into the plate set. A space
+      // that declares `windows` is glazing that turns a corner: several
+      // planes, each with its own homography, one motor driving them.
+      const projected = hotspotFile.curtain;
+      const spec = declaredWindows?.length
+        ? declaredWindows
+        : declaredWindow
+          ? [declaredWindow]
+          : projected?.quads?.length
+            ? projected.quads.map((quad) => ({ ...projected, quad }))
+            : projected?.quad
+              ? [{ ...projected, quad: projected.quad }]
+              : [];
       const glass = extra.length
-        ? curtainWindow(spec, { width: plateW, height: plateH })
-        : null;
-      if (extra.length && spec && !glass) {
+        ? curtainWindows(spec, { width: plateW, height: plateH })
+        : [];
+      if (extra.length && spec.length && glass.length < spec.length) {
         console.warn(
-          `plates: ${dir} has a curtain quad that will not resolve — the covering will crossfade rather than travel`,
+          `plates: ${dir} declares ${spec.length} curtain quad(s) and ${glass.length} resolved — the rest of the glazing will crossfade rather than travel`,
         );
       }
 
@@ -1111,7 +1276,7 @@ export function PlateStage({
       renderer?.dispose();
       useSim.getState().setStageStatic(false);
     };
-  }, [dir, profileName, sheerDir, closedDir, curtainId, declaredWindow, overlayDir, overlayRect, overlayId, overlayTravel, overlayPinned, overlaySequence]);
+  }, [dir, profileName, sheerDir, closedDir, curtainId, declaredWindow, declaredWindows, overlayDir, overlayRect, overlayId, overlayTravel, overlayPinned, overlaySequence]);
 
   const space = useSim((s) => s.space);
   const select = useSim((s) => s.select);
@@ -1250,18 +1415,25 @@ export function PlateStage({
               width: `${(screenRect[2] - screenRect[0]) * 100}%`,
               height: `${(screenRect[3] - screenRect[1]) * 100}%`,
               opacity: 0.85,
-              animation: "screen-tone 17s ease-in-out infinite",
+              animation:
+                screenArt === "videocall"
+                  ? undefined
+                  : "screen-tone 17s ease-in-out infinite",
             }}
           >
-            <span
-              aria-hidden
-              className="absolute inset-0"
-              style={{
-                background:
-                  "radial-gradient(120% 90% at 28% 30%, #74d8ff 0%, #2f84dc 38%, #10306c 72%, #06142e 100%)",
-                animation: "screen-drift 23s ease-in-out infinite",
-              }}
-            />
+            {screenArt === "videocall" ? (
+              <VideoCallScreen />
+            ) : (
+              <span
+                aria-hidden
+                className="absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(120% 90% at 28% 30%, #74d8ff 0%, #2f84dc 38%, #10306c 72%, #06142e 100%)",
+                  animation: "screen-drift 23s ease-in-out infinite",
+                }}
+              />
+            )}
           </span>
           <span
             aria-hidden

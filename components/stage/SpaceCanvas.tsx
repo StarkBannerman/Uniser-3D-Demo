@@ -129,6 +129,7 @@ export function SpaceCanvas({ controlsOpen = false }: { controlsOpen?: boolean }
             curtain={space.plates.curtain}
             overlay={space.plates.overlay}
             cues={space.plates.cues}
+            screenArt={space.plates.screenArt}
             controlsOpen={controlsOpen}
           />
         ) : (

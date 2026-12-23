@@ -190,6 +190,27 @@ input[type="range"].u-slider:disabled {
 }
 
 /**
+ * The speaking ring on a video call, and the tiles breathing under it.
+ *
+ * A meeting-room screen at the far end of a room is about a hundred pixels
+ * across, so nothing on it can be read - what says "a call is happening"
+ * is that one tile is outlined and the outline moves. Six seconds, because
+ * a ring that hops between participants faster than that reads as a fault
+ * rather than as a conversation.
+ */
+@keyframes call-speaking {
+  0%,  42%  { opacity: 0.95; }
+  50%, 92%  { opacity: 0.12; }
+  100%      { opacity: 0.95; }
+}
+
+@keyframes call-speaking-alt {
+  0%,  42%  { opacity: 0.12; }
+  50%, 92%  { opacity: 0.95; }
+  100%      { opacity: 0.12; }
+}
+
+/**
  * Sound leaving a ceiling speaker, on the stage's hotspot marker.
  *
  * Rings that grow out of the grille and fade, three of them on one 3.3 s

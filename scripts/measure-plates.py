@@ -345,17 +345,27 @@ def _declared_window(name: str):
         src = _strip_comments(path.read_text())
         if f'dir: "/plates/{name}"' not in src:
             continue
-        block = _block(src, "window")
+        # `windows` is glazing that turns a corner: one plane per quad,
+        # one motor group driving all of them. `window` is the single
+        # plane every other room has. Either gives the same shape back,
+        # with `quads` carrying however many there are.
+        block = _block(src, "windows") or _block(src, "window")
         if not block:
             continue
-        quad = re.findall(r"\[\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)\s*\]", _block(block, "quad"))
-        if len(quad) != 4:
+        quads = []
+        for q in re.finditer(r"\bquad\s*:\s*\[", block):
+            pts = re.findall(r"\[\s*(-?[0-9.]+)\s*,\s*(-?[0-9.]+)\s*\]",
+                             _block(block[q.start():], "quad"))
+            if len(pts) == 4:
+                quads.append([[float(a), float(b)] for a, b in pts])
+        if not quads:
             continue
         travel = re.search(r'travel:\s*"([^"]+)"', block)
         pad = re.search(r"pad:\s*([0-9.]+)", block)
         split = re.findall(r"[0-9.]+", _block(block, "split"))
         return {
-            "quad": [[float(a), float(b)] for a, b in quad],
+            "quad": quads[0],
+            "quads": quads,
             "pad": float(pad.group(1)) if pad else 0.02,
             "travel": travel.group(1) if travel else "split",
             "split": [float(x) for x in split] if len(split) == 2 else [0.5, 0.5],
@@ -365,6 +375,11 @@ def _declared_window(name: str):
 
 _HOTSPOTS = PLATES / "hotspots.json"
 _PROJECTED = json.loads(_HOTSPOTS.read_text()).get("curtain") if _HOTSPOTS.exists() else None
+# A projected curtain carries `quad` for one plane or `quads` for glazing
+# that turns a corner. Normalise so both are always readable, as
+# `PlateStage` does: the office emits the pair and nothing else does yet.
+if _PROJECTED and "quad" not in _PROJECTED and _PROJECTED.get("quads"):
+    _PROJECTED["quad"] = _PROJECTED["quads"][0]
 # The space's own measurement wins, exactly as `PlateStage` resolves it.
 CURTAIN = _declared_window(re.sub(r"_(sheer|closed|screen|fan)$", "", PLATES.name)) or _PROJECTED
 # A plate set with a `_closed` sibling has a covering that moves; one with
@@ -459,31 +474,52 @@ _TS_CACHE = {}
 
 
 def window_coords(shape):
-    """`t` along the track, `s` up the glass, and how far inside we are."""
+    """One `(t, s, inside)` per glazed plane, as the shader loops them.
+
+    A list rather than a triple because an opening can be more than one
+    wall: the office's curtain wall turns a corner and each elevation
+    needs its own homography, or the travelling rail comes out parallel
+    to neither. Rooms with one plane get a list of one.
+    """
     if CURTAIN is None:
         return None
     if shape in _TS_CACHE:
         return _TS_CACHE[shape]
     h, w = shape
-    inv = np.linalg.inv(_square_to_quad(CURTAIN["quad"]))
     # Pixel centres, in the same normalised uv the shader samples with.
     uu, vv = np.meshgrid((np.arange(w) + 0.5) / w, (np.arange(h) + 0.5) / h)
-    den = inv[2, 0] * uu + inv[2, 1] * vv + inv[2, 2]
-    safe = np.where(np.abs(den) < 1e-6, 1e-6, den)
-    t = (inv[0, 0] * uu + inv[0, 1] * vv + inv[0, 2]) / safe
-    sc = (inv[1, 0] * uu + inv[1, 1] * vv + inv[1, 2]) / safe
     pad = CURTAIN.get("pad", 0.02)
-    us = [q[0] for q in CURTAIN["quad"]]
-    vs = [q[1] for q in CURTAIN["quad"]]
-    soft_t = 4.0 / max(1.0, (max(us) - min(us)) * w)
-    soft_s = 4.0 / max(1.0, (max(vs) - min(vs)) * h)
+    out = []
+    for quad in CURTAIN.get("quads") or [CURTAIN["quad"]]:   # one, or one per wall
+        inv = np.linalg.inv(_square_to_quad(quad))
+        den = inv[2, 0] * uu + inv[2, 1] * vv + inv[2, 2]
+        safe = np.where(np.abs(den) < 1e-6, 1e-6, den)
+        t = (inv[0, 0] * uu + inv[0, 1] * vv + inv[0, 2]) / safe
+        sc = (inv[1, 0] * uu + inv[1, 1] * vv + inv[1, 2]) / safe
+        us = [q[0] for q in quad]
+        vs = [q[1] for q in quad]
+        soft_t = 4.0 / max(1.0, (max(us) - min(us)) * w)
+        soft_s = 4.0 / max(1.0, (max(vs) - min(vs)) * h)
 
-    def axis(x, soft):
-        return (smoothstep(-pad - soft, -pad + soft, x)
-                * smoothstep(-pad - soft, -pad + soft, 1.0 - x))
+        def axis(x, soft):
+            return (smoothstep(-pad - soft, -pad + soft, x)
+                    * smoothstep(-pad - soft, -pad + soft, 1.0 - x))
 
-    _TS_CACHE[shape] = (t, sc, np.where(den > 1e-6, axis(t, soft_t) * axis(sc, soft_s), 0.0))
-    return _TS_CACHE[shape]
+        out.append((t, sc, np.where(den > 1e-6,
+                                    axis(t, soft_t) * axis(sc, soft_s), 0.0)))
+    _TS_CACHE[shape] = out
+    return out
+
+
+def window_inside(shape):
+    """Where any opening owns the pixel at all, for the coverage checks."""
+    ts = window_coords(shape)
+    if ts is None:
+        return None
+    inside = ts[0][2]
+    for _, _, i in ts[1:]:
+        inside = np.maximum(inside, i)
+    return inside
 
 
 def cover_at(p, t, s):
@@ -520,9 +556,13 @@ def curtain_shares(curtain, shape):
     if ts is None:
         m1, m2 = sheer, blackout
     else:
-        t, s, inside = ts
-        m1 = sheer + (cover_at(sheer, t, s) - sheer) * inside
-        m2 = blackout + (cover_at(blackout, t, s) - blackout) * inside
+        def covered(p):
+            m = p
+            for t, s, inside in ts:
+                m = m + (cover_at(p, t, s) - m) * inside
+            return m
+
+        m1, m2 = covered(sheer), covered(blackout)
     by_role = [(1 - m1) * (1 - m2), m1 * (1 - m2), m2]
     return [by_role[r] for r in CURTAIN_ROLES]
 
@@ -641,12 +681,12 @@ def check_window():
     checked against the thing it was derived from: the region where
     lowering the covering changes the view.
 
-    Eighty per cent rather than a hundred, because one quad is one plane.
-    The office's glazing is a curtain wall wrapping two elevations and the
-    quad covers the main one, which is five sixths of it — the return
-    beyond the meeting room crossfades. That is a design decision and it
-    scores 86%. A camera that has actually moved scores far below either
-    number, which is what this is here to catch.
+    Eighty per cent rather than a hundred, because a quad is a flat plane
+    and some glazing is not flat. A room that needs more than one says so
+    — the office declares both elevations of its curtain wall and this
+    scores the union — but a quad can still stop a little short of a
+    reveal or a frame. A camera that has actually moved scores far below
+    the gate, which is what this is here to catch.
     """
     if CURTAIN is None or len(CURTAIN_SETS) < 2:
         return True
@@ -658,8 +698,7 @@ def check_window():
         return _check_window_viewless(shut)
 
     moved = delta > delta.max() * 0.18
-    ts = window_coords(delta.shape)
-    inside = ts[2] > 0.5
+    inside = window_inside(delta.shape) > 0.5
     caught = float((moved & inside).sum() / max(moved.sum(), 1))
     stray = float((inside & ~moved).sum() / max(inside.sum(), 1))
     ok = caught >= 0.8
@@ -695,8 +734,7 @@ def _check_window_viewless(shut):
     if total is None or total.sum() <= 0:
         print("  ok  window  no light changes between the two sets - nothing to check")
         return True
-    ts = window_coords(total.shape)
-    inside = ts[2] > 0.5
+    inside = window_inside(total.shape) > 0.5
     share = float(total[inside].sum() / total.sum())
     stray = float((inside & (total <= total.max() * 0.02)).sum() / max(inside.sum(), 1))
     ok = share >= 0.5
