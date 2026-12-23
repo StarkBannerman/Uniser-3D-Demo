@@ -1,5 +1,5 @@
 {
-  "rev": "a6b7c02ee042",
+  "rev": "767d3b96c8f2",
   "frames": 24,
   "cols": 5,
   "rows": 5,
@@ -41,9 +41,6 @@
     },
     "ow_accent": {
       "scale": 1.445882
-    },
-    "ow_break": {
-      "scale": 36.206253
     },
     "ow_cove": {
       "scale": 22.575001
