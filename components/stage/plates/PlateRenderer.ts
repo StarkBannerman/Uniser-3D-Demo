@@ -242,8 +242,25 @@ float coverAt(float p, float t, float s) {
  */
 float overlayShare() {
   if (uOverlayMix <= 0.0) return 0.0;
-  vec2 lo = smoothstep(uOverlayRect.xy - uOverlaySoft, uOverlayRect.xy + uOverlaySoft, vUv);
-  vec2 hi = smoothstep(uOverlayRect.zw + uOverlaySoft, uOverlayRect.zw - uOverlaySoft, vUv);
+  /**
+   * A screen is a rigid object. Its sides and its head are hard edges.
+   *
+   * The six-pixel feather below exists for the fan, where a soft
+   * rectangle blended into a photograph is the whole point. Applied to a
+   * projection screen the same feather fades the left edge, the right
+   * edge and both corners, and what comes down the wall then reads as a
+   * smudge rather than as fabric - which is how the client described it:
+   * "the corners of the screen are faded so it feels like a glitch
+   * instead of an actual screen". He was looking straight at this line.
+   *
+   * So the drop path takes a one-pixel edge, enough to anti-alias and no
+   * more, and the only soft line on it is the travelling hem - and even
+   * that is tight, because a weighted bottom rail is a hard line. It is
+   * the same reasoning as \`coverAt\`'s hem for a blind.
+   */
+  vec2 soft = uOverlayDrop > 0.5 ? uOverlaySoft / 6.0 : uOverlaySoft;
+  vec2 lo = smoothstep(uOverlayRect.xy - soft, uOverlayRect.xy + soft, vUv);
+  vec2 hi = smoothstep(uOverlayRect.zw + soft, uOverlayRect.zw - soft, vUv);
   float inRect = lo.x * lo.y * hi.x * hi.y;
   if (uOverlayDrop > 0.5) {
     /**
@@ -255,7 +272,7 @@ float overlayShare() {
      * what makes the room behind it appear as the screen rolls back up.
      */
     float line = mix(uOverlayRect.y, uOverlayRect.w, uOverlayMix);
-    return inRect * smoothstep(line + uOverlaySoft.y, line - uOverlaySoft.y, vUv.y);
+    return inRect * smoothstep(line + soft.y * 2.0, line - soft.y * 2.0, vUv.y);
   }
   return inRect * uOverlayMix;
 }

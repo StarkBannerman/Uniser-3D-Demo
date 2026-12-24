@@ -1320,6 +1320,38 @@ export function PlateStage({
   const screenOn = Boolean(
     screenDeviceId && (states[screenDeviceId] as AvState | undefined)?.on,
   );
+  /**
+   * How much of the television a descending projection screen has taken.
+   *
+   * The call is a DOM layer over the canvas, so it knew nothing about the
+   * fabric coming down in front of it and carried on painting straight
+   * through — the client saw the call sitting on top of a screen that was
+   * meant to be hiding it. The plates get this right on their own; only
+   * the one element that is not photometry had to be told.
+   *
+   * Returns the share of the panel, from the top, that is covered. The
+   * screen owns every row above its travelling line, so the visible part
+   * of the television is whatever is below it.
+   */
+  const overlayDropRect =
+    overlay?.travel === "drop" ? rectNamed(hotspots, overlay.rect ?? "") : null;
+  const overlayDropPos = overlay?.deviceId
+    ? Math.min(
+        Math.max(((states[overlay.deviceId] as AvState | undefined)?.screen ?? 0) / 100, 0),
+        1,
+      )
+    : 0;
+  let tvCovered = 0;
+  if (screenRect && overlayDropRect && overlayDropPos > 0) {
+    const overlaps =
+      overlayDropRect[0] < screenRect[2] && overlayDropRect[2] > screenRect[0];
+    if (overlaps) {
+      const line =
+        overlayDropRect[1] + (overlayDropRect[3] - overlayDropRect[1]) * overlayDropPos;
+      const span = screenRect[3] - screenRect[1];
+      tvCovered = Math.min(Math.max((line - screenRect[1]) / (span || 1), 0), 1);
+    }
+  }
 
   return (
     <div ref={containerRef} className="absolute inset-0">
@@ -1415,6 +1447,10 @@ export function PlateStage({
               width: `${(screenRect[2] - screenRect[0]) * 100}%`,
               height: `${(screenRect[3] - screenRect[1]) * 100}%`,
               opacity: 0.85,
+              // Clipped from the top by whatever the projection screen has
+              // already covered, so the call disappears behind the fabric
+              // row by row instead of shining through it.
+              clipPath: tvCovered > 0 ? `inset(${tvCovered * 100}% 0 0 0)` : undefined,
               animation:
                 screenArt === "videocall"
                   ? undefined
@@ -1446,6 +1482,8 @@ export function PlateStage({
               background:
                 "radial-gradient(ellipse at top center, rgba(120,180,255,0.22), rgba(120,180,255,0.07) 45%, transparent 72%)",
               filter: "blur(12px)",
+              // The spill goes with the picture that casts it.
+              opacity: 1 - tvCovered,
             }}
           />
         </>
