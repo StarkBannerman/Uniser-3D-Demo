@@ -83,7 +83,7 @@ highest version number in the author's working folder.
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v4.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
 | Office Workspace | `office_build_v20.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
-| Boardroom | `boardroom_build_v3.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
+| Boardroom | `boardroom_build_v4.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |
 | Living Room | `living_build_v1.py` | `--final`, `--closed`, `--fanblur` | `living`, `living_closed`, `living_fan` |
 | Den / Media Room | `den_build_v4.py` | `--final`, `--closed`, `--screen` | `den`, `den_closed`, `den_screen` |
@@ -194,6 +194,33 @@ always aimed.
 project has been written as though those are the only two ways an emitter
 can escape. They are not. An emissive box is a light whether or not
 anything can see it.
+
+## The boardroom, v4 — the cassette, the bigger panel, and two chairs
+
+Three notes, all of them things the client could see and the build could
+not.
+
+**The screen came out of nowhere because it did.** `screen_slot` was a
+5 mm reveal flush in the slab — the fabric appeared out of a line no
+camera could resolve. It is now a surface-mounted case 170 mm deep with
+end caps, and the fabric leaves by a slot on its underside.
+
+**The side and head of a descending screen were feathered.** Not a
+geometry problem: `overlayShare` put six pixels of smoothstep on all four
+sides of the overlay rect, which is right for the fan and wrong for a
+rigid screen. The client's words were "the corners of the screen are
+faded so it feels like a glitch instead of an actual screen", and he was
+describing that line of GLSL exactly.
+
+**Two chairs stood in front of the speaker towers.** Projected: speaker 0
+at u 0.393 against a chair spanning 0.392 to 0.432, speaker 1 at u 0.597
+against 0.567 to 0.607. One per side, both on the sight line. The back
+pair is left out.
+
+The panel went 1.36 m to 1.70 m and `bd_display` is 1.475x for it, which
+is the area ratio. Everything else sits between 0.98x and 1.01x. Screen
+travel contrast is 7.93x against v3's 5.42x — a bigger lit panel is more
+to cover.
 
 ## The boardroom, v3 — the TV centred, and why that fixed the screen
 
