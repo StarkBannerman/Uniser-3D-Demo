@@ -9,7 +9,11 @@ import * as THREE from 'three';
 // the demo. Without it the model is the second place that believes it knows a
 // room is called "Den and media room". Anything not named falls back to the
 // label in `floors` below.
-export function createUniserModel(container, { font = 'sans-serif', names = {} } = {}) {
+// `allLit` leaves every room in colour instead of grey, so the building reads
+// as ten finished rooms rather than ten blanks with one filled in. Selection
+// then shows as the warm lamp over the chosen room rather than as the only
+// colour on the page.
+export function createUniserModel(container, { font = 'sans-serif', names = {}, allLit = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block';
@@ -235,9 +239,16 @@ export function createUniserModel(container, { font = 'sans-serif', names = {} }
 
   const LAMP = 4.6; // brightness of an open room
   let on = null, yaw = .2, pitch = .13, tyaw = yaw, tpitch = pitch, raf = 0, last = 0, dead = false;
-  const paint = (r) => r.parts.forEach((p) => {
-    p.mat.color.copy(PLAIN).lerp(p.real, r.t); p.mat.emissive.copy(p.real); p.mat.emissiveIntensity = p.glow * r.t;
-  });
+  const paint = (r) => {
+    // Colour and cove glow come from `lit`, selection from `r.t`. With
+    // `allLit` the two part company: every room stays painted and only the
+    // lamp follows the pointer, which is the whole difference between a
+    // building of finished rooms and a building of blanks.
+    const lit = allLit ? 1 : r.t;
+    r.parts.forEach((p) => {
+      p.mat.color.copy(PLAIN).lerp(p.real, lit); p.mat.emissive.copy(p.real); p.mat.emissiveIntensity = p.glow * lit;
+    });
+  };
   Object.values(rooms).forEach(paint);
   const v = new THREE.Vector3();
   const aim = (y, p) => {

@@ -29,5 +29,10 @@ export function createUniserModel(
     font?: string;
     /** Room names to cut into the floor slabs, by id. */
     names?: Record<string, string>;
+    /**
+     * Leave every room in colour rather than grey, so selection shows as the
+     * lamp over the chosen room instead of as the only lit room on screen.
+     */
+    allLit?: boolean;
   },
 ): UniserModel;

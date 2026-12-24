@@ -39,6 +39,7 @@ export function ScenePicker({
   const model = useRef<UniserModel | null>(null);
   const [on, setOn] = useState(initialRoom);
   const [rects, setRects] = useState<Rects | null>(null);
+  const [hover, setHover] = useState<string | null>(null);
   const onRef = useRef(on);
 
   useEffect(() => {
@@ -64,6 +65,8 @@ export function ScenePicker({
         font,
         // The names on the building come from `spaces`, like the headline.
         names: Object.fromEntries(ROOMS.map((r) => [r.id, r.title])),
+        // Every room finished, not one lit among nine blanks.
+        allLit: true,
       }));
       m.light(onRef.current, true);
       watch = new ResizeObserver(() => {
@@ -132,6 +135,11 @@ export function ScenePicker({
                 <span className={styles.chip}>Enter</span>
               </Link>
             ) : (
+              /* The room lights it; the chip standing in it enters it. The
+                 chip is there on hover so the way in is one movement rather
+                 than press-then-reach across the page. The lit room keeps
+                 its chip whether or not a pointer is near it, because a
+                 touch screen has no hover and the way in must not need one. */
               <button
                 key={r.id}
                 type="button"
@@ -139,7 +147,21 @@ export function ScenePicker({
                 className={styles.room}
                 style={box(r.id)}
                 onClick={() => pick(r.id)}
-              />
+                onMouseEnter={() => setHover(r.id)}
+                onMouseLeave={() => setHover((h) => (h === r.id ? null : h))}
+                onFocus={() => setHover(r.id)}
+                onBlur={() => setHover((h) => (h === r.id ? null : h))}
+              >
+                <Link
+                  href={`${basePath}/${r.id}`}
+                  aria-label={`Enter ${r.title}`}
+                  tabIndex={-1}
+                  className={`${styles.chip} ${styles.onHover} ${hover === r.id ? styles.chipShown : ""}`}
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  Enter
+                </Link>
+              </button>
             ),
           )}
       </div>
@@ -153,7 +175,9 @@ export function ScenePicker({
           alt="Uniser SmartSpaces"
           className={styles.logo}
         />
-        <p className={styles.hint}>Tap a room to switch on its lights</p>
+        {/* Not "switch on its lights" any more: every room is lit from the
+            start, so the instruction has to be about going in. */}
+        <p className={styles.hint}>Pick a room to go inside</p>
       </header>
 
       <div className={styles.copy}>
