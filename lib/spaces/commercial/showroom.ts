@@ -34,6 +34,17 @@ export const showroom: Space = {
   category: "Commercial",
   blurb:
     "A 900 m² luxury car showroom, path-traced offline and relit live — ten lighting types across the display floor, a turntable under a backlit stretch ceiling, a brand wall and a mezzanine, with the adjustable spotlights split per vehicle so any of the six cars can be made the subject of the room.",
+  /**
+   * No glazing in the render.
+   *
+   * The showroom's camera looks into the hall, and its plate set ships no
+   * exterior layers at all — no `sky`, no `day_*`. The day scrubber was
+   * still on screen here, which made it the one room where dragging it
+   * moved precisely nothing: no view to cross-fade, no daylight to harvest.
+   * Same answer as the den. The clock still runs underneath; only the
+   * slider goes.
+   */
+  enclosed: true,
   renderer: "plates",
   plates: {
     dir: "/plates/showroom",

@@ -312,6 +312,24 @@ export const cabin: Space = {
       subsystem: "av",
       pitch:
         "Two ceiling speakers, carried on the scenes with the light. It is on for Welcome and for the evening and off for everything that is work — and the Meeting sequence turning it off is the beat that tells a client the system understands what a meeting is.",
+      /**
+       * Which bed each source plays.
+       *
+       * Mapped by name onto the four files in `public/audio/`, the same way
+       * the lobby and the restaurant do it. Without this the loader falls
+       * through to a slug of the source name, finds no file of that name, and
+       * the room's speakers switch on to silence — which is the whole
+       * complaint: a demo that says the music is playing and plays nothing.
+       *
+       * Focus doubles up on the drone. That is the honest statement of a
+       * gap rather than a choice — a quieter working bed is a sourcing job,
+       * not a code one, and `public/audio/README.md` says what to look for.
+       */
+      sourceFiles: {
+        "Cabin Ambient": "ambient",
+        "Lounge Jazz": "lounge",
+        Focus: "ambient",
+      },
       sources: ["Cabin Ambient", "Lounge Jazz", "Focus"],
       hasScreen: false,
       ratedWatts: 120,
