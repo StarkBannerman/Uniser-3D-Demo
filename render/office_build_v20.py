@@ -63,7 +63,17 @@ MODE = "final" if "--final" in ARGS else "build" if "--build" in ARGS else "prev
 CLOSED = "--closed" in ARGS
 FANBLUR = "--fanblur" in ARGS
 SKYTEST = "--skytest" in ARGS
+# One frame of the blade sequence. `--fanblur` alone is frame 0 and renders
+# exactly what it always did; `--fanframe i` advances the blades by
+# i * FANSEQ_PERIOD / FANSEQ_FRAMES before the blur, which is how the atlas
+# under public/plates/office_fanseq is built. See render/convert_fanseq.py.
+FANSEQ_FRAMES = 24
+FANSEQ_PERIOD = 120.0          # three blades: a third of a turn is a full period
+FANSEQ_BLUR = 12.0             # degrees of blade travel per sequence exposure
+FANFRAME = int(ARGS[ARGS.index("--fanframe") + 1]) % FANSEQ_FRAMES if "--fanframe" in ARGS else 0
 TAG = MODE + ("_closed" if CLOSED else "") + ("_fan" if FANBLUR else "")
+if FANBLUR and FANFRAME:
+    TAG += f"{FANFRAME:02d}"
 BASE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(BASE, "out_office")
 ASSET_DIR = os.path.join(BASE, "models", "office")
@@ -940,9 +950,22 @@ with open(os.path.join(OUT, "hotspots.json"), "w") as f:
 if FANBLUR:   # spin the fan over one frame with motion blur, render only its rectangle
     scene.frame_start = scene.frame_end = 1; scene.frame_set(1)
     piv = fan_obj
+    # How far the blades travel inside one exposure.
+    #
+    # 100 degrees for the single still: it is one frame that has to say "this
+    # fan is running", and a third of a turn of smear says it. That is the
+    # wrong answer for a sequence. The atlas steps 5 degrees a frame, so a
+    # 100-degree exposure makes every frame the same grey disc - measured,
+    # the edge energy of frames 0, 4 and 8 came out 0.01522, 0.01522 and
+    # 0.01510, which is a fan that does not appear to turn at all - and it
+    # lands the blades 100 degrees away from where the base plate has them.
+    _sweep = FANSEQ_BLUR if "--fanframe" in ARGS else 100.0
+    # Rendering frame 1 with shutter 1.0 exposes from frame 0.5 to 1.5, so
+    # the blades sweep `_sweep` degrees centred on this frame's own angle.
+    piv.rotation_euler.z += rad(FANFRAME * FANSEQ_PERIOD / FANSEQ_FRAMES - _sweep)
     piv.keyframe_insert("rotation_euler", frame=0)
-    piv.rotation_euler.z += rad(100); piv.keyframe_insert("rotation_euler", frame=1)
-    piv.rotation_euler.z += rad(100); piv.keyframe_insert("rotation_euler", frame=2)
+    piv.rotation_euler.z += rad(_sweep); piv.keyframe_insert("rotation_euler", frame=1)
+    piv.rotation_euler.z += rad(_sweep); piv.keyframe_insert("rotation_euler", frame=2)
     scene.frame_set(1)
     scene.render.use_motion_blur = True; scene.render.motion_blur_shutter = 1.0
     scene.render.use_border = True; scene.render.use_crop_to_border = False
