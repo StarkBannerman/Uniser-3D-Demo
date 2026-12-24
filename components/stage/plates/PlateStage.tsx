@@ -1654,9 +1654,12 @@ export function PlateStage({
                 />
                 <span
                   className={`pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-1.5 py-0.5 text-[10px] transition group-hover:opacity-100 group-focus-visible:opacity-100 ${
+                    // Explicit white and an explicit brand tint, not shell
+                    // tokens: this chip draws its OWN dark background over
+                    // the photograph, so it does not follow the chrome.
                     chosen
                       ? "text-brand-300 opacity-100"
-                      : "text-shell-100 opacity-0"
+                      : "text-white opacity-0"
                   }`}
                 >
                   {option ? option.name : caption}
