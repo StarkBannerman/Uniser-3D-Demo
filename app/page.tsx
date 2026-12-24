@@ -102,7 +102,7 @@ function RoomCard({ space }: { space: Space }) {
   return (
     <Link
       href={`/demo/${space.id}`}
-      className="group flex items-center gap-3 overflow-hidden rounded-lg border border-shell-800 bg-shell-850 pr-3.5 transition-colors hover:border-brass-700 hover:bg-shell-800"
+      className="group flex items-center gap-3 overflow-hidden rounded-lg border border-shell-800 bg-shell-850 pr-3.5 transition-colors hover:border-brand-700 hover:bg-shell-800"
     >
       {image ? (
         <img
@@ -122,7 +122,7 @@ function RoomCard({ space }: { space: Space }) {
       </span>
       <span
         aria-hidden
-        className="text-shell-600 transition-colors group-hover:text-brass-500"
+        className="text-shell-600 transition-colors group-hover:text-brand-500"
       >
         →
       </span>
@@ -150,10 +150,17 @@ export default function Home() {
     <main className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
       <div className="w-full max-w-6xl">
         <div className="mb-10 text-center">
-          <div className="text-[11px] font-semibold uppercase tracking-[0.3em] text-brass-500">
-            SmartSpaces
-          </div>
-          <h1 className="mt-3 text-2xl font-medium text-shell-100 sm:text-3xl">
+          {/* Full lockup here, where there is room for it: the chooser is
+              the first thing a client sees and the only screen with space
+              for the tagline and the strapline. */}
+          <img
+            src="/brand/uniser-smartspaces-dark.svg"
+            alt="Uniser SmartSpaces — Where Unique Services Create Smarter Spaces"
+            width={1003}
+            height={445}
+            className="mx-auto h-auto w-[min(420px,80vw)]"
+          />
+          <h1 className="mt-7 text-2xl font-medium text-shell-100 sm:text-3xl">
             Choose an environment
           </h1>
           <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-shell-400">

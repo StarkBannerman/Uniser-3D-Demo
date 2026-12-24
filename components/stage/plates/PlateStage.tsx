@@ -179,7 +179,7 @@ function SoundWaves({ volume }: { volume: number }) {
       {[0, -1.1, -2.2].map((delay, i) => (
         <span
           key={i}
-          className="animate-ripple absolute left-1/2 top-1/2 ml-[-11px] mt-[-4.5px] h-[9px] w-[22px] rounded-[50%] border border-brass-300"
+          className="animate-ripple absolute left-1/2 top-1/2 ml-[-11px] mt-[-4.5px] h-[9px] w-[22px] rounded-[50%] border border-brand-300"
           style={{ animationDelay: `${delay}s`, ["--reach" as string]: reach }}
         />
       ))}
@@ -1613,14 +1613,14 @@ export function PlateStage({
                 {spinning && (
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border border-brass-300/70 border-t-transparent"
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-spin rounded-full border border-brand-300/70 border-t-transparent"
                     style={{ animationDuration: "0.6s" }}
                   />
                 )}
                 {pulsing && (
                   <span
                     aria-hidden
-                    className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brass-300/40"
+                    className="pointer-events-none absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 animate-ping rounded-full bg-brand-300/40"
                   />
                 )}
                 {playing && <SoundWaves volume={sound?.volume ?? 0} />}
@@ -1638,24 +1638,24 @@ export function PlateStage({
                     where the speaker is and what it is doing; the dot comes
                     back on hover, where it is the thing being pointed at. */}
                 <span
-                  className={`block rounded-full ring-1 ring-black/50 transition group-hover:scale-125 group-hover:bg-brass-300 ${
+                  className={`block rounded-full ring-1 ring-black/50 transition group-hover:scale-125 group-hover:bg-brand-300 ${
                     playing && hoveredDeviceId !== deviceId
                       ? "h-0 w-0 opacity-0 group-hover:h-2 group-hover:w-2 group-hover:opacity-100"
                       : chosen
-                      ? "h-2.5 w-2.5 bg-brass-300 ring-2 ring-brass-300/40"
+                      ? "h-2.5 w-2.5 bg-brand-300 ring-2 ring-brand-300/40"
                       : hoveredDeviceId === deviceId
-                        ? "h-2 w-2 scale-150 bg-brass-300"
+                        ? "h-2 w-2 scale-150 bg-brand-300"
                         : live
                         ? "h-2.5 w-2.5 bg-red-500 ring-2 ring-red-500/40"
                         : vehicle
                           ? "h-2 w-2 bg-white/45"
-                          : "h-2 w-2 bg-brass-400/80"
+                          : "h-2 w-2 bg-brand-400/80"
                   }`}
                 />
                 <span
                   className={`pointer-events-none absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded bg-black/80 px-1.5 py-0.5 text-[10px] transition group-hover:opacity-100 group-focus-visible:opacity-100 ${
                     chosen
-                      ? "text-brass-300 opacity-100"
+                      ? "text-brand-300 opacity-100"
                       : "text-shell-100 opacity-0"
                   }`}
                 >

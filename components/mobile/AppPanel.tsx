@@ -89,7 +89,7 @@ function Phone({
           <span className="font-mono tracking-tight">• • ▮</span>
         </div>
         <div className="shrink-0 px-3 pb-2 pt-1">
-          <div className="text-[10px] uppercase tracking-[0.16em] text-brass-500">
+          <div className="text-[10px] uppercase tracking-[0.16em] text-brand-500">
             SmartSpaces
           </div>
           <div className="text-base font-medium leading-tight text-shell-100">
@@ -99,7 +99,7 @@ function Phone({
               disappears pushes everything below it down and back up again, so
               the grid someone is reaching for moves while they reach. Holding
               the line costs 14px and the panel never jumps. */}
-          <div className="h-3.5 truncate text-[10px] leading-[14px] text-brass-300">
+          <div className="h-3.5 truncate text-[10px] leading-[14px] text-brand-300">
             {status}
           </div>
         </div>
@@ -281,7 +281,7 @@ function LightRow({
       onPointerEnter={() => hover(device.id)}
       onPointerLeave={() => hover(null)}
       className={
-        selected ? "rounded-xl ring-1 ring-brass-500/70 transition-shadow" : undefined
+        selected ? "rounded-xl ring-1 ring-brand-500/70 transition-shadow" : undefined
       }
     >
     <Row
@@ -351,7 +351,7 @@ function LightRow({
               aria-label={`${device.name} white`}
               className={`rounded-md border px-2 py-1 text-[10px] transition-colors disabled:opacity-40 ${
                 state.sat <= 0
-                  ? "border-brass-700 bg-shell-800 text-brass-300"
+                  ? "border-brand-700 bg-shell-800 text-brand-300"
                   : "border-shell-800 text-shell-400 hover:text-shell-200"
               }`}
             >
@@ -387,7 +387,7 @@ function LightRow({
                   style={{ backgroundColor: swatchCss(swatch) }}
                   className={`h-5 w-5 rounded-full transition disabled:opacity-40 ${
                     chosen
-                      ? "ring-2 ring-brass-300 ring-offset-1 ring-offset-shell-900"
+                      ? "ring-2 ring-brand-300 ring-offset-1 ring-offset-shell-900"
                       : "ring-1 ring-black/40 hover:scale-110"
                   }`}
                 />
@@ -415,7 +415,7 @@ function LightRow({
                 title="Add the white emitter"
                 className={`h-5 rounded-md border px-1.5 text-[9px] font-semibold leading-[1.1rem] transition-colors disabled:opacity-30 ${
                   state.sat > 0 && state.sat <= 70
-                    ? "border-brass-700 bg-shell-800 text-brass-300"
+                    ? "border-brand-700 bg-shell-800 text-brand-300"
                     : "border-shell-800 text-shell-400 hover:text-shell-200"
                 }`}
               >
@@ -566,7 +566,7 @@ function FanRow({
               disabled={roomBusy}
               className={`flex-1 rounded-md py-2 text-[11px] font-medium transition-colors ${
                 state.on && state.speed === speed
-                  ? "bg-brass-600/25 text-brass-300"
+                  ? "bg-brand-600/25 text-brand-300"
                   : "bg-shell-800 text-shell-400 hover:text-shell-200"
               } ${roomBusy ? "pointer-events-none opacity-40" : ""}`}
             >
@@ -629,7 +629,7 @@ function AudioRow({
       onPointerEnter={() => hover(device.id)}
       onPointerLeave={() => hover(null)}
       className={
-        selected ? "rounded-xl ring-1 ring-brass-500/70 transition-shadow" : undefined
+        selected ? "rounded-xl ring-1 ring-brand-500/70 transition-shadow" : undefined
       }
     >
       <Row
@@ -655,7 +655,7 @@ function AudioRow({
                 disabled={roomBusy}
                 className={`min-w-0 flex-1 truncate rounded-md px-1.5 py-2 text-[11px] font-medium transition-colors ${
                   state.on && state.source === source
-                    ? "bg-brass-600/25 text-brass-300"
+                    ? "bg-brand-600/25 text-brand-300"
                     : "bg-shell-800 text-shell-400 hover:text-shell-200"
                 } ${roomBusy ? "pointer-events-none opacity-40" : ""}`}
               >
@@ -796,7 +796,7 @@ export function AppPanel({ view }: { view: AppView }) {
                     disabled={blocked}
                     className={`relative overflow-hidden rounded-xl border px-2.5 py-2.5 text-left transition-[color,background-color,border-color,opacity] ${
                       active
-                        ? "border-brass-600/70 bg-brass-600/15 text-brass-300"
+                        ? "border-brand-600/70 bg-brand-600/15 text-brand-300"
                         : "border-shell-800 bg-shell-850/60 text-shell-300"
                     } ${
                       blocked
@@ -825,7 +825,7 @@ export function AppPanel({ view }: { view: AppView }) {
                              demonstration and a stage landing is the thing
                              worth marking. */
                           <span
-                            className="block h-full rounded-r-full bg-brass-400 transition-[width] duration-500 ease-linear"
+                            className="block h-full rounded-r-full bg-brand-400 transition-[width] duration-500 ease-linear"
                             style={{
                               width: `${(sequence!.step / sequence!.total) * 100}%`,
                             }}
@@ -838,7 +838,7 @@ export function AppPanel({ view }: { view: AppView }) {
                              twice restarts it rather than leaving it full. */
                           <span
                             key={sceneRunId}
-                            className="block h-full rounded-r-full bg-brass-400"
+                            className="block h-full rounded-r-full bg-brand-400"
                             style={{
                               animation: `scene-progress ${settleMs}ms linear forwards`,
                             }}
@@ -899,7 +899,7 @@ export function AppPanel({ view }: { view: AppView }) {
                     aria-pressed={chosen}
                     className={`rounded-lg border px-2 py-1.5 text-left text-[11px] transition-colors ${
                       chosen
-                        ? "border-brass-600/70 bg-shell-800 text-shell-100"
+                        ? "border-brand-600/70 bg-shell-800 text-shell-100"
                         : "border-shell-800 text-shell-400 hover:text-shell-200"
                     }`}
                   >

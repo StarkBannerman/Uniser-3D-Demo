@@ -105,7 +105,7 @@ export function Slider({
   );
 
   const pct = max > min ? ((shown - min) / (max - min)) * 100 : 0;
-  const filled = fill ?? "var(--color-brass-500)";
+  const filled = fill ?? "var(--color-brand-500)";
   const track = fill?.startsWith("linear-gradient")
     ? // A full-width gradient (colour temperature, hue) shows the whole range,
       // so the thumb reads as a position on a scale rather than a fill level.
@@ -182,7 +182,7 @@ export function Toggle({
       disabled={disabled}
       onClick={() => onChange(!on)}
       className={`relative h-6 w-11 shrink-0 rounded-full transition-colors duration-200 ${
-        on ? "bg-brass-600" : "bg-shell-700"
+        on ? "bg-brand-600" : "bg-shell-700"
       } ${disabled ? "opacity-40" : "hover:brightness-110"}`}
     >
       {/* `left-0.5` is load-bearing. Without an explicit inset the thumb falls
@@ -359,7 +359,7 @@ export function RampButtons({
           </>
         ) : (
           <div
-            className="absolute inset-y-0 left-0 rounded-full bg-brass-500"
+            className="absolute inset-y-0 left-0 rounded-full bg-brand-500"
             style={{ width: `${pct}%` }}
           />
         )}
@@ -508,7 +508,7 @@ export function ControlCard({
     <div
       className={`rounded-xl border p-3 transition-colors ${
         selected
-          ? "border-brass-600/60 bg-shell-850"
+          ? "border-brand-600/60 bg-shell-850"
           : "border-shell-800 bg-shell-900/60"
       }`}
     >
