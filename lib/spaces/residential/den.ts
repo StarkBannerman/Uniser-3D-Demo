@@ -121,6 +121,8 @@ export const den: Space = {
       projector: { deviceId: "dn-projection", label: "Projector" },
       speakers: { deviceId: "dn-av", label: "Tower speakers" },
       media: { deviceId: "dn-media", label: "Media playback" },
+      "dn-music": { deviceId: "dn-music", label: "Ceiling speakers" },
+      "dn-fibre": { deviceId: "dn-fibre", label: "Fibre-optic star ceiling" },
       curtains: { deviceId: "dn-curtain", label: "Motorised drapes" },
       hvac: { deviceId: "dn-ac", label: "Air conditioning" },
       /**
@@ -233,6 +235,34 @@ export const den: Space = {
       fixtures: 18, // metres of run
       wattsEach: 8,
       lumensEach: 100,
+      glow: [],
+    },
+    {
+      /**
+       * The fibre-optic star ceiling over the seating.
+       *
+       * Sanraj asked for fibre optics above the centre table and sent
+       * reference photographs of a star ceiling. 260 heads in the raised
+       * panel, most of them hair-fine with a scatter of fatter strands —
+       * which is what makes a field of points read as a sky rather than
+       * as a grid of LEDs.
+       *
+       * It lights nothing, and that is correct: a fibre head carries a
+       * few lumens. The circuit is on the scene table because the whole
+       * point of it is the one scene where the white light is gone.
+       */
+      id: "dn-fibre",
+      kind: "light",
+      name: "Star Ceiling",
+      zoneId: "dn-main",
+      productId: "connekt-profile",
+      subsystem: "lighting",
+      pitch:
+        "A 260-point fibre-optic field in the raised panel, driven from a single illuminator in the rack. The one fitting in a media room that costs almost nothing to run and is the first thing anybody comments on when the lights go down.",
+      dimmable: true,
+      fixtures: 260,
+      wattsEach: 0.05,
+      lumensEach: 2,
       glow: [],
     },
     {
@@ -462,6 +492,7 @@ export const den: Space = {
         "dn-accent": { on: true, level: 70 },
         "dn-rgb": { on: false },
         "dn-bias": { on: false },
+        "dn-fibre": { on: false },
         "dn-curtain": { blackout: 0 },
         "dn-av": { on: false, screen: 0 },
         "dn-projection": { on: false },
@@ -485,6 +516,7 @@ export const den: Space = {
         "dn-accent": { on: true, level: 50 },
         "dn-rgb": { on: true, level: 30, hue: 35, sat: 70 },
         "dn-bias": { on: false },
+        "dn-fibre": { on: true, level: 70 },
         "dn-curtain": { blackout: 50 },
         "dn-av": { on: true, volume: 20, screen: 0 },
         "dn-projection": { on: false },
@@ -508,6 +540,7 @@ export const den: Space = {
         "dn-accent": { on: true, level: 30 },
         "dn-rgb": { on: true, level: 70, hue: 300, sat: 90 },
         "dn-bias": { on: true, level: 60, hue: 275, sat: 85 },
+        "dn-fibre": { on: true, level: 100 },
         "dn-curtain": { blackout: 100 },
         "dn-av": { on: true, volume: 60, screen: 100 },
         "dn-projection": { on: true, level: 100 },
@@ -551,6 +584,7 @@ export const den: Space = {
         "dn-accent": { on: true, level: 70 },
         "dn-rgb": { on: false },
         "dn-bias": { on: false },
+        "dn-fibre": { on: false },
         /**
          * Neither motor is reset here. See the bedroom.
          *
@@ -587,6 +621,7 @@ export const den: Space = {
           targets: {
             "dn-rgb": { on: true, level: 20, hue: 225, sat: 90, fadeMs: 1500 },
             "dn-bias": { on: true, level: 40, hue: 215, sat: 85, fadeMs: 1500 },
+            "dn-fibre": { on: true, level: 85, fadeMs: 1500 },
           },
         },
         {
@@ -632,6 +667,7 @@ export const den: Space = {
         "dn-accent": { on: true, level: 30 },
         "dn-rgb": { on: false },
         "dn-bias": { on: true, level: 30, cct: 4000, hue: 35, sat: 0 },
+        "dn-fibre": { on: false },
         "dn-curtain": { blackout: 100 },
         "dn-av": { on: true, volume: 40, screen: 100 },
         "dn-projection": { on: true, level: 100 },
@@ -676,6 +712,7 @@ export const den: Space = {
             "dn-accent": { on: false, fadeMs: 3000 },
             "dn-rgb": { on: false, fadeMs: 3000 },
             "dn-bias": { on: false, fadeMs: 3000 },
+            "dn-fibre": { on: false, fadeMs: 3000 },
           },
         },
         {
@@ -702,6 +739,7 @@ export const den: Space = {
     "dn-accent": { on: false, level: 0 },
     "dn-rgb": { on: false, level: 0, cct: 2700, hue: 220, sat: 0 },
     "dn-bias": { on: false, level: 0, cct: 2700, hue: 215, sat: 0 },
+    "dn-fibre": { on: false, level: 0 },
     "dn-projection": { on: false, level: 0 },
     "dn-curtain": { blackout: 0 },
     "dn-av": { on: false, source: "Projector", volume: 40, screen: 0 },

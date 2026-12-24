@@ -123,15 +123,65 @@ export const living: Space = {
       kind: "light",
       name: "Cove",
       zoneId: "lv-main",
-      productId: "connekt-profile",
+      productId: "flexi-delta-rgb",
       subsystem: "lighting",
       pitch:
-        "Twenty-two metres of indirect run in the tray ceiling and over the curtain head, 2700 K to 4000 K. No visible source anywhere in the room, which is why it is the circuit that carries every evening scene and the one that goes up when guests arrive.",
+        "Twenty-four metres of RGBW running right round the tray, 2700 K to 4000 K with a hue and a white channel. One circuit and one wattage the whole way round, which is the point: a cove that is warm white on three sides and something else on the fourth is not a cove, it is two installations in one ceiling.",
       dimmable: true,
       tunable: { minK: 2700, maxK: 4000 },
-      fixtures: 22, // metres of run
+      /**
+       * Colour, because the whole cove has to be able to take it.
+       *
+       * The tray used to be three sides of warm white on this circuit and
+       * a fourth side of RGB on `lv-rgb` — different circuits, different
+       * colour capability and 24 W/m against 22. Sanraj reported both
+       * halves of what that causes: "the right and left coves do not
+       * match", and Party turning only the window side purple.
+       *
+       * It is one RGBW run now, shaped like the den's room RGB: a white
+       * channel for every evening of the year and a hue for the one night
+       * somebody wants the room violet.
+       */
+      rgb: true,
+      rgbw: true,
+      swatches: [
+        { label: "Warm white", hue: 35, sat: 0, cct: 2700 },
+        { label: "Amber", hue: 35, sat: 60 },
+        { label: "Magenta", hue: 320, sat: 85 },
+        { label: "Violet", hue: 275, sat: 85 },
+        { label: "Blue", hue: 220, sat: 80 },
+        { label: "Teal", hue: 180, sat: 75 },
+        { label: "Green", hue: 130, sat: 75 },
+        { label: "Red", hue: 0, sat: 85 },
+      ],
+      fixtures: 24, // metres of run, right round the tray
       wattsEach: 5,
       lumensEach: 450,
+      glow: [],
+    },
+    {
+      /**
+       * Two heads on the centre table, which Sanraj marked and asked to
+       * have lit properly.
+       *
+       * Narrow beams crossing on the marble from 350 mm either side, so
+       * the light is on the table rather than on the floor around it. The
+       * circuit exists separately because this is the one piece of
+       * lighting in the room that is about an object: it comes up for
+       * Dinner and for Welcome and stays out of Movie entirely.
+       */
+      id: "lv-table",
+      kind: "light",
+      name: "Table Accent",
+      zoneId: "lv-main",
+      productId: "proplus-downlight",
+      subsystem: "lighting",
+      pitch:
+        "A pair of adjustable 26-degree heads aimed at the centre table. The difference between a coffee table you can see and one the room happens to fall on — and the cheapest thing in a residential scheme that makes a client say the room looks designed.",
+      dimmable: true,
+      fixtures: 2,
+      wattsEach: 9,
+      lumensEach: 650,
       glow: [],
     },
     {
@@ -374,6 +424,7 @@ export const living: Space = {
         "lv-cove": { on: true, level: 70, cct: 3500, sat: 0 },
         "lv-deco": { on: true, level: 60 },
         "lv-accent": { on: true, level: 60 },
+        "lv-table": { on: true, level: 55 },
         "lv-tvwall": { on: true, level: 40 },
         "lv-rgb": { on: false },
         "lv-curtain": { blackout: 0 },
@@ -399,6 +450,7 @@ export const living: Space = {
         "lv-cove": { on: true, level: 60, cct: 2700, sat: 0 },
         "lv-deco": { on: true, level: 50 },
         "lv-accent": { on: true, level: 40 },
+        "lv-table": { on: true, level: 45 },
         "lv-tvwall": { on: true, level: 30 },
         "lv-rgb": { on: true, level: 30, hue: 35, sat: 70 },
         "lv-curtain": { blackout: 40 },
@@ -423,6 +475,7 @@ export const living: Space = {
         "lv-cove": { on: true, level: 80, cct: 3000, sat: 0 },
         "lv-deco": { on: true, level: 80 },
         "lv-accent": { on: true, level: 70 },
+        "lv-table": { on: true, level: 65 },
         "lv-tvwall": { on: true, level: 50 },
         "lv-rgb": { on: true, level: 50, cct: 2700, hue: 35, sat: 0 },
         "lv-curtain": { blackout: 0 },
@@ -439,14 +492,23 @@ export const living: Space = {
       name: "Party",
       icon: "✸",
       blurb:
-        "The white light comes down and the colour comes up. The RGB run cycles slowly from magenta round to violet on its own, the drapes go across so the colour has something to sit against, and the fan goes to full — the one scene in a residence that is allowed to be theatrical.",
+        "The white light comes down and the whole cove goes violet — all twenty-four metres of it, right round the tray, rather than the one side that used to be able to take a colour. The run over the curtain head cycles magenta round to violet on its own, the drapes go across so the colour has something to sit against, and the fan goes to full.",
       fadeMs: 1800,
       daylight: { day_sky: 0, day_morning: 0, day_midday: 0, day_evening: 0, sky: 100 },
       targets: {
         "lv-general": { on: true, level: 20, cct: 3000, sat: 0 },
-        "lv-cove": { on: true, level: 40, cct: 3000, sat: 0 },
+        /**
+         * The whole cove goes with it. Sanraj: "in the Party scene, the
+         * entire cove should turn purple." It could not before — three
+         * sides of the tray were a warm-white circuit and only the window
+         * side could take a colour, so pressing Party lit a quarter of
+         * the ceiling violet and left the rest at 3000 K, which read as a
+         * fault rather than as a scene.
+         */
+        "lv-cove": { on: true, level: 55, hue: 285, sat: 88 },
         "lv-deco": { on: true, level: 60 },
         "lv-accent": { on: true, level: 50 },
+        "lv-table": { on: true, level: 25 },
         "lv-tvwall": { on: true, level: 40 },
         "lv-rgb": { on: true, level: 80, hue: 320, sat: 90 },
         "lv-curtain": { blackout: 100 },
@@ -491,6 +553,7 @@ export const living: Space = {
         "lv-cove": { on: true, level: 70, cct: 3500, sat: 0 },
         "lv-deco": { on: true, level: 60 },
         "lv-accent": { on: true, level: 60 },
+        "lv-table": { on: true, level: 60 },
         "lv-tvwall": { on: true, level: 40 },
         "lv-rgb": { on: false },
         /**
@@ -520,6 +583,7 @@ export const living: Space = {
             "lv-general": { on: false, fadeMs: 2000 },
             "lv-deco": { on: false, fadeMs: 2000 },
             "lv-accent": { on: true, level: 10, fadeMs: 2000 },
+            "lv-table": { on: false, fadeMs: 2000 },
             "lv-cove": { on: true, level: 10, cct: 2700, sat: 0, fadeMs: 2000 },
           },
         },
@@ -569,6 +633,7 @@ export const living: Space = {
         "lv-cove": { on: false, fadeMs: 3000 },
         "lv-deco": { on: false, fadeMs: 3000 },
         "lv-accent": { on: false, fadeMs: 3000 },
+        "lv-table": { on: false, fadeMs: 3000 },
         "lv-tvwall": { on: false, fadeMs: 3000 },
         "lv-rgb": { on: false, fadeMs: 3000 },
       },
@@ -615,6 +680,7 @@ export const living: Space = {
     "lv-cove": { on: false, level: 0, cct: 3000, sat: 0 },
     "lv-deco": { on: false, level: 0 },
     "lv-accent": { on: false, level: 0 },
+    "lv-table": { on: false, level: 0 },
     "lv-tvwall": { on: false, level: 0 },
     "lv-rgb": { on: false, level: 0, cct: 2700, hue: 35, sat: 0 },
     "lv-curtain": { blackout: 0 },
