@@ -422,7 +422,7 @@ export const boardroom: Space = {
         "bd-vc": { on: false },
         "bd-accent": { on: true, level: 60 },
         "bd-projection": { on: false },
-        "bd-display": { on: true },
+        "bd-display": { on: true, level: 100 },
         "bd-blinds": { blackout: 30 },
         "bd-av": { on: false, screen: 0, source: "Laptop HDMI", volume: 35 },
         "bd-camera": { on: false, volume: 60 },
@@ -455,7 +455,7 @@ export const boardroom: Space = {
         "bd-vc": { on: false },
         "bd-accent": { on: true, level: 60 },
         "bd-projection": { on: false },
-        "bd-display": { on: true },
+        "bd-display": { on: true, level: 100 },
         "bd-blinds": { blackout: 30 },
         "bd-av": { on: false, screen: 0, source: "Laptop HDMI", volume: 40 },
         "bd-camera": { on: false, volume: 60 },
@@ -510,6 +510,16 @@ export const boardroom: Space = {
           targets: {
             "bd-projection": { on: true, level: 100, fadeMs: 1500 },
             "bd-av": { source: "Laptop HDMI" },
+            /**
+             * And the wall panel goes dark, now that the projector has
+             * the room.
+             *
+             * Not a beat earlier: the screen comes down across this panel
+             * and a lit panel being progressively covered is the whole
+             * reason that travel reads — 7.93x contrast against 2.94x
+             * when the wall behind it was bare.
+             */
+            "bd-display": { on: false },
           },
         },
         {
@@ -538,7 +548,7 @@ export const boardroom: Space = {
         "bd-vc": { on: true, level: 90, cct: 4000, sat: 0 },
         "bd-accent": { on: true, level: 40 },
         "bd-projection": { on: false },
-        "bd-display": { on: true },
+        "bd-display": { on: true, level: 100 },
         "bd-blinds": { blackout: 70 },
         "bd-av": { on: true, screen: 0, source: "VC", volume: 45 },
         "bd-camera": { on: true, volume: 60 },
