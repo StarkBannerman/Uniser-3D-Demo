@@ -102,7 +102,10 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden">
-      <header className="flex shrink-0 items-center gap-x-4 gap-y-2 border-b border-shell-800 bg-shell-900/80 px-3 py-2.5">
+      {/* `flex-wrap`: without it the lockup, the room name, the scene readout
+          and Exit cannot fit on a narrow header, and the row forces the
+          document wider than the viewport. */}
+      <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-shell-800 bg-shell-900/80 px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
           {/* A link again, now that home is a chooser rather than a redirect
               back to this page. It was a dead mark for as long as clicking it
