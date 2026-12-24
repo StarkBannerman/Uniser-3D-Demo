@@ -405,6 +405,7 @@ function Curtains() {
                 <span className="tabular-nums text-shell-300">{value}%</span>
               </div>
               <Slider
+                thin
                 value={value}
                 min={0}
                 max={100}
@@ -422,6 +423,7 @@ function Curtains() {
             <span className="tabular-nums text-shell-300">{position}%</span>
           </div>
           <Slider
+            thin
             value={position}
             min={0}
             max={100}
@@ -905,6 +907,7 @@ function AvSystem() {
         <Toggle on={avSt.on} onChange={(on) => patch(av.id, { on })} label="Speakers" />
       </Row>
       <Slider
+        thin
         value={avSt.volume}
         min={0}
         max={100}
@@ -1068,6 +1071,7 @@ function Momentary() {
         <span className="tabular-nums text-shell-300">{Math.round(st?.on ? st.level : 0)}%</span>
       </div>
       <Slider
+        thin
         value={Math.round(st?.on ? st.level : 0)}
         min={0}
         max={100}
@@ -1151,6 +1155,7 @@ function Television() {
         <span className="tabular-nums text-shell-300">{st.volume}</span>
       </div>
       <Slider
+        thin
         value={st.volume}
         min={0}
         max={100}
@@ -1366,6 +1371,7 @@ function Music() {
         <span className="tabular-nums text-shell-300">{st.volume}</span>
       </div>
       <Slider
+        thin
         value={st.volume}
         min={0}
         max={100}
