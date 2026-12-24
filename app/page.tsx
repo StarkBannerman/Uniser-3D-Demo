@@ -154,7 +154,7 @@ export default function Home() {
               the first thing a client sees and the only screen with space
               for the tagline and the strapline. */}
           <img
-            src="/brand/uniser-smartspaces-dark.svg"
+            src="/brand/uniser-smartspaces.svg"
             alt="Uniser SmartSpaces — Where Unique Services Create Smarter Spaces"
             width={1003}
             height={445}

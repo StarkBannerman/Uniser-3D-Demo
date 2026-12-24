@@ -135,7 +135,7 @@ function Schedule() {
                 key={`${e.atMin}-${e.sceneId}`}
                 className={`rounded px-1.5 py-1 text-[10px] tabular-nums ${
                   isNow
-                    ? "bg-brand-600/30 text-brand-300"
+                    ? "bg-brand-600/30 text-brand-700"
                     : isNext
                       ? "bg-shell-800 text-shell-200 ring-1 ring-brand-600/50"
                       : "text-shell-500"
@@ -349,7 +349,7 @@ function Curtains() {
             aria-pressed={here?.label === preset.label}
             className={`flex-1 rounded-lg border px-2 py-1.5 text-[11px] transition-colors disabled:opacity-40 ${
               here?.label === preset.label
-                ? "border-brand-700 bg-shell-800 text-brand-300"
+                ? "border-brand-700 bg-shell-800 text-brand-700"
                 : "border-shell-800 text-shell-300 hover:text-shell-100"
             }`}
           >
@@ -863,7 +863,7 @@ function AvSystem() {
             aria-pressed={b.to === 100 ? down : screen <= 2}
             className={`flex-1 rounded-lg border px-2 py-1.5 text-[11px] transition-colors disabled:opacity-40 ${
               (b.to === 100 ? down : screen <= 2)
-                ? "border-brand-700 bg-shell-800 text-brand-300"
+                ? "border-brand-700 bg-shell-800 text-brand-700"
                 : "border-shell-800 text-shell-300 hover:text-shell-100"
             }`}
           >
@@ -940,7 +940,7 @@ function AvSystem() {
                 aria-pressed={media.source === src}
                 className={`grow basis-[30%] rounded-lg border px-2 py-1 text-[10px] transition-colors ${
                   media.source === src
-                    ? "border-brand-700 bg-shell-800 text-brand-300"
+                    ? "border-brand-700 bg-shell-800 text-brand-700"
                     : "border-shell-800 text-shell-300 hover:text-shell-100"
                 }`}
               >
@@ -1163,7 +1163,7 @@ function Television() {
           type="button"
           disabled={busy}
           onClick={() => applyScene(button.sceneId)}
-          className="mt-2 w-full rounded-lg border border-brand-700 px-2 py-1.5 text-[11px] text-brand-300 transition-colors hover:bg-shell-800 disabled:opacity-40"
+          className="mt-2 w-full rounded-lg border border-brand-700 px-2 py-1.5 text-[11px] text-brand-700 transition-colors hover:bg-shell-800 disabled:opacity-40"
         >
           {button.label}
         </button>

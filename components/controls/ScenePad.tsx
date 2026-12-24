@@ -31,14 +31,17 @@ export function ScenePad() {
             title={scene.blurb}
             className={`group flex flex-col items-start gap-1 rounded-xl border px-3 py-2.5 text-left transition-all duration-150 ${
               active
-                ? "border-brand-500 bg-brand-500/12 shadow-[0_0_0_1px_rgba(224,163,63,0.3)]"
+                ? "border-brand-500 bg-brand-500/15 shadow-[0_0_0_1px_rgba(45,167,224,0.35)]"
                 : "border-shell-800 bg-shell-900/70 hover:border-shell-600 hover:bg-shell-850"
             }`}
           >
             <span className="text-lg leading-none">{scene.icon}</span>
             <span
               className={`text-[13px] font-medium leading-tight ${
-                active ? "text-brand-300" : "text-shell-100"
+                // 700 on light chrome, not 300: a pale blue label on a pale
+                // blue fill is the one thing the dark build could get away
+                // with and this one cannot.
+                active ? "text-brand-700" : "text-shell-100"
               }`}
             >
               {scene.name}
