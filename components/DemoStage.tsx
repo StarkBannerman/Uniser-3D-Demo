@@ -100,21 +100,9 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
    */
   const controlsOpen = surface === "phone" && phoneTab === "controls";
 
-  /*
-   * `w-screen max-w-full` on the root, `min-w-0` on main.
-   *
-   * At phone widths something inside the stage reports a min-content width
-   * wider than the viewport, and without a hard clip here the overflow pushes
-   * the right-hand edge off screen — taking the rail and Exit with it, which
-   * are the two controls a person needs most.
-   */
   return (
-    <div className="flex h-screen w-screen max-w-full flex-col overflow-hidden">
-      {/* `flex-wrap`: without it the lockup, the room name, the scene readout
-          and Exit cannot fit on a 430px header, so the row forces the document
-          wider than the viewport and the rail — the last thing in the row
-          below — is quietly clipped off the right-hand edge. */}
-      <header className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-shell-800 bg-shell-900/80 px-3 py-2.5">
+    <div className="flex h-screen flex-col overflow-hidden">
+      <header className="flex shrink-0 items-center gap-x-4 gap-y-2 border-b border-shell-800 bg-shell-900/80 px-3 py-2.5">
         <div className="flex min-w-0 items-center gap-3">
           {/* A link again, now that home is a chooser rather than a redirect
               back to this page. It was a dead mark for as long as clicking it
@@ -148,10 +136,7 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
             closed. Scenes can be shut now, and a room with no readout of what
             it is doing is a room the presenter has to remember for. */}
         <div className="ml-auto flex shrink-0 items-center gap-3">
-          {/* Hidden on a phone, where the lockup, the room name, the scene
-              and Exit together are about sixty pixels wider than the header,
-              and Exit is the one of the four that has to be reachable. */}
-          <div className="hidden items-center gap-2 sm:flex">
+          <div className="flex items-center gap-2">
             <span
               aria-hidden
               className={`h-1.5 w-1.5 rounded-full ${
@@ -195,31 +180,19 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
       {/* `min-h-0` on every rung of this ladder is what lets the room grow. A
           flex child defaults to min-height:auto, which refuses to shrink below
           its content and quietly caps the stage's height. */}
-      {/* `min-h-0` on every rung of this ladder is what lets the room grow. A
-          flex child defaults to min-height:auto, which refuses to shrink below
-          its content and quietly caps the stage's height. */}
-      <main className="flex min-h-0 w-full min-w-0 flex-1 overflow-hidden">
-        {/* The surface floats over the room rather than beside it.
-            Beside it, a 16:9 room in a 1.24:1 stage lost a quarter of its
-            width to the panel and then could not use the height it had left —
-            250px of flat empty page above and below a floating card, which is
-            most of what made this screen look unfinished. Over it, the room
-            keeps the whole stage and the panel is a sheet of glass on top of
-            it, which is also how the panel in the client's video behaves. */}
-        <div className="relative min-h-0 min-w-0 flex-1 overflow-y-auto p-3 lg:overflow-hidden">
-          {/* Pinned to the top below `lg`, where the surface is a sheet across
-              the bottom: centred there would slide the room down behind it. */}
-          <div className="flex h-full min-h-0 flex-col justify-start lg:justify-center">
+      <main className="flex min-h-0 flex-1 overflow-hidden">
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3 overflow-y-auto p-3 lg:flex-row lg:overflow-hidden">
+          {/* `justify-center`: the canvas holds the room's aspect ratio, so
+              on a wide screen it is shorter than the space it is given. Left
+              at the top it stranded 200px of empty chrome underneath, which
+              reads as a page that failed to finish loading. */}
+          <div className="flex min-h-0 min-w-0 shrink-0 flex-col justify-center lg:flex-1">
             <SpaceCanvas controlsOpen={controlsOpen} />
           </div>
 
           {open && (
             <aside
-              /* A sheet from the bottom on a phone and a panel at the side from
-                 `lg`. Full height at phone width would put the whole surface
-                 over the whole room, which is the one thing a control for a
-                 room must not do. */
-              className={`absolute inset-x-3 bottom-3 flex h-[62%] flex-col rounded-2xl bg-shell-900/80 p-2 shadow-[0_18px_50px_-20px_rgba(10,26,38,0.45)] ring-1 ring-shell-800/70 backdrop-blur-xl lg:inset-y-3 lg:left-auto lg:right-3 lg:h-auto ${WIDTH[open.id]}`}
+              className={`flex w-full shrink-0 flex-col rounded-2xl bg-shell-900/60 p-2 backdrop-blur-md lg:min-h-0 ${WIDTH[open.id]}`}
             >
               <div className="flex shrink-0 items-center justify-between px-1.5 pb-2 pt-1">
                 <h2 className="text-[11px] font-medium uppercase tracking-[0.12em] text-shell-400">
@@ -259,7 +232,7 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
                    because the canvas has to know when Controls is open: it
                    dims its own markers so a fixture being adjusted is the
                    thing lit in the room. */
-                <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+                <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-hidden">
                   <AppPanel view={phoneTab} onNavigate={setPhoneTab} />
                 </div>
               )}
