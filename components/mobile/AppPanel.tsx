@@ -136,15 +136,27 @@ function curtainStatus(position: number): string {
 function ControlRow({
   icon,
   hint,
+  active = false,
   children,
 }: {
   icon: IconName;
   hint: string;
+  /** Is the thing this row drives actually doing something? */
+  active?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex items-center gap-2">
-      <span className="shrink-0 text-shell-500" title={hint} aria-hidden>
+    <div className="flex items-center gap-2.5">
+      {/* The icon carries state rather than labelling the row. A glyph that
+          looks the same whether the fixture is on or off is decoration; this
+          one is how you read the row without reading the number. */}
+      <span
+        className={`shrink-0 transition-colors duration-200 ${
+          active ? "text-brand-600" : "text-shell-500"
+        }`}
+        title={hint}
+        aria-hidden
+      >
         <Icon name={icon} />
       </span>
       <div className="min-w-0 flex-1">{children}</div>
@@ -165,17 +177,26 @@ function Row({
   children?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-shell-800 bg-shell-850/60 px-3 py-2.5">
+    /* No border. A list of outlined boxes reads as a form; the panel in the
+       video draws its fixtures as frosted plates with nothing round them,
+       which is what makes the colour inside them the thing you look at. */
+    <div className="rounded-2xl bg-shell-850/55 px-3 py-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 flex-1 items-baseline justify-between gap-2">
-          <span className="truncate text-[12px] text-shell-200">{label}</span>
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-2">
+          <span className="truncate text-[12.5px] font-medium text-shell-200">
+            {label}
+          </span>
           {value && (
-            <span className="shrink-0 font-mono text-[11px] text-shell-400">{value}</span>
+            /* A pill, not a number sitting on the baseline. It is the reading
+               off the fixture, so it gets an edge of its own. */
+            <span className="shrink-0 rounded-full bg-shell-800/70 px-2 py-[3px] font-mono text-[10px] leading-none text-shell-300">
+              {value}
+            </span>
           )}
         </div>
         {action}
       </div>
-      {children && <div className="mt-2 space-y-2">{children}</div>}
+      {children && <div className="mt-2.5 space-y-2.5">{children}</div>}
     </div>
   );
 }
@@ -299,7 +320,7 @@ function LightRow({
         />
       }
     >
-      <ControlRow icon="sun" hint="Brightness">
+      <ControlRow icon="sun" hint="Brightness" active={on}>
         <RampButtons
           label={`${device.name} brightness`}
           /* Not `state.level`. Switching a light off keeps its level so it
@@ -316,7 +337,7 @@ function LightRow({
         />
       </ControlRow>
       {device.tunable && (
-        <ControlRow icon="dim" hint="Colour temperature">
+        <ControlRow icon="dim" hint="Colour temperature" active={on && state.sat <= 0}>
           <RampButtons
             label={`${device.name} colour temperature`}
             value={state.cct}
@@ -331,7 +352,7 @@ function LightRow({
         </ControlRow>
       )}
       {device.rgb && (
-        <ControlRow icon="bulb" hint="Colour">
+        <ControlRow icon="bulb" hint="Colour" active={on && state.sat > 0}>
           {/**
             * The circuit's own presets, or the house four.
             *
@@ -436,7 +457,7 @@ function LightRow({
         * control.
         */}
       {device.rgb && device.swatches && (
-        <ControlRow icon="bulb" hint="Hue">
+        <ControlRow icon="bulb" hint="Hue" active={on && state.sat > 0}>
           <RampButtons
             label={`${device.name} hue`}
             value={state.hue}
@@ -524,7 +545,7 @@ function ClimateRow({
         />
       }
     >
-      <ControlRow icon="thermo" hint="Target temperature">
+      <ControlRow icon="thermo" hint="Target temperature" active={state.on}>
         <Stepper
           label={`${device.name} setpoint`}
           value={state.setpointC}
@@ -664,7 +685,7 @@ function AudioRow({
             ))}
           </div>
         )}
-        <ControlRow icon="speaker" hint="Volume">
+        <ControlRow icon="speaker" hint="Volume" active={state.on}>
           <RampButtons
             label={`${device.name} volume`}
             /* Not `state.volume` while it is off, for LightRow's reason:
@@ -694,6 +715,161 @@ function AudioRow({
 /* ------------------------------------------------------------------ */
 /* The panel                                                           */
 /* ------------------------------------------------------------------ */
+
+/* ------------------------------------------------------------------ */
+/* The control list                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Every fixture in the room, one at a time.
+ *
+ * Lifted out of `AppPanel` so the wall panel can show the same list. The
+ * keypad's eighth gang is engraved "Controls" and opens this; the phone's
+ * middle tab opens this. There is one control list, not a phone one and a
+ * panel one that drift apart — the same reason Scenes and Controls share one
+ * store rather than two copies of it.
+ *
+ * It reads the store itself rather than taking props, because both callers
+ * would only be passing the store back in.
+ */
+export function RoomControls() {
+  const space = useSim((s) => s.space);
+  const states = useSim((s) => s.states);
+  const busy = useSim((s) => s.busy);
+  const busyDevices = useSim((s) => s.busyDevices);
+  const selectionId = useSim((s) => s.selectionId);
+  const setSelection = useSim((s) => s.setSelection);
+
+  if (!space) return null;
+
+  const lights = space.devices.filter((d): d is LightDevice => d.kind === "light");
+  const shade = space.devices.find((d): d is ShadeDevice => d.kind === "shade");
+  const climate = space.devices.find((d): d is ClimateDevice => d.kind === "climate");
+  const fan = space.devices.find((d): d is FanDevice => d.kind === "fan");
+  const audio = space.devices.filter(
+    (d): d is AvDevice => d.kind === "av" && d.id !== space.avPanel?.cameraId,
+  );
+  const moving = (id: string) => busyDevices.includes(id);
+
+  return (
+    <>
+        {space.selection && (
+          <div className="mb-1.5">
+            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500">
+              {space.selection.label}
+            </div>
+            <div className="grid grid-cols-2 gap-1.5">
+              {space.selection.options.map((option) => {
+                const chosen =
+                  (selectionId ?? space.selection!.defaultDeviceId) === option.deviceId;
+                return (
+                  <button
+                    key={option.deviceId}
+                    type="button"
+                    onClick={() => setSelection(option.deviceId)}
+                    aria-pressed={chosen}
+                    className={`rounded-lg border px-2 py-1.5 text-left text-[11px] transition-colors ${
+                      chosen
+                        ? "border-brand-600/70 bg-shell-800 text-shell-100"
+                        : "border-shell-800 text-shell-400 hover:text-shell-200"
+                    }`}
+                  >
+                    {option.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {(
+          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500 sm:col-span-2 lg:col-span-1">
+              Lighting
+            </div>
+            {lights.map((device) => {
+              const state = states[device.id] as LightState | undefined;
+              if (!state) return null;
+              return (
+                <LightRow
+                  key={device.id}
+                  device={device}
+                  state={state}
+                  roomBusy={busy}
+                  moving={moving(device.id)}
+                />
+              );
+            })}
+          </div>
+        )}
+
+        {(
+          <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500 sm:col-span-2 lg:col-span-1">
+              Comfort
+            </div>
+            {shade &&
+              (() => {
+                const s = states[shade.id] as ShadeState | undefined;
+                if (!s) return null;
+                return (
+                  <Row key={shade.id} label={shade.name}>
+                    {shade.layers.map((layer) => (
+                      <ShadeLayerRow
+                        key={layer}
+                        shade={shade}
+                        layer={layer}
+                        position={s[layer]}
+                        roomBusy={busy}
+                        moving={moving(shade.id)}
+                      />
+                    ))}
+                  </Row>
+                );
+              })()}
+
+            {climate &&
+              (() => {
+                const s = states[climate.id] as ClimateState | undefined;
+                if (!s) return null;
+                return (
+                  <ClimateRow
+                    key={climate.id}
+                    device={climate}
+                    state={s}
+                    roomBusy={busy}
+                  />
+                );
+              })()}
+
+            {fan &&
+              (() => {
+                const s = states[fan.id] as FanState | undefined;
+                if (!s) return null;
+                return (
+                  <FanRow key={fan.id} device={fan} state={s} roomBusy={busy} />
+                );
+              })()}
+          </div>
+        )}
+
+        {audio.length > 0 && (
+          <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
+            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500 sm:col-span-2 lg:col-span-1">
+              Audio
+            </div>
+            {audio.map((device) => {
+              const s = states[device.id] as AvState | undefined;
+              if (!s) return null;
+              return (
+                <AudioRow key={device.id} device={device} state={s} roomBusy={busy} />
+              );
+            })}
+          </div>
+        )}
+    </>
+  );
+}
 
 export function AppPanel({ view }: { view: AppView }) {
   const space = useSim((s) => s.space);
@@ -882,120 +1058,7 @@ export function AppPanel({ view }: { view: AppView }) {
         */}
         {view === "automation" && <BuildingAutomation />}
 
-        {view === "controls" && space.selection && (
-          <div className="mb-1.5">
-            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500">
-              {space.selection.label}
-            </div>
-            <div className="grid grid-cols-2 gap-1.5">
-              {space.selection.options.map((option) => {
-                const chosen =
-                  (selectionId ?? space.selection!.defaultDeviceId) === option.deviceId;
-                return (
-                  <button
-                    key={option.deviceId}
-                    type="button"
-                    onClick={() => setSelection(option.deviceId)}
-                    aria-pressed={chosen}
-                    className={`rounded-lg border px-2 py-1.5 text-left text-[11px] transition-colors ${
-                      chosen
-                        ? "border-brand-600/70 bg-shell-800 text-shell-100"
-                        : "border-shell-800 text-shell-400 hover:text-shell-200"
-                    }`}
-                  >
-                    {option.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {view === "controls" && (
-          <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500 sm:col-span-2 lg:col-span-1">
-              Lighting
-            </div>
-            {lights.map((device) => {
-              const state = states[device.id] as LightState | undefined;
-              if (!state) return null;
-              return (
-                <LightRow
-                  key={device.id}
-                  device={device}
-                  state={state}
-                  roomBusy={busy}
-                  moving={moving(device.id)}
-                />
-              );
-            })}
-          </div>
-        )}
-
-        {view === "controls" && (
-          <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500 sm:col-span-2 lg:col-span-1">
-              Comfort
-            </div>
-            {shade &&
-              (() => {
-                const s = states[shade.id] as ShadeState | undefined;
-                if (!s) return null;
-                return (
-                  <Row key={shade.id} label={shade.name}>
-                    {shade.layers.map((layer) => (
-                      <ShadeLayerRow
-                        key={layer}
-                        shade={shade}
-                        layer={layer}
-                        position={s[layer]}
-                        roomBusy={busy}
-                        moving={moving(shade.id)}
-                      />
-                    ))}
-                  </Row>
-                );
-              })()}
-
-            {climate &&
-              (() => {
-                const s = states[climate.id] as ClimateState | undefined;
-                if (!s) return null;
-                return (
-                  <ClimateRow
-                    key={climate.id}
-                    device={climate}
-                    state={s}
-                    roomBusy={busy}
-                  />
-                );
-              })()}
-
-            {fan &&
-              (() => {
-                const s = states[fan.id] as FanState | undefined;
-                if (!s) return null;
-                return (
-                  <FanRow key={fan.id} device={fan} state={s} roomBusy={busy} />
-                );
-              })()}
-          </div>
-        )}
-
-        {view === "controls" && audio.length > 0 && (
-          <div className="mt-1.5 grid grid-cols-1 gap-1.5 sm:grid-cols-2 lg:grid-cols-1">
-            <div className="px-1 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-shell-500 sm:col-span-2 lg:col-span-1">
-              Audio
-            </div>
-            {audio.map((device) => {
-              const s = states[device.id] as AvState | undefined;
-              if (!s) return null;
-              return (
-                <AudioRow key={device.id} device={device} state={s} roomBusy={busy} />
-              );
-            })}
-          </div>
-        )}
+        {view === "controls" && <RoomControls />}
       </Phone>
 
       <p className="mx-auto mt-3 max-w-[560px] shrink-0 text-[10px] leading-snug text-shell-500 lg:max-w-[344px]">

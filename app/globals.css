@@ -146,6 +146,40 @@ input[type="range"].u-slider::-moz-range-thumb {
   box-shadow: 0 1px 4px rgb(0 0 0 / 0.5);
 }
 
+/*
+ * The hairline variant, for a fixture's own controls.
+ *
+ * The panel in the client's video draws a level as a thread with a dot on it
+ * and the number beside it, not as a filled bar. An 8px track with a 20px
+ * thumb is a stereo; 3px with a 15px thumb is a light. The clock scrubber
+ * keeps the thick track because its fill is a painted day rather than a
+ * level — there the track is the information.
+ */
+input[type="range"].u-slider--hair::-webkit-slider-runnable-track {
+  height: 3px;
+}
+
+input[type="range"].u-slider--hair::-moz-range-track {
+  height: 3px;
+}
+
+input[type="range"].u-slider--hair::-webkit-slider-thumb {
+  width: 15px;
+  height: 15px;
+  margin-top: -6px;
+  background: var(--color-shell-950);
+  border: 1.5px solid var(--color-brand-500);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+}
+
+input[type="range"].u-slider--hair::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  background: var(--color-shell-950);
+  border: 1.5px solid var(--color-brand-500);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.28);
+}
+
 input[type="range"].u-slider:disabled {
   opacity: 0.4;
   cursor: default;

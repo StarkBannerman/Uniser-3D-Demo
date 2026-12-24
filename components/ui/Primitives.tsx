@@ -41,6 +41,8 @@ export function Slider({
   fill,
   disabled,
   label,
+  /** Hairline track and a small ringed thumb, as a fixture's control. */
+  thin = false,
 }: {
   value: number;
   min: number;
@@ -50,6 +52,7 @@ export function Slider({
   fill?: string;
   disabled?: boolean;
   label: string;
+  thin?: boolean;
 }) {
   const [shown, setShown] = useState(value);
   /** True between pointer-down and pointer-up, or while a key is held. */
@@ -115,7 +118,7 @@ export function Slider({
   return (
     <input
       type="range"
-      className="u-slider"
+      className={thin ? "u-slider u-slider--hair" : "u-slider"}
       min={min}
       max={max}
       step={step}
@@ -327,10 +330,10 @@ export function RampButtons({
         }}
         onKeyUp={stop}
         onBlur={stop}
-        className={`h-9 w-10 shrink-0 touch-none rounded-md text-base font-medium transition-colors ${
+        className={`h-9 w-9 shrink-0 touch-none rounded-full text-base font-medium transition-colors ${
           dead
             ? "bg-shell-850 text-shell-600"
-            : "bg-shell-800 text-shell-100 hover:bg-shell-700 active:bg-shell-600"
+            : "bg-shell-800/80 text-shell-100 hover:bg-shell-700 active:bg-shell-600"
         }`}
       >
         {glyph}
@@ -348,21 +351,24 @@ export function RampButtons({
       {/* Read-out, not a control. It gives back the one thing the track was
           good for — seeing where the fixture sits at a glance — without asking
           anyone to hit it. */}
-      <div className="relative h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-shell-700">
+      <div className="relative h-[3px] min-w-0 flex-1 rounded-full bg-shell-700">
         {fill ? (
-          <>
-            <div className="absolute inset-0" style={{ background: fill }} />
-            <div
-              className="absolute top-0 h-full w-1 -translate-x-1/2 rounded-full bg-shell-950 shadow"
-              style={{ left: `${pct}%` }}
-            />
-          </>
+          <div className="absolute inset-0 rounded-full" style={{ background: fill }} />
         ) : (
           <div
             className="absolute inset-y-0 left-0 rounded-full bg-brand-500"
             style={{ width: `${pct}%` }}
           />
         )}
+        {/* The position is a dot on the thread, not the end of a bar. Both
+            cases get one, so a tunable circuit and a plain one read the same
+            way — the gradient track changes what the thread *means*, not how
+            you find your place on it. */}
+        <span
+          aria-hidden
+          className="absolute top-1/2 h-[11px] w-[11px] -translate-x-1/2 -translate-y-1/2 rounded-full border-[1.5px] border-brand-500 bg-shell-950 shadow-[0_1px_3px_rgba(0,0,0,0.25)]"
+          style={{ left: `${pct}%` }}
+        />
       </div>
       {button(1, "+", "up")}
     </div>

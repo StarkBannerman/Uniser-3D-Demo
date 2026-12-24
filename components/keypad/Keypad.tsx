@@ -30,24 +30,18 @@
  * lights in Uniser blue; this surface is a photograph of hardware the client
  * already sells, and matching their plate matters more here than matching our
  * palette.
+ *
+ * **Scenes, and one way through to everything else.** The plate used to carry
+ * Lights, Curtains, Climate and a dimmer alongside the scenes, which is a
+ * keypad arguing with the app about whose job it is. A scene keypad recalls
+ * scenes; when somebody wants a particular fixture they go to a screen. So
+ * seven gangs are engraved with scenes and the eighth says Controls, and that
+ * one opens the same control list the phone shows.
  */
 
 import { useEffect, useState } from "react";
 import { useSim } from "@/lib/sim/store";
-import type {
-  ClimateState,
-  FanDevice,
-  FanState,
-  KeypadFinish,
-  LightDevice,
-  LightState,
-  Scene,
-  ShadeState,
-} from "@/lib/sim/types";
-import { clamp } from "@/lib/sim/photometry";
-
-/** How much one rocker press moves the level, in dimmer points. */
-const ROCKER_STEP = 9;
+import type { KeypadFinish, Scene } from "@/lib/sim/types";
 
 /** Gangs on the plate. The product in the photographs is a four-row eight. */
 const GANGS = 8;
@@ -197,13 +191,11 @@ function GangButton({
 
 /* ------------------------------------------------------------------ */
 
-export function Keypad() {
+export function Keypad({ onControls }: { onControls: () => void }) {
   const space = useSim((s) => s.space);
-  const states = useSim((s) => s.states);
   const activeSceneId = useSim((s) => s.activeSceneId);
   const sequence = useSim((s) => s.sequence);
   const applyScene = useSim((s) => s.applyScene);
-  const patch = useSim((s) => s.patch);
 
   const configured = space?.keypad?.finish ?? "graphite";
   const [finish, setFinish] = useState<KeypadFinish>(configured);
@@ -214,80 +206,6 @@ export function Keypad() {
   if (!space) return null;
 
   const f = FINISHES[finish];
-
-  const shade = space.devices.find((d) => d.kind === "shade");
-  const climate = space.devices.find((d) => d.kind === "climate");
-  const fan = space.devices.find((d): d is FanDevice => d.kind === "fan");
-  const shadeState = shade ? (states[shade.id] as ShadeState | undefined) : undefined;
-  const climateState = climate
-    ? (states[climate.id] as ClimateState | undefined)
-    : undefined;
-  const fanState = fan ? (states[fan.id] as FanState | undefined) : undefined;
-
-  const lights = space.devices.filter((d): d is LightDevice => d.kind === "light");
-
-  /**
-   * Dim every fixture the current scene has lit, proportionally.
-   *
-   * Fixtures that are off stay off — a rocker that switched things back on would
-   * be a different control. Accents and path lighting are excluded because they
-   * are architectural and hold their level through every scene.
-   */
-  const rock = (direction: 1 | -1) => {
-    for (const device of lights) {
-      if (device.id.endsWith("-accent") || device.id.endsWith("-night")) continue;
-      const state = states[device.id] as LightState | undefined;
-      if (!state?.on) continue;
-      const level = clamp(state.level + direction * ROCKER_STEP, 1, 100);
-      patch(device.id, { level }, 320);
-    }
-  };
-
-  const sheerOnly = (shadeState?.sheer ?? 0) > 50 && (shadeState?.blackout ?? 0) <= 50;
-  const blackoutOn = (shadeState?.blackout ?? 0) > 50;
-
-  /** Any room light on? Drives the Lights gang and what it does. */
-  const anyLightOn = lights.some(
-    (d) => !d.id.endsWith("-night") && (states[d.id] as LightState | undefined)?.on,
-  );
-
-  const toggleLights = () => {
-    for (const device of lights) {
-      if (device.id.endsWith("-night")) continue;
-      patch(device.id, { on: !anyLightOn }, 900);
-    }
-  };
-
-  /**
-   * One gang, three positions: open → sheer → blackout → open.
-   *
-   * A real two-gang curtain keypad has a button per layer. On an eight-gang
-   * plate the layers share a gang, and cycling is how the physical product
-   * does it — the engraving says "Curtains" either way.
-   */
-  const cycleCurtain = () => {
-    if (!shade || shade.kind !== "shade") return;
-    const hasSheer = shade.layers.includes("sheer");
-    if (blackoutOn) {
-      patch(shade.id, hasSheer ? { sheer: 0, blackout: 0 } : { blackout: 0 });
-    } else if (sheerOnly || !hasSheer) {
-      patch(shade.id, hasSheer ? { sheer: 100, blackout: 100 } : { blackout: 100 });
-    } else {
-      patch(shade.id, { sheer: 100, blackout: 0 });
-    }
-  };
-
-  /** Off → 1 → … → max → off, as a pull-cord regulator behaves. */
-  const cycleFan = () => {
-    if (!fan || !fanState) return;
-    if (!fanState.on) {
-      patch(fan.id, { on: true, speed: fanState.speed });
-    } else if (fanState.speed >= fan.speeds) {
-      patch(fan.id, { on: false });
-    } else {
-      patch(fan.id, { speed: fanState.speed + 1 });
-    }
-  };
 
   /* ---- what gets engraved ---------------------------------------- */
 
@@ -305,87 +223,29 @@ export function Keypad() {
         .filter((sc): sc is Scene => Boolean(sc))
     : space.scenes;
 
-  const gangs: Gang[] = declared.slice(0, 4).map(sceneGang);
-
-  gangs.push({
-    key: "lights",
-    label: "Lights",
-    on: anyLightOn,
-    press: toggleLights,
-    title: "All room lighting on or off",
-  });
-  if (shade && shadeState) {
-    gangs.push({
-      key: "curtains",
-      label:
-        shade.kind === "shade" && shade.layers.includes("sheer") ? "Curtains" : "Blinds",
-      on: sheerOnly || blackoutOn,
-      press: cycleCurtain,
-      title: "Cycle open, sheer, blackout",
-    });
-  }
-  if (climate && climateState) {
-    gangs.push({
-      key: "ac",
-      label: "Climate",
-      on: climateState.on,
-      press: () => patch(climate.id, { on: !climateState.on }),
-      title: "Toggle air conditioning",
-    });
-  }
-  if (fan && fanState) {
-    gangs.push({
-      key: "fan",
-      label: "Fan",
-      on: fanState.on,
-      press: cycleFan,
-      title: "Step the fan speed, then off",
-    });
-  }
-
   /**
-   * Filling the plate.
+   * Seven scenes and a way out.
    *
-   * The dimmer is a pair or it is nothing — a lone "Dimmer" with no "Brighter"
-   * beside it is not a product. Where two gangs are free it takes them; where
-   * one is, a fifth scene goes on instead, which is the better use of a gang
-   * anyway.
+   * `keypad.scenes` names the four the room wants engraved first; the rest of
+   * the plate fills from the room's own scene list in order, so a room with
+   * seven scenes puts all seven on the wall and a room with eight leaves one
+   * to the app. Which is the honest answer — the plate has eight gangs and one
+   * of them is not a scene.
    */
-  const free = GANGS - gangs.length;
-  if (free >= 2) {
-    gangs.push(
-      {
-        key: "dim-down",
-        label: "Dimmer",
-        on: false,
-        momentary: true,
-        press: () => rock(-1),
-        title: "Dim everything the scene has lit",
-      },
-      {
-        key: "dim-up",
-        label: "Brighter",
-        on: false,
-        momentary: true,
-        press: () => rock(1),
-        title: "Raise everything the scene has lit",
-      },
-    );
-  }
-  if (gangs.length < GANGS) {
-    const onPlate = new Set(
-      gangs.filter((g) => g.key.startsWith("scene:")).map((g) => g.key.slice(6)),
-    );
-    for (const sc of space.scenes) {
-      if (gangs.length >= GANGS) break;
-      if (!onPlate.has(sc.id)) {
-        gangs.push(sceneGang(sc));
-        onPlate.add(sc.id);
-      }
-    }
-  }
+  const ordered: Scene[] = [
+    ...declared,
+    ...space.scenes.filter((sc) => !declared.some((d) => d.id === sc.id)),
+  ];
+  const plate: Gang[] = ordered.slice(0, GANGS - 1).map(sceneGang);
+  plate.push({
+    key: "controls",
+    label: "Controls",
+    on: false,
+    momentary: true,
+    press: onControls,
+    title: "Every fixture in the room, one at a time",
+  });
 
-  const plate = gangs.slice(0, GANGS);
   const engraved = new Set(
     plate.filter((g) => g.key.startsWith("scene:")).map((g) => g.key.slice(6)),
   );
