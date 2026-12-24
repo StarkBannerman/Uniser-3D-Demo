@@ -14,7 +14,7 @@ import type { Space } from "@/lib/sim/types";
  * lux layer — recessed heads over the floor, there so people can see their
  * plates and staff can work. "Tunable White" is the track, and its job is
  * colour rather than quantity: it is the layer that takes the room from a
- * 4000 K lunch to a 2700 K dinner service. Running them as one circuit is the
+ * 3000 K lunch to a 2700 K dinner service. Running them as one circuit is the
  * usual value-engineering cut, and it is why value-engineered restaurants only
  * ever have one atmosphere.
  *
@@ -76,16 +76,21 @@ export const restaurant: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Forty-four recessed heads on a uniform grid across the dining floor, tunable 2700 K to 4000 K. The only layer in the room whose job is lux rather than atmosphere, which is why dinner service keeps it under a tenth and Fine Dining switches it off outright — and why the two scenes that run it hardest, Private Event and Cleaning, are the two where the room has stopped being a dining room.",
+        "Forty-four recessed heads on a uniform grid across the dining floor, tunable 2700 K to 3000 K. The only layer in the room whose job is lux rather than atmosphere, which is why dinner service keeps it under a tenth and Fine Dining switches it off outright — and why the two scenes that run it hardest, Private Event and Cleaning, are the two where the room has stopped being a dining room.",
       dimmable: true,
       /**
-       * 4000 K, down from 5000, on the client's CCT-by-circuit sheet: the
-       * restaurant's area range is 2700-4000 K and its standard is
-       * 2700-3000 K. His own presets for this circuit are Day 3000 K,
-       * Evening 2700 K and Cleaning 3500 K, and none of them needed the
-       * top 1000 K the slider used to carry.
+       * 3000 K, which is the client's standard range rather than his area
+       * range.
+       *
+       * His CCT-by-circuit sheet gave this room an area range of 2700-4000 K
+       * and a standard of 2700-3000 K, and the slider was built to the first
+       * of those. Looking at the result he asked for the second: "adjust the
+       * lighting CCT to 2700 K-3000 K instead of the current higher
+       * temperature". That also retires his own Cleaning preset of 3500 K,
+       * which was the only one of his presets above the standard — worth
+       * knowing, because it is his number being overridden by his note.
        */
-      tunable: { minK: 2700, maxK: 4000 },
+      tunable: { minK: 2700, maxK: 3000 },
       /**
        * 44, up from 42, because v9 lays the downlight grid uniformly.
        * Three of v8's exception rules came out - no heads on the bar
@@ -107,9 +112,9 @@ export const restaurant: Space = {
       productId: "magneto-track",
       subsystem: "lighting",
       pitch:
-        "Thirty-four track heads on six runs, 2200 K to 5000 K across the full range. This is the layer that makes one room serve breakfast and then serve dinner: same fixtures, same positions, and a colour temperature shift that does more to change the hour than any amount of dimming.",
+        "Thirty-four track heads on six runs, driven here across 2700 K to 3000 K. This is the layer that makes one room serve breakfast and then serve dinner: same fixtures, same positions, and a colour temperature shift that does more to change the hour than any amount of dimming.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 4000 },
+      tunable: { minK: 2700, maxK: 3000 },
       fixtures: 34,
       wattsEach: 11,
       lumensEach: 900,
@@ -127,15 +132,16 @@ export const restaurant: Space = {
         "Seventy-four metres of concealed run in the dropped ceiling. The light whose source a guest never finds, and the reason a flat soffit reads as a designed ceiling rather than a lid — it is doing most of the work in every photograph of this room.",
       dimmable: true,
       /**
-       * Up to 4000 K, which is higher than a cove usually goes.
+       * 3000 K, which is where a cove normally stops anyway.
        *
-       * A cove is a warmth device almost always, and 3000 K would be the
-       * normal cap. But this room serves breakfast against a wall of glass,
-       * and a 2600 K ceiling over a daylit floor does not read as warm — it
-       * reads as a colour cast. Day and Lunch need the cove to agree with the
-       * window rather than argue with it.
+       * This reached 4000 K for a while, on the argument that a room serving
+       * breakfast against a wall of glass needs its ceiling to agree with the
+       * window rather than argue with it. The client has since asked for the
+       * whole room inside 2700-3000 K, and 3000 K is the ordinary cap for a
+       * cove — it is a warmth device. Day and Lunch sit at the top of the
+       * range instead of above it.
        */
-      tunable: { minK: 2700, maxK: 4000 },
+      tunable: { minK: 2700, maxK: 3000 },
       /**
        * Eighteen is the ceiling for this circuit in every scene but
        * Cleaning, and it is a measurement rather than a preference.
@@ -227,7 +233,7 @@ export const restaurant: Space = {
       pitch:
         "The bar back, the wine wall and the art panel by the entrance. A restaurant's feature lighting is a revenue layer, not a decorative one: a lit wine wall sells wine, and a dark one is storage.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 4000 },
+      tunable: { minK: 2700, maxK: 3000 },
       fixtures: 16,
       wattsEach: 9,
       lumensEach: 700,
@@ -244,15 +250,16 @@ export const restaurant: Space = {
         "A cordless shaded lamp on every table, plus tight narrow-beam heads centred on each top. The pool of light on a tablecloth is the single most recognisable thing in fine dining, and it is the layer guests mean when they say a room felt intimate.",
       dimmable: true,
       /**
-       * 2700-4000 K, where this used to be 1900-2700 K.
+       * 2700-3000 K, where this used to be 1900-2700 K.
        *
-       * The client's sheet moved this circuit from fixed to tunable and
-       * put its floor where the old ceiling was. His note on the row is
-       * "prefer 2700 K for intimate dining; ensure suitable CRI for food
+       * The client's sheet moved this circuit from fixed to tunable and put
+       * its floor where the old ceiling was. His note on the row is "prefer
+       * 2700 K for intimate dining; ensure suitable CRI for food
        * presentation", so every scene still sits at 2700 - the range is
-       * headroom for a daytime service, not a new look.
+       * headroom for a daytime service, not a new look. The top came down
+       * from 4000 K with the rest of the room.
        */
-      tunable: { minK: 2700, maxK: 4000 },
+      tunable: { minK: 2700, maxK: 3000 },
       fixtures: 26,
       wattsEach: 4,
       lumensEach: 180,
@@ -432,7 +439,7 @@ export const restaurant: Space = {
       fadeMs: 2200,
       targets: {
         "rs-general": { on: true, level: 100, cct: 3000, sat: 0 },
-        "rs-tunable": { on: true, level: 74, cct: 3500, sat: 0 },
+        "rs-tunable": { on: true, level: 74, cct: 3000, sat: 0 },
         "rs-cove": { on: false },
         "rs-pendant": { on: false },
         "rs-arch": { on: false },
@@ -468,7 +475,7 @@ export const restaurant: Space = {
       fadeMs: 2000,
       targets: {
         "rs-general": { on: true, level: 60, cct: 3000, sat: 0 },
-        "rs-tunable": { on: true, level: 41, cct: 3500, sat: 0 },
+        "rs-tunable": { on: true, level: 41, cct: 3000, sat: 0 },
         "rs-cove": { on: true, level: 18, cct: 3000, sat: 0 },
         "rs-pendant": { on: true, level: 29, cct: 2700, sat: 0 },
         "rs-arch": { on: true, level: 41, cct: 3000, sat: 0 },
@@ -729,12 +736,12 @@ export const restaurant: Space = {
         "Every circuit at the same level, cool, with the colour off. Nobody is being sold anything at one in the morning and the staff turning the room around need to see what they are doing — this is the one scene in the restaurant allowed to blow its highlights, and the cove line is where it shows.",
       fadeMs: 900,
       targets: {
-        "rs-general": { on: true, level: 50, cct: 3500, sat: 0 },
-        "rs-tunable": { on: true, level: 50, cct: 3500, sat: 0 },
-        "rs-cove": { on: true, level: 50, cct: 3500, sat: 0 },
+        "rs-general": { on: true, level: 50, cct: 3000, sat: 0 },
+        "rs-tunable": { on: true, level: 50, cct: 3000, sat: 0 },
+        "rs-cove": { on: true, level: 50, cct: 3000, sat: 0 },
         "rs-pendant": { on: true, level: 50, cct: 2700, sat: 0 },
         "rs-arch": { on: true, level: 50, cct: 3000, sat: 0 },
-        "rs-feature": { on: true, level: 50, cct: 3500, sat: 0 },
+        "rs-feature": { on: true, level: 50, cct: 3000, sat: 0 },
         "rs-table": { on: true, level: 50, cct: 2700, sat: 0 },
         "rs-shelf": { on: true, level: 50 },
         "rs-rgb": { on: false },
@@ -787,12 +794,21 @@ export const restaurant: Space = {
         "The ambient and track layers follow the hour, cool through the middle of the day and warm at either end, so the ceiling agrees with the window instead of fighting it. The decorative layers hold their warmth around the clock, because a filament has no business tracking the sun.",
       enabledByDefault: true,
       deviceIds: ["rs-general", "rs-tunable"],
+      /**
+       * Inside 2700-3000 K end to end.
+       *
+       * This used to reach 4000 K across the middle of the day, off the
+       * client's area range. He has since asked for the restaurant to sit in
+       * his standard range instead, so the curve keeps its shape — coolest
+       * at lunch, warm at either end — within a thousand kelvin less room to
+       * move. The shape is the point; the span was never the argument.
+       */
       curve: [
         { min: 0, cct: 2700 },
-        { min: 360, cct: 3400 },
-        { min: 540, cct: 4000 },
-        { min: 780, cct: 4000 },
-        { min: 1020, cct: 3600 },
+        { min: 360, cct: 2900 },
+        { min: 540, cct: 3000 },
+        { min: 780, cct: 3000 },
+        { min: 1020, cct: 2950 },
         { min: 1140, cct: 2800 },
         { min: 1320, cct: 2700 },
       ],
