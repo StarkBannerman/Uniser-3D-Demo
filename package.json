@@ -12,9 +12,11 @@
     "stamp": "tsx scripts/stamp-plates.mts"
   },
   "dependencies": {
+    "@types/three": "^0.188.0",
     "next": "^15.5.4",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
+    "three": "^0.188.0",
     "zustand": "^5.0.8"
   },
   "devDependencies": {
