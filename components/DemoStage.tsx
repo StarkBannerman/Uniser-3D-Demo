@@ -35,18 +35,17 @@ import { PanelSurface } from "@/components/surface/PanelSurface";
 import { SettingsSurface } from "@/components/surface/SettingsSurface";
 
 /**
- * Inside the phone, the two depths of one job: a visitor who wants the
- * experience presses a scene, one who wants the depth opens Controls. Both
- * drive the same state, so a slider move drops the scene highlight and a scene
- * press moves every slider.
+ * Which screen the phone is on.
+ *
+ * The two depths of one job: a visitor who wants the experience presses a
+ * scene, one who wants the depth opens Controls. Both drive the same state, so
+ * a slider move drops the scene highlight and a scene press moves every
+ * slider.
+ *
+ * Held here rather than inside `AppPanel` only because `SpaceCanvas` needs to
+ * know when Controls is open.
  */
-const PHONE_TABS = [
-  { id: "scenes", label: "Scenes" },
-  { id: "controls", label: "Controls" },
-  { id: "automation", label: "Automation" },
-] as const;
-
-type PhoneTab = (typeof PHONE_TABS)[number]["id"];
+type PhoneTab = "scenes" | "controls" | "automation";
 
 /** The phone wants its designed width; the other three read better narrower. */
 const WIDTH: Record<SurfaceId, string> = {
@@ -74,6 +73,9 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
   useLayoutEffect(() => {
     const space = getSpace(spaceId);
     if (space) loadSpace(space);
+    // The phone goes back to its home screen with the room. Controls lists
+    // the fixtures of the room you just left, and Automation its schedule.
+    setPhoneTab("scenes");
   }, [spaceId, loadSpace]);
 
   const space = useSim((s) => s.space);
@@ -192,32 +194,18 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
               {open.id === "panel" && <PanelSurface />}
               {open.id === "settings" && <SettingsSurface />}
               {open.id === "phone" && (
-                <>
-                  <div className="mb-2 flex shrink-0 gap-1 rounded-lg bg-shell-850 p-1">
-                    {PHONE_TABS.map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => setPhoneTab(t.id)}
-                        aria-pressed={phoneTab === t.id}
-                        className={`flex-1 rounded-md px-2 py-1.5 text-xs font-medium transition-colors ${
-                          phoneTab === t.id
-                            ? "bg-shell-700 text-shell-100"
-                            : "text-shell-400 hover:text-shell-200"
-                        }`}
-                      >
-                        {t.label}
-                      </button>
-                    ))}
-                  </div>
-                  {/* From `lg` the surface hands its height to the phone, which
-                      scrolls its own content. Below that the phone is a fixed
-                      height and the page scrolls past it — an `overflow-y-auto`
-                      on an auto-height flex child there collapses to nothing. */}
-                  <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-hidden">
-                    <AppPanel view={phoneTab} />
-                  </div>
-                </>
+                /* No tab strip over the device. The phone carries its own
+                   navigation now — Scenes is its home screen and the other
+                   two are pushed on top of it with a chevron back — so the
+                   surface hands it the whole panel and stays out of it.
+
+                   The state still lives here rather than inside `AppPanel`,
+                   because the canvas has to know when Controls is open: it
+                   dims its own markers so a fixture being adjusted is the
+                   thing lit in the room. */
+                <div className="flex flex-col lg:min-h-0 lg:flex-1 lg:overflow-hidden">
+                  <AppPanel view={phoneTab} onNavigate={setPhoneTab} />
+                </div>
               )}
             </aside>
           )}
