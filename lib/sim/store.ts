@@ -1422,12 +1422,27 @@ function applyPatchToState(
       }
     } else if (light.on && !wantsOn) {
       touched = true;
-      if (fade > 0) {
+      /**
+       * Only ramp if there is something to ramp.
+       *
+       * Switching a light off holds it `on` while the level tweens to
+       * zero, and it is `frame.completed` firing for that tween that
+       * finally flips `on` to false. A fixture already at level 0 has a
+       * 0-to-0 tween, which never completes — so it stayed on for the
+       * life of the page, and `pendingOff` kept its entry for ever.
+       *
+       * That is every non-dimmable light in this project: a display has
+       * no level to carry, so it sits at 0 and could not be switched off
+       * by any scene that asked with a fade. The boardroom's wall panel
+       * was lit in all six scenes because of this line.
+       */
+      if (fade > 0 && light.level > 0) {
         startTween(device.id, "level", light.level, 0, fade, easing.inOutSine);
         pendingOff.set(device.id, wantsLevel);
         next.on = true;
       } else {
         cancelTween(device.id, "level");
+        pendingOff.delete(device.id);
         next.on = false;
         next.level = wantsLevel;
       }
