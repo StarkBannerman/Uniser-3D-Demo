@@ -136,8 +136,11 @@ export function ScenePicker({
       </div>
 
       <header className={styles.head}>
+        {/* The dark-ground lockup. The light one puts its strapline in a
+            grey that disappears on this backdrop, which is the thing a second
+            lockup exists to avoid. */}
         <img
-          src="/brand/uniser-smartspaces.svg"
+          src="/brand/uniser-smartspaces-dark.svg"
           alt="Uniser SmartSpaces"
           className={styles.logo}
         />

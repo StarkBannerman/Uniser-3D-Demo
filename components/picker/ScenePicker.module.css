@@ -1,12 +1,19 @@
 /*
- * The picker's own stylesheet, in tokens rather than hex.
+ * The picker's own stylesheet.
  *
- * It arrived with its colours written out — #c4d0da for the sky, #0e1d2a for
- * the ink — and they turned out to sit almost exactly on the shell ramp this
- * app already has: shell-700 is #c2d4e3 and shell-100 is #0e1a26. So the
- * design is unchanged and the values now follow the theme, which matters
- * because that ramp is inverted end to end for the light chrome and a hard
- * #0e1d2a would be the one thing on the page that did not move with it.
+ * It arrived on a pale blue-grey sky, which is the one backdrop a page about
+ * light should not have: a white model on a near-white ground, and the room
+ * you just switched on barely louder than the nine you did not. On a dark
+ * stage the building reads as a model and the lit room reads as lit, which is
+ * the entire argument the page is making.
+ *
+ * Deep teal-navy rather than plain black, and in the brand hue — the blue the
+ * rest of the app lights its edges in, carried behind the building and lifted
+ * where the building sits so it is not a flat field.
+ *
+ * The literal values are deliberate here. The shell ramp is the chrome's, and
+ * it is inverted end to end for the light theme; this page is a hero, not
+ * chrome, and it should not flip with it.
  *
  * A stylesheet rather than Tailwind classes for one reason: the room hit
  * boxes are positioned from numbers the 3D model measures at runtime, and
@@ -21,8 +28,13 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  background: var(--color-shell-700);
-  color: var(--color-shell-100);
+  background: radial-gradient(
+    120% 90% at 62% 42%,
+    #124561 0%,
+    #0b2b3e 58%,
+    #061722 100%
+  );
+  color: var(--color-shell-950);
 }
 .stage { position: absolute; inset: 0; }
 .room {
@@ -63,7 +75,7 @@
   max-width: 20em;
   font-size: 18px;
   line-height: 1.4;
-  color: var(--color-shell-200);
+  color: #9dc0d6;
 }
 .enter {
   pointer-events: auto;
@@ -73,15 +85,15 @@
   margin-top: 22px;
   padding: 0 28px;
   border-radius: 27px;
-  background: var(--color-shell-100);
-  color: var(--color-shell-950);
+  background: var(--color-brand-500);
+  color: #05171f;
   font-size: 18px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
   transition: background-color 150ms;
 }
-.enter:hover { background: var(--color-brand-700); }
+.enter:hover { background: var(--color-brand-300); }
 .pick { display: none; }
 .room:focus-visible,
 .enter:focus-visible,
@@ -101,10 +113,10 @@
   bottom: 36px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--color-shell-200);
+  color: #93b6cc;
   text-decoration: none;
 }
-.more:hover { color: var(--color-shell-100); }
+.more:hover { color: #eaf4fa; }
 
 @media (max-width: 760px) {
   .page { height: auto; min-height: 100vh; }
@@ -127,10 +139,10 @@
     height: 50px;
     margin-top: 6px;
     padding: 0 14px;
-    border: 1px solid var(--color-shell-400);
+    border: 1px solid #2f5a74;
     border-radius: 8px;
-    background: var(--color-shell-950);
-    color: var(--color-shell-100);
+    background: #0d3148;
+    color: #eaf4fa;
     font: inherit;
     font-size: 17px;
   }
