@@ -3,33 +3,33 @@
 /**
  * The wall keypad.
  *
- * The reason this earns a surface of its own rather than a list of sliders:
- * the panel is what the client buys and what ends up on their wall. Someone
- * who can see the thing that will be beside their bedroom door, with their
- * scenes engraved on it, is being sold hardware. A generic app screen sells
- * nothing.
+ * Drawn against the product photographs the client sent: a square plate, four
+ * rocker rows, two gangs to a row, a hairline groove between rows, and a small
+ * status LED outboard of each label. Three finishes — white, champagne and
+ * graphite.
  *
- * Deleted once, in "Delete eight files nothing imports", after a year of
- * being declared and never rendered. It is back because the rail gave it a
- * door, and it is drawn as glass rather than as painted metal: a sheet with
- * a bevel, gangs that are shifts in the glass rather than boxes with
- * borders, and engraving that is lit whenever the room is on and brighter on
- * the gang that is actually running. That last part is the whole illusion —
- * on the real product you read the panel by its backlight, not its edges.
+ * Two things in those photographs are worth stating because the first version
+ * of this component got both wrong.
  *
- * It hangs on a plaster wall rather than floating, because the question the
- * surface answers is what this looks like *in the room*.
+ * **The gangs carry words, not icons.** A keypad is engraved at the factory.
+ * Eighteen little drawings are an app's idea of a control; what goes on a wall
+ * is the word the client chose, cut into the plate.
  *
- * Two layouts, chosen by the space (`Space.keypad`):
+ * **The engraving cannot change.** An earlier version relabelled a gang as the
+ * room moved — "Blind" became "Blackout", "Fan" became "Fan 2". No plate does
+ * that. The words are fixed and the LED carries the state, which is why the
+ * LED is there at all.
  *
- *   column — scenes down one side, functions down the other, dimmer rocker
- *            below. Right for a room with many scenes and few functions.
- *   grid   — a 4x2 icon plate: scenes on the top row, functions on the bottom.
- *            Right for a room whose scenes fit on four gangs.
+ * How the state is shown depends on the finish, and that is in the photographs
+ * too. On the pale plates the engraving is printed and does not light, so the
+ * LED is the whole signal — amber lit, white dark. On the graphite plate the
+ * engraving itself is backlit, so the word goes amber and there is no separate
+ * LED at all.
  *
- * The finish selector is not decoration either: the requirement document asks
- * for different keypad finishes, and changing it live in front of a client
- * answers "what does it look like in brass" without a sample box.
+ * The amber is the product's, not the brand's. Everything else in this app
+ * lights in Uniser blue; this surface is a photograph of hardware the client
+ * already sells, and matching their plate matters more here than matching our
+ * palette.
  */
 
 import { useEffect, useState } from "react";
@@ -45,183 +45,153 @@ import type {
   ShadeState,
 } from "@/lib/sim/types";
 import { clamp } from "@/lib/sim/photometry";
-import { Icon, sceneIcon, type IconName } from "./icons";
 
 /** How much one rocker press moves the level, in dimmer points. */
 const ROCKER_STEP = 9;
+
+/** Gangs on the plate. The product in the photographs is a four-row eight. */
+const GANGS = 8;
 
 /* ------------------------------------------------------------------ */
 /* Finishes                                                            */
 /* ------------------------------------------------------------------ */
 
-/**
- * Each finish is a sheet of glass, a gang wash, a hairline, an engraving
- * colour and the colour the engraving lights up in.
- *
- * `sheen` is the plate itself: a raking gradient, because a flat fill reads as
- * plastic and the thing on the wall is glass. `glow` is the backlight, and it
- * is most of what a client is actually looking at — the lit/unlit difference
- * is how a real panel is read across a room.
- */
-const FINISHES: Record<
-  KeypadFinish,
-  {
-    label: string;
-    plate: string;
-    sheen: string;
-    button: string;
-    edge: string;
-    ink: string;
-    lit: string;
-    glow: string;
-  }
-> = {
-  graphite: {
-    label: "Graphite glass",
-    plate: "#15181b",
-    sheen:
-      "linear-gradient(152deg, #2b3136 0%, #191d21 38%, #131619 72%, #1b2024 100%)",
-    button: "rgba(255,255,255,0.045)",
-    edge: "rgba(255,255,255,0.10)",
-    ink: "#848c93",
-    lit: "#eef5f9",
-    // The backlight is the brand hue, not the warm white the brass panel
-    // uses. Every lit edge in this app is now one blue.
-    glow: "#2da7e0",
+type Finish = {
+  label: string;
+  /** The plate, raked slightly so it reads as a coated sheet and not a fill. */
+  sheen: string;
+  /** The groove between rows. */
+  groove: string;
+  /** Highlight under the groove — a moulded rocker catches light on its top edge. */
+  lip: string;
+  /** Resting engraving colour. */
+  ink: string;
+  /** Engraving colour on a gang that is on. Only used where `inkLit` is set. */
+  lit?: string;
+  /** Does the engraving light, or does the LED do the work? */
+  backlit: boolean;
+  /** The status LED, lit and dark. Absent on a backlit plate. */
+  led?: { on: string; off: string };
+  /** How hard the surface grain reads. */
+  grain: number;
+  edge: string;
+};
+
+const FINISHES: Record<KeypadFinish, Finish> = {
+  ivory: {
+    label: "White",
+    sheen: "linear-gradient(176deg, #f7f6f4 0%, #efeeeb 55%, #e9e7e4 100%)",
+    groove: "rgba(28,27,23,0.42)",
+    lip: "rgba(255,255,255,0.85)",
+    ink: "#5e5e5c",
+    backlit: false,
+    led: { on: "#f2a516", off: "#fdfdfc" },
+    grain: 0.055,
+    edge: "rgba(28,27,23,0.16)",
   },
   brass: {
-    label: "Bronze glass",
-    plate: "#241c14",
-    sheen:
-      "linear-gradient(152deg, #4b3c28 0%, #2b2219 38%, #1f1811 72%, #2e2419 100%)",
-    button: "rgba(255,255,255,0.05)",
-    edge: "rgba(231,189,114,0.20)",
-    ink: "#a38c66",
-    lit: "#fdf1d9",
-    glow: "#e7bd72",
+    label: "Champagne",
+    sheen: "linear-gradient(176deg, #bcaf99 0%, #b0a288 55%, #a39477 100%)",
+    groove: "rgba(28,22,12,0.55)",
+    lip: "rgba(255,250,240,0.42)",
+    ink: "#f6f2ea",
+    backlit: false,
+    led: { on: "#f2a516", off: "#ffffff" },
+    grain: 0.07,
+    edge: "rgba(28,22,12,0.28)",
   },
-  ivory: {
-    label: "Ivory glass",
-    plate: "#e7e4de",
-    sheen:
-      "linear-gradient(152deg, #ffffff 0%, #ece9e3 38%, #dedad3 72%, #efece6 100%)",
-    button: "rgba(255,255,255,0.5)",
-    edge: "rgba(28,27,23,0.10)",
-    ink: "#817c72",
-    // Dark engraving on a pale sheet: a white-glass panel's icons are printed
-    // and lit from behind the glass, so "lit" is a deeper ink plus the LED,
-    // not a glow.
-    lit: "#2b2924",
-    glow: "#2da7e0",
+  graphite: {
+    label: "Graphite",
+    sheen: "linear-gradient(176deg, #464648 0%, #3c3c3e 55%, #333335 100%)",
+    groove: "rgba(0,0,0,0.78)",
+    lip: "rgba(255,255,255,0.10)",
+    ink: "#efefee",
+    lit: "#e8a33d",
+    backlit: true,
+    grain: 0.09,
+    edge: "rgba(0,0,0,0.5)",
   },
 };
 
+/**
+ * Fine surface grain, as a filter rather than an image file.
+ *
+ * Every plate in the photographs is a powder-coated sheet, and a flat CSS
+ * gradient reads as plastic next to one. This is two kilobytes of turbulence
+ * laid over the gradient at a few percent — enough to break the banding, not
+ * enough to be seen as texture.
+ */
+const GRAIN =
+  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E\")";
+
 /* ------------------------------------------------------------------ */
-/* Button                                                              */
+/* One gang                                                            */
 /* ------------------------------------------------------------------ */
 
-function Button({
-  icon,
-  label,
-  active,
-  onPress,
-  title,
-  finish,
-  compact = false,
-  roomOn = false,
-}: {
-  icon?: IconName;
+type Gang = {
+  key: string;
   label: string;
-  active: boolean;
-  onPress: () => void;
+  on: boolean;
+  press: () => void;
   title?: string;
+  /** Dim up and down do not latch, so they never light. */
+  momentary?: boolean;
+};
+
+function GangButton({
+  gang,
+  finish,
+  side,
+}: {
+  gang: Gang;
   finish: KeypadFinish;
-  compact?: boolean;
-  /** Is anything in the room lit? Drives the resting backlight. */
-  roomOn?: boolean;
+  side: "left" | "right";
 }) {
   const f = FINISHES[finish];
+  const lit = gang.on && !gang.momentary;
+
+  const led = (
+    <span
+      aria-hidden
+      className="h-[12px] w-[3px] shrink-0 rounded-full transition-all duration-200"
+      style={
+        f.led
+          ? {
+              background: lit ? f.led.on : f.led.off,
+              boxShadow: lit
+                ? `0 0 7px ${f.led.on}, 0 0 2px ${f.led.on}`
+                : `inset 0 0 0 0.5px ${f.edge}`,
+              opacity: gang.momentary ? 0.35 : 1,
+            }
+          : undefined
+      }
+    />
+  );
+
   return (
     <button
       type="button"
-      onClick={onPress}
-      title={title}
-      aria-pressed={active}
-      className={`relative flex flex-col items-center justify-center gap-1 rounded-[7px] transition-all duration-200 active:scale-[0.97] ${
-        compact ? "h-[58px] px-1" : "h-[52px]"
-      }`}
-      style={{
-        // A gang is a shift in the glass, not a box drawn on it: the only
-        // edge is a hairline inset, and the lit gang gets its ring from the
-        // backlight rather than from a border colour.
-        background: active ? `${f.glow}1f` : f.button,
-        color: active ? f.lit : roomOn ? f.ink : `${f.ink}80`,
-        boxShadow: active
-          ? `inset 0 0 0 1px ${f.glow}55, 0 0 20px -7px ${f.glow}`
-          : `inset 0 0 0 1px ${f.edge}`,
-        textShadow: active ? `0 0 12px ${f.glow}70` : undefined,
-      }}
+      onClick={gang.press}
+      title={gang.title}
+      aria-pressed={gang.momentary ? undefined : gang.on}
+      className="flex h-[64px] items-center justify-center gap-2 px-2 transition-[filter] duration-150 hover:brightness-[1.04] active:brightness-[0.96]"
     >
-      {icon && <Icon name={icon} />}
+      {side === "left" && led}
+      {/* Wraps rather than truncates. A gang too narrow for its name is a
+          real constraint — "Party / Celebration" does not fit on one line at
+          this width — but an engraver's answer is a second line, not an
+          ellipsis, which on a plate reads as a fault. */}
       <span
-        className={`font-medium tracking-wide ${
-          compact ? "text-[9px] uppercase tracking-[0.08em]" : "text-[13px]"
-        }`}
-      >
-        {label}
-      </span>
-      {/* Status LED, as on the real panel: off with the room, a pinprick when
-          the room is lit, and full with a halo on the gang that is running. */}
-      <span
-        className="absolute right-1.5 top-1.5 h-[3px] w-[3px] rounded-full transition-all duration-200"
+        className="text-center text-[12.5px] leading-[1.15] transition-colors duration-200"
         style={{
-          background: active ? f.glow : roomOn ? `${f.glow}66` : f.edge,
-          boxShadow: active ? `0 0 7px ${f.glow}` : undefined,
+          color: f.backlit && lit ? f.lit : f.ink,
+          textShadow: f.backlit && lit ? `0 0 10px ${f.lit}80` : undefined,
         }}
-      />
+      >
+        {gang.label}
+      </span>
+      {side === "right" && led}
     </button>
-  );
-}
-
-function Rocker({
-  finish,
-  onStep,
-  roomOn = false,
-}: {
-  finish: KeypadFinish;
-  onStep: (direction: 1 | -1) => void;
-  roomOn?: boolean;
-}) {
-  const f = FINISHES[finish];
-  return (
-    <div
-      className="flex h-[52px] overflow-hidden rounded-[7px]"
-      style={{
-        background: f.button,
-        color: roomOn ? f.ink : `${f.ink}80`,
-        boxShadow: `inset 0 0 0 1px ${f.edge}`,
-      }}
-    >
-      <button
-        type="button"
-        onClick={() => onStep(-1)}
-        aria-label="Dim down"
-        className="flex flex-1 items-center justify-center transition-colors active:scale-[0.97]"
-        style={{ color: "inherit" }}
-      >
-        <Icon name="down" />
-      </button>
-      <span className="my-3 w-px" style={{ background: f.edge }} />
-      <button
-        type="button"
-        onClick={() => onStep(1)}
-        aria-label="Dim up"
-        className="flex flex-1 items-center justify-center transition-colors active:scale-[0.97]"
-        style={{ color: "inherit" }}
-      >
-        <Icon name="up" />
-      </button>
-    </div>
   );
 }
 
@@ -243,7 +213,6 @@ export function Keypad() {
 
   if (!space) return null;
 
-  const layout = space.keypad?.layout ?? "column";
   const f = FINISHES[finish];
 
   const shade = space.devices.find((d) => d.kind === "shade");
@@ -277,16 +246,7 @@ export function Keypad() {
   const sheerOnly = (shadeState?.sheer ?? 0) > 50 && (shadeState?.blackout ?? 0) <= 50;
   const blackoutOn = (shadeState?.blackout ?? 0) > 50;
 
-  const scenesOnPlate: Scene[] = space.keypad?.scenes
-    ? space.keypad.scenes
-        .map((id) => space.scenes.find((sc) => sc.id === id))
-        .filter((sc): sc is Scene => Boolean(sc))
-    : space.scenes;
-
-  const onPlate = new Set(scenesOnPlate.slice(0, 4).map((sc) => sc.id));
-  const offPlate = space.scenes.filter((sc) => !onPlate.has(sc.id));
-
-  /** Any room light on? Drives the Lights button's state and what it does. */
+  /** Any room light on? Drives the Lights gang and what it does. */
   const anyLightOn = lights.some(
     (d) => !d.id.endsWith("-night") && (states[d.id] as LightState | undefined)?.on,
   );
@@ -299,11 +259,11 @@ export function Keypad() {
   };
 
   /**
-   * One button, three positions: open → sheer → blackout → open.
+   * One gang, three positions: open → sheer → blackout → open.
    *
-   * A real two-gang curtain keypad has separate buttons per layer, which the
-   * column layout keeps. On an eight-gang plate the layers have to share a
-   * gang, and cycling is how the physical product does it.
+   * A real two-gang curtain keypad has a button per layer. On an eight-gang
+   * plate the layers share a gang, and cycling is how the physical product
+   * does it — the engraving says "Curtains" either way.
    */
   const cycleCurtain = () => {
     if (!shade || shade.kind !== "shade") return;
@@ -329,38 +289,156 @@ export function Keypad() {
     }
   };
 
+  /* ---- what gets engraved ---------------------------------------- */
+
+  const sceneGang = (scene: Scene): Gang => ({
+    key: `scene:${scene.id}`,
+    label: scene.name,
+    on: scene.id === activeSceneId,
+    press: () => applyScene(scene.id),
+    title: scene.blurb,
+  });
+
+  const declared: Scene[] = space.keypad?.scenes
+    ? space.keypad.scenes
+        .map((id) => space.scenes.find((sc) => sc.id === id))
+        .filter((sc): sc is Scene => Boolean(sc))
+    : space.scenes;
+
+  const gangs: Gang[] = declared.slice(0, 4).map(sceneGang);
+
+  gangs.push({
+    key: "lights",
+    label: "Lights",
+    on: anyLightOn,
+    press: toggleLights,
+    title: "All room lighting on or off",
+  });
+  if (shade && shadeState) {
+    gangs.push({
+      key: "curtains",
+      label:
+        shade.kind === "shade" && shade.layers.includes("sheer") ? "Curtains" : "Blinds",
+      on: sheerOnly || blackoutOn,
+      press: cycleCurtain,
+      title: "Cycle open, sheer, blackout",
+    });
+  }
+  if (climate && climateState) {
+    gangs.push({
+      key: "ac",
+      label: "Climate",
+      on: climateState.on,
+      press: () => patch(climate.id, { on: !climateState.on }),
+      title: "Toggle air conditioning",
+    });
+  }
+  if (fan && fanState) {
+    gangs.push({
+      key: "fan",
+      label: "Fan",
+      on: fanState.on,
+      press: cycleFan,
+      title: "Step the fan speed, then off",
+    });
+  }
+
   /**
-   * The sheet, and the wall it is screwed to.
+   * Filling the plate.
    *
-   * Three layers, because that is what makes it read as glass rather than as
-   * a dark rectangle: a plaster wall with the plate's shadow on it, a hairline
-   * bevel the thickness of the glass edge, and the raking `sheen` inside it.
+   * The dimmer is a pair or it is nothing — a lone "Dimmer" with no "Brighter"
+   * beside it is not a product. Where two gangs are free it takes them; where
+   * one is, a fifth scene goes on instead, which is the better use of a gang
+   * anyway.
    */
-  const plate = (children: React.ReactNode) => (
+  const free = GANGS - gangs.length;
+  if (free >= 2) {
+    gangs.push(
+      {
+        key: "dim-down",
+        label: "Dimmer",
+        on: false,
+        momentary: true,
+        press: () => rock(-1),
+        title: "Dim everything the scene has lit",
+      },
+      {
+        key: "dim-up",
+        label: "Brighter",
+        on: false,
+        momentary: true,
+        press: () => rock(1),
+        title: "Raise everything the scene has lit",
+      },
+    );
+  }
+  if (gangs.length < GANGS) {
+    const onPlate = new Set(
+      gangs.filter((g) => g.key.startsWith("scene:")).map((g) => g.key.slice(6)),
+    );
+    for (const sc of space.scenes) {
+      if (gangs.length >= GANGS) break;
+      if (!onPlate.has(sc.id)) {
+        gangs.push(sceneGang(sc));
+        onPlate.add(sc.id);
+      }
+    }
+  }
+
+  const plate = gangs.slice(0, GANGS);
+  const engraved = new Set(
+    plate.filter((g) => g.key.startsWith("scene:")).map((g) => g.key.slice(6)),
+  );
+  const offPlate = space.scenes.filter((sc) => !engraved.has(sc.id));
+
+  const rows: Gang[][] = [];
+  for (let i = 0; i < plate.length; i += 2) rows.push(plate.slice(i, i + 2));
+
+  return (
     <div className="flex flex-col">
-      <div className="rounded-2xl bg-[linear-gradient(177deg,#edeae4_0%,#e2ded7_62%,#d8d4cc_100%)] px-5 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]">
+      {/* The wall. The question this surface answers is what the plate looks
+          like in the room, so it is screwed to something. */}
+      <div className="rounded-2xl bg-[linear-gradient(177deg,#edeae4_0%,#e2ded7_62%,#d8d4cc_100%)] px-4 py-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]">
         <div
-          className="mx-auto w-full rounded-[13px] p-[1.25px]"
+          className="mx-auto overflow-hidden rounded-[7px]"
           style={{
-            background: `linear-gradient(160deg, ${f.edge}, transparent 55%, ${f.edge})`,
-            boxShadow:
-              "0 14px 26px -14px rgba(20,22,18,0.65), 0 2px 5px -2px rgba(20,22,18,0.35)",
+            boxShadow: `0 14px 24px -14px rgba(20,22,18,0.6), 0 2px 5px -2px rgba(20,22,18,0.35), 0 0 0 1px ${f.edge}`,
           }}
         >
-          <div
-            className="rounded-[12px] p-2.5"
-            style={{
-              background: f.sheen,
-              boxShadow: "inset 0 1px 0 rgba(255,255,255,0.12)",
-            }}
-          >
-            {children}
+          <div className="relative" style={{ background: f.sheen }}>
+            {/* Grain, over the gradient and under the engraving. */}
+            <span
+              aria-hidden
+              className="pointer-events-none absolute inset-0 mix-blend-overlay"
+              style={{ backgroundImage: GRAIN, opacity: f.grain }}
+            />
+            {rows.map((row, i) => (
+              <div
+                key={i}
+                className="relative grid grid-cols-2"
+                style={
+                  i > 0
+                    ? {
+                        borderTop: `1px solid ${f.groove}`,
+                        boxShadow: `inset 0 1px 0 ${f.lip}`,
+                      }
+                    : undefined
+                }
+              >
+                {row.map((gang, j) => (
+                  <GangButton
+                    key={gang.key}
+                    gang={gang}
+                    finish={finish}
+                    side={j === 0 ? "left" : "right"}
+                  />
+                ))}
+              </div>
+            ))}
           </div>
         </div>
         {/* Engraved under the plate, as the installer's label would be. */}
-        <p
-          className="mt-2.5 text-center text-[9px] uppercase tracking-[0.18em] text-shell-500"
-        >
+        <p className="mt-3 text-center text-[9px] uppercase tracking-[0.18em] text-shell-500">
           {space.name}
         </p>
       </div>
@@ -369,6 +447,14 @@ export function Keypad() {
         <FinishPicker finish={finish} onChange={setFinish} />
         <span className="text-[10px] text-shell-500">{f.label}</span>
       </div>
+
+      {/* Scenes that did not fit on the plate. Saying so is more honest than
+          hiding them, and it is the natural cue for the app. */}
+      {offPlate.length > 0 && (
+        <p className="px-1 pt-2 text-[10px] leading-snug text-shell-500">
+          {offPlate.map((s) => s.name).join(", ")} on the app
+        </p>
+      )}
 
       {/* While a staged scene is running, the plate says which stage it is on.
           A sequence that takes fifteen seconds needs to narrate itself, or the
@@ -383,172 +469,6 @@ export function Keypad() {
       )}
     </div>
   );
-
-  if (layout === "grid") {
-    return plate(
-      <div className="grid grid-cols-4 gap-1.5">
-        {scenesOnPlate.slice(0, 4).map((scene) => (
-          <Button
-            key={scene.id}
-            compact
-            icon={sceneIcon(scene)}
-            label={scene.name}
-            active={scene.id === activeSceneId}
-            onPress={() => applyScene(scene.id)}
-            title={scene.blurb}
-            finish={finish}
-            roomOn={anyLightOn}
-          />
-        ))}
-
-        <Button
-          compact
-          icon="bulb"
-          label="Lights"
-          active={anyLightOn}
-          onPress={toggleLights}
-          title="All room lighting on or off"
-          finish={finish}
-          roomOn={anyLightOn}
-        />
-        {shade && shadeState ? (
-          <Button
-            compact
-            icon="curtain"
-            label={blackoutOn ? "Blackout" : sheerOnly ? "Sheer" : "Open"}
-            active={(shadeState.sheer ?? 0) > 50 || blackoutOn}
-            onPress={cycleCurtain}
-            title="Cycle open, sheer, blackout"
-            finish={finish}
-            roomOn={anyLightOn}
-          />
-        ) : (
-          <span />
-        )}
-        {climate && climateState ? (
-          <Button
-            compact
-            icon="snow"
-            label="AC"
-            active={climateState.on}
-            onPress={() => patch(climate.id, { on: !climateState.on })}
-            title="Toggle air conditioning"
-            finish={finish}
-            roomOn={anyLightOn}
-          />
-        ) : (
-          <span />
-        )}
-        {fan && fanState ? (
-          <Button
-            compact
-            icon="fan"
-            label={fanState.on ? `Fan ${fanState.speed}` : "Fan"}
-            active={fanState.on}
-            onPress={cycleFan}
-            title="Step the fan speed, then off"
-            finish={finish}
-            roomOn={anyLightOn}
-          />
-        ) : (
-          <span />
-        )}
-
-        <div className="col-span-4">
-          <Rocker finish={finish} onStep={rock} roomOn={anyLightOn} />
-        </div>
-
-        {/* Scenes that did not fit on the plate. Saying so is more honest than
-            hiding them, and it is the natural cue for the app. */}
-        {offPlate.length > 0 && (
-          <p className="col-span-4 text-[9px] leading-snug" style={{ color: f.ink }}>
-            {offPlate.map((s) => s.name).join(", ")} on the app
-          </p>
-        )}
-      </div>,
-    );
-  }
-
-  return plate(
-    <div className="grid grid-cols-2 gap-2">
-      <div className="grid gap-2">
-        {scenesOnPlate.map((scene) => (
-          <Button
-            key={scene.id}
-            label={scene.name}
-            active={scene.id === activeSceneId}
-            onPress={() => applyScene(scene.id)}
-            title={scene.blurb}
-            finish={finish}
-            roomOn={anyLightOn}
-          />
-        ))}
-      </div>
-
-      <div className="grid gap-2">
-        {shade && shadeState && (
-          <>
-            {/* Buttons come from the device's actual layers. A room with a
-                single roman blind should not offer a Sheer button that does
-                nothing — the keypad is meant to be the panel that ships. */}
-            {shade.kind === "shade" && shade.layers.includes("sheer") && (
-              <Button
-                label="Sheer"
-                active={sheerOnly}
-                title="Draw the sheer layer, open the blackout"
-                onPress={() => patch(shade.id, { sheer: 100, blackout: 0 })}
-                finish={finish}
-                roomOn={anyLightOn}
-              />
-            )}
-            <Button
-              label={
-                shade.kind === "shade" && shade.layers.length > 1 ? "Blackout" : "Blind"
-              }
-              active={blackoutOn}
-              title={
-                shade.kind === "shade" && shade.layers.length > 1
-                  ? "Draw the blackout layer"
-                  : "Lower the blind"
-              }
-              onPress={() =>
-                patch(shade.id, {
-                  ...(shade.kind === "shade" && shade.layers.includes("sheer")
-                    ? { sheer: 100 }
-                    : {}),
-                  blackout: blackoutOn ? 0 : 100,
-                })
-              }
-              finish={finish}
-              roomOn={anyLightOn}
-            />
-          </>
-        )}
-        {climate && climateState && (
-          <Button
-            label="Ac"
-            active={climateState.on}
-            title="Toggle air conditioning"
-            onPress={() => patch(climate.id, { on: !climateState.on })}
-            finish={finish}
-            roomOn={anyLightOn}
-          />
-        )}
-        {fan && fanState && (
-          <Button
-            label={fanState.on ? `Fan ${fanState.speed}` : "Fan"}
-            active={fanState.on}
-            title="Step the fan speed, then off"
-            onPress={cycleFan}
-            finish={finish}
-            roomOn={anyLightOn}
-          />
-        )}
-
-        <Rocker finish={finish} onStep={rock} roomOn={anyLightOn} />
-      </div>
-    </div>,
-  );
 }
 
 function FinishPicker({
@@ -560,7 +480,7 @@ function FinishPicker({
 }) {
   return (
     <div className="flex items-center gap-2">
-      {(Object.keys(FINISHES) as KeypadFinish[]).map((id) => {
+      {(["ivory", "brass", "graphite"] as KeypadFinish[]).map((id) => {
         const f = FINISHES[id];
         const on = finish === id;
         return (
@@ -576,7 +496,7 @@ function FinishPicker({
               background: f.sheen,
               boxShadow: on
                 ? `0 0 0 1.5px var(--color-brand-500), inset 0 1px 0 rgba(255,255,255,0.3)`
-                : `0 0 0 1px ${f.edge}, inset 0 1px 0 rgba(255,255,255,0.2)`,
+                : `0 0 0 1px ${f.edge}, inset 0 1px 0 rgba(255,255,255,0.25)`,
             }}
           />
         );
