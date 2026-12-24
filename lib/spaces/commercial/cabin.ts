@@ -109,7 +109,12 @@ export const cabin: Space = {
     {
       id: "cx-general",
       kind: "light",
-      name: "General",
+      /**
+       * "Spot Lights", at the client's request, and it is the better
+       * name: these are 50-degree adjustable heads in a tray, not the
+       * flat general wash the old label implied.
+       */
+      name: "Spot Lights",
       zoneId: "cx-main",
       productId: "proplus-downlight",
       subsystem: "lighting",

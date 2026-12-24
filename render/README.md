@@ -83,7 +83,7 @@ highest version number in the author's working folder.
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v3.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
 | Office Workspace | `office_build_v20.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
-| Boardroom | `boardroom_build_v2.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
+| Boardroom | `boardroom_build_v3.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |
 | Living Room | `living_build_v1.py` | `--final`, `--closed`, `--fanblur` | `living`, `living_closed`, `living_fan` |
 | Den / Media Room | `den_build_v4.py` | `--final`, `--closed`, `--screen` | `den`, `den_closed`, `den_screen` |
@@ -159,6 +159,32 @@ line, which is the cheapest place to look first:
 `cabin_build_v3.py` and `office_build_v18.py` were already in this folder
 and only the table was wrong. `room_build_v12.py` is here now, beside the
 v13 that supersedes it.
+
+## The boardroom, v3 — the TV centred, and why that fixed the screen
+
+Two client notes, and they turned out to be one fix.
+
+He asked for the TV in the middle. Centred at x 4.0 it sits inside the
+projection screen's own footprint (x 2.1 to 5.9, z 0.95 to 2.85), so the
+screen now descends **across a lit display**.
+
+That is what fixed "it just appears". The machinery was never broken and
+v2 was wrong to treat the bottom bar as the cure: driving the real store
+shows `bd-av.screen` travelling 0 to 100 over 5.4 seconds in 278 distinct
+values, and the overlay composites correctly when forced. What was
+missing was **contrast**. With the projector off the fabric measured
+0.0349 against the stone panel's 0.1027 — a dark rectangle growing over a
+dark wall, during a beat that has just dimmed the room by design. Six
+seconds of that is invisible, so all anybody perceives is the end state.
+
+Measured across the travel with the panel live: 0.2072, 0.1898, 0.1686,
+0.0981, 0.0382 — 5.42x, and the shape is a bright object being covered
+rather than a dark one appearing.
+
+**The lesson, which is the reusable part:** when a client says an
+animation does not play, measure the contrast before you touch the
+animation. A correct transition over two surfaces that match is
+indistinguishable from no transition at all.
 
 ## The boardroom, v2 — the TV that was declared and never built
 
