@@ -135,16 +135,45 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
         {/* The one piece of state that stays on screen with every surface
             closed. Scenes can be shut now, and a room with no readout of what
             it is doing is a room the presenter has to remember for. */}
-        <div className="ml-auto flex shrink-0 items-center gap-2">
-          <span
-            aria-hidden
-            className={`h-1.5 w-1.5 rounded-full ${
-              runningScene ? "bg-brand-500" : "bg-shell-600"
-            }`}
-          />
-          <span className="text-[11px] font-medium text-shell-300">
-            {runningScene ? runningScene.name : "Manual"}
-          </span>
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          <div className="flex items-center gap-2">
+            <span
+              aria-hidden
+              className={`h-1.5 w-1.5 rounded-full ${
+                runningScene ? "bg-brand-500" : "bg-shell-600"
+              }`}
+            />
+            <span className="text-[11px] font-medium text-shell-300">
+              {runningScene ? runningScene.name : "Manual"}
+            </span>
+          </div>
+
+          {/* The way out, opposite the way in.
+              You enter from a chip standing in the room on the front page, so
+              leaving is a control in the room you are standing in rather than
+              a mark in the corner that happens to be a link. The lockup is
+              still a link home, as a lockup is anywhere; this is the one that
+              says what it does. */}
+          <Link
+            href="/"
+            title="Leave this space"
+            className="flex items-center gap-1.5 rounded-lg border border-shell-800 px-2.5 py-1.5 text-[11px] font-medium text-shell-400 transition-colors hover:border-brand-700 hover:text-shell-200"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth={1.6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="h-[13px] w-[13px]"
+              aria-hidden
+            >
+              <path d="M14 20H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h8" />
+              <path d="M17 15l3-3-3-3M20 12H10" />
+            </svg>
+            Exit
+          </Link>
         </div>
       </header>
 

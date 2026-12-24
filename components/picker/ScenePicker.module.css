@@ -39,12 +39,41 @@
 .stage { position: absolute; inset: 0; }
 .room {
   position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: 0;
   border-radius: 4px;
   background: none;
   cursor: pointer;
 }
+
+/*
+ * The way in, standing in the room it opens.
+ *
+ * Brand blue on a white model, so it is the one saturated thing on the
+ * building apart from the room that is lit. It names the action and nothing
+ * else — the room is already named on its own floor slab, and under the
+ * headline, which is twice before you get here.
+ */
+.chip {
+  pointer-events: none;
+  display: inline-flex;
+  align-items: center;
+  height: 30px;
+  padding: 0 15px;
+  border-radius: 15px;
+  background: var(--color-brand-500);
+  color: #05171f;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.55);
+  transition: background-color 150ms, transform 150ms;
+}
+.room:hover .chip { background: var(--color-brand-300); transform: scale(1.04); }
 .head {
   position: relative;
   display: flex;
@@ -78,8 +107,10 @@
   color: #9dc0d6;
 }
 .enter {
+  /* Shown only below 760px — above it the chip in the room is the way in. */
+  display: none;
   pointer-events: auto;
-  display: inline-flex;
+  align-items: center;
   align-items: center;
   height: 54px;
   margin-top: 22px;
@@ -102,22 +133,6 @@
   outline-offset: 2px;
 }
 
-/*
- * The way back to the old chooser, which still has the thumbnails and the
- * rooms that are specified and not yet built.
- */
-.more {
-  pointer-events: auto;
-  position: absolute;
-  right: 48px;
-  bottom: 36px;
-  font-size: 14px;
-  font-weight: 500;
-  color: #93b6cc;
-  text-decoration: none;
-}
-.more:hover { color: #eaf4fa; }
-
 @media (max-width: 760px) {
   .page { height: auto; min-height: 100vh; }
   .stage { position: relative; inset: auto; height: 74vw; order: 3; }
@@ -125,7 +140,11 @@
   .hint { display: none; }
   .copy { position: relative; left: 0; top: 0; width: auto; padding: 28px 20px 12px; }
   .name { font-size: 44px; }
-  .more { position: relative; right: auto; bottom: auto; display: block; padding: 0 20px 28px; }
+  .enter { display: inline-flex; }
+  /* At this width the building is a thumbnail and the chip inside a room is
+     about twelve pixels across. It stays as a marker of which room is lit;
+     the button above is the one anybody can actually press. */
+  .chip { height: 22px; padding: 0 10px; font-size: 11px; border-radius: 11px; }
   .pick {
     pointer-events: auto;
     display: block;
