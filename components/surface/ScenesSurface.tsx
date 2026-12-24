@@ -54,7 +54,7 @@ export function ScenesSurface() {
                 <span
                   className={`flex h-[52px] w-[52px] items-center justify-center rounded-2xl transition-all duration-200 ${
                     active
-                      ? "bg-brand-500/20 text-brand-700 shadow-[0_0_0_1.5px_rgba(45,167,224,0.55)]"
+                      ? "bg-brand-500/20 text-brand-300 shadow-[0_0_0_1.5px_rgba(45,167,224,0.55)]"
                       : "bg-shell-850 text-shell-400 group-hover:text-shell-200"
                   }`}
                 >
@@ -62,7 +62,7 @@ export function ScenesSurface() {
                 </span>
                 <span
                   className={`text-center text-[12.5px] font-medium leading-tight ${
-                    active ? "text-brand-700" : "text-shell-300"
+                    active ? "text-brand-300" : "text-shell-300"
                   }`}
                 >
                   {scene.name}
@@ -79,7 +79,7 @@ export function ScenesSurface() {
             so pressing a scene never shuffles the grid above it. */}
         <div className="px-1 pb-1 pt-3">
           {sequence ? (
-            <p className="text-[12px] leading-snug text-brand-700">
+            <p className="text-[12px] leading-snug text-brand-300">
               <span className="font-mono text-[10px] opacity-70">
                 {sequence.step}/{sequence.total}
               </span>{" "}

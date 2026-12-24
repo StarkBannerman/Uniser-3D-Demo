@@ -320,7 +320,7 @@ export function Keypad({ onControls }: { onControls: () => void }) {
           A sequence that takes fifteen seconds needs to narrate itself, or the
           presenter has to talk over silence. */}
       {sequence && (
-        <div className="mt-2 rounded-lg bg-brand-500/10 px-2.5 py-2 text-[11px] leading-tight text-brand-700">
+        <div className="mt-2 rounded-lg bg-brand-500/10 px-2.5 py-2 text-[11px] leading-tight text-brand-300">
           <span className="font-mono opacity-70">
             {sequence.step}/{sequence.total}
           </span>{" "}

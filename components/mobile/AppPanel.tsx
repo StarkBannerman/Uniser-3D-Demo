@@ -107,7 +107,7 @@ function Phone({
                 type="button"
                 onClick={onBack}
                 aria-label="Back to scenes"
-                className="-ml-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-brand-600 transition-colors hover:bg-shell-850"
+                className="-ml-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-brand-400 transition-colors hover:bg-shell-850"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -142,7 +142,7 @@ function Phone({
               disappears pushes everything below it down and back up again, so
               the grid someone is reaching for moves while they reach. Holding
               the line costs 14px and the panel never jumps. */}
-          <div className="h-3.5 truncate text-[10px] leading-[14px] text-brand-700">
+          <div className="h-3.5 truncate text-[10px] leading-[14px] text-brand-300">
             {status}
           </div>
         </div>
@@ -195,7 +195,7 @@ function ControlRow({
           one is how you read the row without reading the number. */}
       <span
         className={`shrink-0 transition-colors duration-200 ${
-          active ? "text-brand-600" : "text-shell-500"
+          active ? "text-brand-400" : "text-shell-500"
         }`}
         title={hint}
         aria-hidden
@@ -415,7 +415,7 @@ function LightRow({
               aria-label={`${device.name} white`}
               className={`rounded-md border px-2 py-1 text-[10px] transition-colors disabled:opacity-40 ${
                 state.sat <= 0
-                  ? "border-brand-700 bg-shell-800 text-brand-700"
+                  ? "border-brand-700 bg-shell-800 text-brand-300"
                   : "border-shell-800 text-shell-400 hover:text-shell-200"
               }`}
             >
@@ -479,7 +479,7 @@ function LightRow({
                 title="Add the white emitter"
                 className={`h-5 rounded-md border px-1.5 text-[9px] font-semibold leading-[1.1rem] transition-colors disabled:opacity-30 ${
                   state.sat > 0 && state.sat <= 70
-                    ? "border-brand-700 bg-shell-800 text-brand-700"
+                    ? "border-brand-700 bg-shell-800 text-brand-300"
                     : "border-shell-800 text-shell-400 hover:text-shell-200"
                 }`}
               >
@@ -630,7 +630,7 @@ function FanRow({
               disabled={roomBusy}
               className={`flex-1 rounded-md py-2 text-[11px] font-medium transition-colors ${
                 state.on && state.speed === speed
-                  ? "bg-brand-600/25 text-brand-700"
+                  ? "bg-brand-600/25 text-brand-300"
                   : "bg-shell-800 text-shell-400 hover:text-shell-200"
               } ${roomBusy ? "pointer-events-none opacity-40" : ""}`}
             >
@@ -719,7 +719,7 @@ function AudioRow({
                 disabled={roomBusy}
                 className={`min-w-0 flex-1 truncate rounded-md px-1.5 py-2 text-[11px] font-medium transition-colors ${
                   state.on && state.source === source
-                    ? "bg-brand-600/25 text-brand-700"
+                    ? "bg-brand-600/25 text-brand-300"
                     : "bg-shell-800 text-shell-400 hover:text-shell-200"
                 } ${roomBusy ? "pointer-events-none opacity-40" : ""}`}
               >
@@ -1026,7 +1026,7 @@ export function AppPanel({
                     disabled={blocked}
                     className={`relative overflow-hidden rounded-xl border px-2.5 py-2.5 text-left transition-[color,background-color,border-color,opacity] ${
                       active
-                        ? "border-brand-600/70 bg-brand-600/15 text-brand-700"
+                        ? "border-brand-600/70 bg-brand-600/15 text-brand-300"
                         : "border-shell-800 bg-shell-850/60 text-shell-300"
                     } ${
                       blocked

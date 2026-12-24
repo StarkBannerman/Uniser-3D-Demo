@@ -110,7 +110,7 @@ export function SurfaceRail({
             aria-expanded={active}
             className={`group relative flex w-[46px] flex-col items-center gap-1 rounded-xl py-2 transition-colors duration-150 ${
               active
-                ? "bg-brand-500/15 text-brand-700"
+                ? "bg-brand-500/15 text-brand-300"
                 : "text-shell-400 hover:bg-shell-850 hover:text-shell-200"
             }`}
           >
