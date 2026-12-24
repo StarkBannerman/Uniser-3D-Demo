@@ -38,10 +38,9 @@ export function ScenePad() {
             <span className="text-lg leading-none">{scene.icon}</span>
             <span
               className={`text-[13px] font-medium leading-tight ${
-                // 700 on light chrome, not 300: a pale blue label on a pale
-                // blue fill is the one thing the dark build could get away
-                // with and this one cannot.
-                active ? "text-brand-700" : "text-shell-100"
+                // 300, not 700: on near-black a deep blue label on a blue
+                // fill is unreadable. The light build needed the opposite.
+                active ? "text-brand-300" : "text-shell-100"
               }`}
             >
               {scene.name}

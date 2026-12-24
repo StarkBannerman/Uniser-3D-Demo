@@ -1,35 +1,30 @@
 @import "tailwindcss";
 
 /**
- * Light chrome, tinted toward the brand.
+ * The chrome.
  *
- * This was a near-black surround, on the argument that the product being
- * sold is light and a light UI would fight it. Tested against the darkest
- * rooms in the set — the restaurant at night, the cabin in the evening —
- * that argument does not survive: on a light page those rooms read as
- * framed photographs, and the warm light in them still reads warm because
- * the surround is cool. What the near-black actually did was make every
- * room float in a void.
+ * Near-black, blue-grey, which is what this app shipped with and what it is
+ * back to. It went light for a while, tinted to the brand; against a room that
+ * is a photograph of light in a dark interior, a near-white surround makes the
+ * render look like a sticker on a sheet of paper, and the one thing on screen
+ * that has to look expensive is the render.
  *
- * The ramp is not neutral grey. It is pulled toward the brand's own hue,
- * 199 degrees, so the chrome belongs to the mark rather than merely
- * failing to clash with it. `shell-100` is the darkest here, not the
- * lightest — the scale is inverted end to end, which is what lets every
- * `bg-shell-950` and `text-shell-100` in the app keep its meaning without
- * a single class changing.
+ * The ramp runs dark to light: `shell-950` is the page and `shell-100` is the
+ * brightest text. The front page is not on this ramp — it is a hero with its
+ * own literal colours, and it does not follow the chrome.
  */
 @theme {
-  --color-shell-950: #f4f8fb;
-  --color-shell-900: #eaf2f8;
-  --color-shell-850: #e2ecf4;
-  --color-shell-800: #d7e4ef;
-  --color-shell-700: #c2d4e3;
-  --color-shell-600: #a2b8cb;
-  --color-shell-500: #7890a6;
-  --color-shell-400: #587087;
-  --color-shell-300: #3c5063;
-  --color-shell-200: #233345;
-  --color-shell-100: #0e1a26;
+  --color-shell-950: #0a0b0e;
+  --color-shell-900: #101218;
+  --color-shell-850: #15181f;
+  --color-shell-800: #1b1f28;
+  --color-shell-700: #262b37;
+  --color-shell-600: #343b4a;
+  --color-shell-500: #4a5364;
+  --color-shell-400: #6b7488;
+  --color-shell-300: #98a1b3;
+  --color-shell-200: #c5ccd8;
+  --color-shell-100: #e6eaf0;
 
   /**
    * The brand accent, from Uniser's own palette.

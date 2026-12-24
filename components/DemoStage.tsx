@@ -117,7 +117,7 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
                 worse than not setting them: the full lockup belongs on the
                 chooser, where there is room to read it. */}
             <img
-              src="/brand/uniser-smartspaces-compact-light.svg"
+              src="/brand/uniser-smartspaces-compact.svg"
               alt="Uniser SmartSpaces"
               width={997}
               height={325}
