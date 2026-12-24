@@ -31,15 +31,37 @@ export const boardroom: Space = {
     dir: "/plates/boardroom",
     profile: "boardroom",
     /**
-     * The blinds, as a plain two-state crossfade.
+     * The blinds, which now travel.
      *
-     * No window quad here, unlike the office. These are roller blinds on
-     * a single elevation seen almost edge-on, and the open and closed
-     * sets differ across the whole of it rather than at a travelling
-     * line — `sky` drops from 0.056 to 0.022, which is a change you can
-     * see without needing an edge to follow.
+     * This was a plain two-state crossfade, and the note here argued for
+     * it: one elevation seen almost edge-on, and `sky` drops from 0.056
+     * to 0.022 across the whole of it, which is a change you can see
+     * without an edge to follow. The client disagreed, and he was right —
+     * a brightness change is not a blind coming down, and "they appear
+     * out of nowhere" is exactly what a crossfade looks like to somebody
+     * who owns motorised shading.
+     *
+     * The quad comes out of `boardroom_build_v2.py` rather than being
+     * measured by hand: one flat plane at x = 0, so one quad is the whole
+     * of it. Its near corners land far off the left of the frame, which
+     * is what a wall receding past the camera does, and the near end is
+     * cut where it passes the lens because a projection mirrors a point
+     * behind the lens rather than refusing it.
      */
-    curtain: { closedDir: "/plates/boardroom_closed", deviceId: "bd-blinds" },
+    curtain: {
+      closedDir: "/plates/boardroom_closed",
+      deviceId: "bd-blinds",
+      window: {
+        quad: [
+          [-4.4383, 3.0885],
+          [0.3051, 0.6576],
+          [0.3051, 0.4367],
+          [-4.4383, -2.5077],
+        ],
+        pad: 0.02,
+        travel: "drop",
+      },
+    },
     /**
      * The screen, which rolls rather than fades.
      *
@@ -61,7 +83,23 @@ export const boardroom: Space = {
       travel: "drop",
       pinLayers: ["bd_projection"],
     },
+    /**
+     * The wall display carries the call.
+     *
+     * `bd_display` lights the glass — that is path-traced, and so is the
+     * table monitor beside it — but a lit panel in a meeting room invites
+     * the question of what the meeting is, and the client asked for the
+     * answer. `tv_rect` is the panel's own corners, projected from
+     * `tv_panel` in the build script.
+     *
+     * One rectangle, not two: the table monitor is 48 pixels wide at this
+     * camera and a call UI drawn on it would be three grey smudges. It is
+     * a lit confidence screen, which is what it would be in the room.
+     */
+    cues: ["screen"],
+    screenArt: "videocall",
     hotspotAliases: {
+      tv: { deviceId: "bd-display", label: "Wall display" },
       screen: { deviceId: "bd-av", label: "Projection screen" },
       projector: { deviceId: "bd-projection", label: "Projector" },
       vc: { deviceId: "bd-camera", label: "Video conferencing" },
@@ -99,9 +137,9 @@ export const boardroom: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Eighteen perimeter downlights, 2700 K to 6500 K. The circuit that comes down hardest for a presentation and the one that has to come straight back up when the lights go on for questions — which is the whole reason it is not on the same gang as the table.",
+        "Eighteen perimeter downlights, 3000 K to 5000 K and 4000 K as standard. The circuit that comes down hardest for a presentation and the one that has to come straight back up when the lights go on for questions — which is the whole reason it is not on the same gang as the table.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 6500 },
+      tunable: { minK: 3000, maxK: 5000 },
       fixtures: 18,
       wattsEach: 11,
       lumensEach: 1000,
@@ -116,9 +154,9 @@ export const boardroom: Space = {
       productId: "pipeline-pendant",
       subsystem: "lighting",
       pitch:
-        "A five-metre linear pendant down the length of the table, 2700 K to 6500 K. It stays on through the presentation — people take notes in the dark, and a boardroom that cannot be written in during a slide is a boardroom nobody uses twice.",
+        "A five-metre linear pendant down the length of the table, 3000 K to 5000 K. It stays on through the presentation — people take notes in the dark, and a boardroom that cannot be written in during a slide is a boardroom nobody uses twice.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 6500 },
+      tunable: { minK: 3000, maxK: 5000 },
       fixtures: 1,
       wattsEach: 90,
       lumensEach: 9000,
@@ -148,9 +186,9 @@ export const boardroom: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Six downlights washing the screen wall, 2700 K to 6500 K. The one circuit that must go almost out for a slide and almost full for a whiteboard, which is why it is separated from the other seventeen heads in the ceiling.",
+        "Six downlights washing the screen wall, 3000 K to 5000 K. The one circuit that must go almost out for a slide and almost full for a whiteboard, which is why it is separated from the other seventeen heads in the ceiling.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 6500 },
+      tunable: { minK: 3000, maxK: 5000 },
       fixtures: 6,
       wattsEach: 11,
       lumensEach: 1000,
@@ -164,9 +202,9 @@ export const boardroom: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "Four soft panels aimed at the seats rather than at the table, 3500 K to 5000 K. Off in every scene but one: lighting a face for a camera is a different job from lighting a room, and doing it all day would make the boardroom look like a studio.",
+        "Four soft panels aimed at the seats rather than at the table, 3000 K to 5000 K. Off in every scene but one: lighting a face for a camera is a different job from lighting a room, and doing it all day would make the boardroom look like a studio.",
       dimmable: true,
-      tunable: { minK: 3500, maxK: 5000 },
+      tunable: { minK: 3000, maxK: 5000 },
       fixtures: 4,
       wattsEach: 24,
       lumensEach: 2400,
@@ -203,6 +241,30 @@ export const boardroom: Space = {
       glow: [],
     },
 
+    {
+      id: "bd-display",
+      kind: "light",
+      name: "Wall Display",
+      zoneId: "bd-main",
+      productId: "smartspaces-wired",
+      subsystem: "lighting",
+      /**
+       * The flat panel on the wall and the confidence monitor on the
+       * table, switched rather than dimmed.
+       *
+       * On the lighting bus because in this render that is what they are:
+       * two bright rectangles that change the room when they wake up. The
+       * client's own circuit sheet has carried a `bd_display` row from the
+       * start; this is it, built at last.
+       */
+      pitch:
+        "A 61-inch panel on the wall with the conference camera above it, and a confidence monitor on the table. The everyday call happens here and the projection screen stays up — a board that has to lower a screen to see a face stops using the screen.",
+      dimmable: false,
+      fixtures: 2,
+      wattsEach: 95,
+      lumensEach: 450,
+      glow: [],
+    },
     {
       id: "bd-blinds",
       kind: "shade",
@@ -360,6 +422,7 @@ export const boardroom: Space = {
         "bd-vc": { on: false },
         "bd-accent": { on: true, level: 60 },
         "bd-projection": { on: false },
+        "bd-display": { on: true },
         "bd-blinds": { blackout: 30 },
         "bd-av": { on: false, screen: 0, source: "Laptop HDMI", volume: 35 },
         "bd-camera": { on: false, volume: 60 },
@@ -392,6 +455,7 @@ export const boardroom: Space = {
         "bd-vc": { on: false },
         "bd-accent": { on: true, level: 60 },
         "bd-projection": { on: false },
+        "bd-display": { on: true },
         "bd-blinds": { blackout: 30 },
         "bd-av": { on: false, screen: 0, source: "Laptop HDMI", volume: 40 },
         "bd-camera": { on: false, volume: 60 },
@@ -464,16 +528,17 @@ export const boardroom: Space = {
       name: "Video Conference",
       icon: "✦",
       blurb:
-        "The call. The face panels come to ninety and the room goes to 4500 K, the blinds drop to seven tenths to keep the window out of the shot, and the camera and speakers are live — the only scene where the room is lit for the people looking at it rather than for the people in it.",
+        "The call. The face panels come to ninety and the room holds 4000 K, the blinds drop to seven tenths to keep the window out of the shot, and the camera and speakers are live — the only scene where the room is lit for the people looking at it rather than for the people in it.",
       fadeMs: 1600,
       targets: {
-        "bd-general": { on: true, level: 50, cct: 4500, sat: 0 },
-        "bd-table": { on: true, level: 70, cct: 4500, sat: 0 },
+        "bd-general": { on: true, level: 50, cct: 4000, sat: 0 },
+        "bd-table": { on: true, level: 70, cct: 4000, sat: 0 },
         "bd-feature": { on: true, level: 50 },
-        "bd-front": { on: true, level: 40, cct: 4500, sat: 0 },
-        "bd-vc": { on: true, level: 90, cct: 4500, sat: 0 },
+        "bd-front": { on: true, level: 40, cct: 4000, sat: 0 },
+        "bd-vc": { on: true, level: 90, cct: 4000, sat: 0 },
         "bd-accent": { on: true, level: 40 },
         "bd-projection": { on: false },
+        "bd-display": { on: true },
         "bd-blinds": { blackout: 70 },
         "bd-av": { on: true, screen: 0, source: "VC", volume: 45 },
         "bd-camera": { on: true, volume: 60 },
@@ -497,6 +562,7 @@ export const boardroom: Space = {
         "bd-vc": { on: false },
         "bd-accent": { on: true, level: 70 },
         "bd-projection": { on: false },
+        "bd-display": { on: false },
         "bd-blinds": { blackout: 20 },
         "bd-av": { on: false, screen: 0, source: "Laptop HDMI", volume: 35 },
         "bd-camera": { on: false, volume: 60 },
@@ -520,6 +586,7 @@ export const boardroom: Space = {
         "bd-vc": { on: false },
         "bd-accent": { on: true, level: 100 },
         "bd-projection": { on: false },
+        "bd-display": { on: false },
         "bd-blinds": { blackout: 0 },
         "bd-av": { on: true, screen: 0, source: "Wireless", volume: 18 },
         "bd-camera": { on: false, volume: 60 },
@@ -547,6 +614,7 @@ export const boardroom: Space = {
        */
       targets: {
         "bd-projection": { on: false },
+        "bd-display": { on: false },
       },
       steps: [
         {
@@ -601,8 +669,8 @@ export const boardroom: Space = {
       curve: [
         { min: 0, cct: 3000 },
         { min: 420, cct: 3500 },
-        { min: 660, cct: 4500 },
-        { min: 960, cct: 4200 },
+        { min: 660, cct: 4000 },
+        { min: 960, cct: 4000 },
         { min: 1080, cct: 3500 },
         { min: 1260, cct: 3000 },
         { min: 1380, cct: 3000 },
@@ -623,7 +691,8 @@ export const boardroom: Space = {
     "bd-table": { on: false, level: 0, cct: 4000, sat: 0 },
     "bd-feature": { on: false, level: 0 },
     "bd-front": { on: false, level: 0, cct: 4000, sat: 0 },
-    "bd-vc": { on: false, level: 0, cct: 4500, sat: 0 },
+    "bd-vc": { on: false, level: 0, cct: 4000, sat: 0 },
+    "bd-display": { on: false },
     "bd-accent": { on: false, level: 0 },
     "bd-projection": { on: false, level: 0 },
     "bd-blinds": { blackout: 0 },

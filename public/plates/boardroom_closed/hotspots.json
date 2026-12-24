@@ -47,8 +47,18 @@
       "visible": true
     },
     "vc": {
+      "u": 0.6441,
+      "v": 0.5177,
+      "visible": true
+    },
+    "tv": {
+      "u": 0.6442,
+      "v": 0.5522,
+      "visible": true
+    },
+    "table-screen": {
       "u": 0.5,
-      "v": 0.6176,
+      "v": 0.6104,
       "visible": true
     },
     "speakers": {
@@ -78,5 +88,40 @@
     0.5901,
     0.5947
   ],
-  "screen_rect_order": "u0, v0, u1, v1 (v down); screen drops from v0 to v1"
+  "tv_rect": [
+    0.6123,
+    0.5263,
+    0.676,
+    0.578
+  ],
+  "table_rect": [
+    0.4843,
+    0.5971,
+    0.5157,
+    0.6237
+  ],
+  "rect_order": "u0, v0, u1, v1 (v down); screen drops from v0 to v1",
+  "curtain": {
+    "quad": [
+      [
+        -4.4383,
+        3.0885
+      ],
+      [
+        0.3051,
+        0.6576
+      ],
+      [
+        0.3051,
+        0.4367
+      ],
+      [
+        -4.4383,
+        -2.5077
+      ]
+    ],
+    "order": "near-sill, far-sill, far-head, near-head",
+    "travel": "drop",
+    "pad": 0.02
+  }
 }

@@ -83,7 +83,7 @@ highest version number in the author's working folder.
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
 | CXO Cabin | `cabin_build_v3.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
 | Office Workspace | `office_build_v20.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
-| Boardroom | `boardroom_build_v1.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
+| Boardroom | `boardroom_build_v2.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |
 | Living Room | `living_build_v1.py` | `--final`, `--closed`, `--fanblur` | `living`, `living_closed`, `living_fan` |
 | Den / Media Room | `den_build_v4.py` | `--final`, `--closed`, `--screen` | `den`, `den_closed`, `den_screen` |
@@ -159,6 +159,42 @@ line, which is the cheapest place to look first:
 `cabin_build_v3.py` and `office_build_v18.py` were already in this folder
 and only the table was wrong. `room_build_v12.py` is here now, beside the
 v13 that supersedes it.
+
+## The boardroom, v2 — the TV that was declared and never built
+
+`DISP = dict(x0=6.3, ...)`, a 65 inch VC display, has sat in this script
+since v1 and was never referenced again. The camera's own comment read
+"VC camera bar on the credenza, centred under the screen (no TV)". The
+client asked for a TV and a conference camera on the wall, which is to
+say he asked for the thing the script already intended. Both are built
+now, on a new `bd_display` circuit — a row his CCT sheet has carried from
+the start — along with a confidence monitor on the table.
+
+**The blinds were the office's bug again.** `f = rb.uniform(0.15, 0.35)`
+per bay, so "raised" was five rails at five heights. The office had the
+identical line and drew the identical complaint one round earlier, and
+nobody checked the other rooms. The general form, which is why this is
+written down: **a per-bay random is a per-bay defect, not variety.**
+Nobody specifies a blind that parks at a different height in each bay.
+Check `bedroom_build`, `living_build`, `cabin_build` and `room_build`
+before a client does.
+
+They also had no window quad at all — the space file argued for the
+crossfade on the grounds that `sky` drops 0.056 to 0.022 across the whole
+elevation, which is visible without an edge to follow. It is visible, and
+it is not a blind coming down. The script projects the quad now.
+
+**The projection screen's bar.** The overlay machinery was never broken —
+forcing `screen: 100` composites correctly, and the replica shows a clean
+top-down travel. What was wrong is that the descending edge had nothing
+to catch the light with: the bottom bar was `MAT["beam"]`, near-black,
+against a stone panel that is also dark, so the travel read as a void
+growing rather than as fabric unrolling. It is aluminium now, which is
+what a weighted screen rail actually is.
+
+Measured v1 to v2: six of eight circuits at 0.992 to 1.012x. `bd_front`
+is 0.822x, and it should be — it washes the wall the TV now covers.
+`day_midday` is 1.270x because raised blinds let the sun in.
 
 ## The restaurant, v11 — a grazer buried in the slats
 

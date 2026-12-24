@@ -1,5 +1,5 @@
 {
-  "rev": "4dde6b2547dd",
+  "rev": "e5488fa9c8dc",
   "gamma": 5,
   "width": 1536,
   "height": 1064,
@@ -9,47 +9,51 @@
   ],
   "layers": {
     "bd_accent": {
-      "scale": 37.366409,
+      "scale": 37.350002,
+      "clipped_pct": 0
+    },
+    "bd_display": {
+      "scale": 5.578125,
       "clipped_pct": 0
     },
     "bd_feature": {
-      "scale": 38.268753,
+      "scale": 38.28212,
       "clipped_pct": 0.001
     },
     "bd_front": {
-      "scale": 4.126758,
-      "clipped_pct": 0.004
+      "scale": 4.107684,
+      "clipped_pct": 0.005
     },
     "bd_general": {
-      "scale": 30.450001,
+      "scale": 30.562502,
       "clipped_pct": 0
     },
     "bd_projection": {
-      "scale": 0.001167,
+      "scale": 0.001368,
       "clipped_pct": 0
     },
     "bd_table": {
-      "scale": 36.712502,
+      "scale": 36.693752,
       "clipped_pct": 0.001
     },
     "bd_vc": {
-      "scale": 36.543751,
+      "scale": 36.637501,
       "clipped_pct": 0.001
     },
     "sky": {
-      "scale": 1.257275,
+      "scale": 1.257422,
       "clipped_pct": 0.001
     },
     "day_morning": {
-      "scale": 0.849536,
+      "scale": 0.852545,
       "clipped_pct": 0.003
     },
     "day_midday": {
-      "scale": 1.090137,
-      "clipped_pct": 0.001
+      "scale": 1.097426,
+      "clipped_pct": 0.002
     },
     "day_evening": {
-      "scale": 0.003712,
+      "scale": 0.003638,
       "clipped_pct": 0
     }
   }
