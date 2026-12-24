@@ -362,14 +362,35 @@ It was true when written and stopped being true at the v18 re-render on
 written carelessly, but by being right once.
 
 `office --fanblur` has been run since: `public/plates/office_fan/` is on
-disk and so is `public/plates/office_fanseq/`, a 24-frame atlas with one
-layer per circuit. **The tool that built the atlas is not in this repo.**
-`--fanblur` makes the still crop; nothing committed here makes the
-sequence. That is fine while the fan rectangle does not change — it is
+disk. `public/plates/office_fanseq/` was too — a 24-frame atlas with one
+layer per circuit. **The tool that built the atlas was never in this
+repo.** `--fanblur` makes the still crop; nothing committed here made the
+sequence. That was fine while the fan rectangle did not change — it is
 the top-right corner under the coffer, nowhere near the glazing — but a
-re-render that moves the light inside that rectangle has no committed way
-to rebuild the atlas to match. Measure the rect before assuming it got
-away with it.
+re-render moving a light inside that rectangle had no committed way to
+rebuild the atlas to match.
+
+That is exactly what happened, and the warning above was written before
+it did. v20 removed `fan_light_disc` at the client's request. The disc
+was a 220 mm plate of `MAT["led"]` in light group `ow_break`, inside the
+fan rectangle. With no way to re-render the atlas, `ow_break` was dropped
+from `fanseq.json` so the atlas would stop painting the deleted light
+back over the room.
+
+It stopped painting the light. It did not remove the disc. An unlit
+emissive plate renders black, so every frame of every remaining layer
+carried a dark 220 mm ellipse beside the fan, and the client found it.
+
+The atlas is deleted and the office no longer declares an overlay — see
+the comment where it used to be in `lib/spaces/commercial/office.ts`. The
+fan is still modelled, lit, driven and metered; its blades do not blur.
+`public/plates/office_fan/` is still on disk and now unused: it is
+reproducible from `--fanblur`, and it has a defect of its own anyway (it
+composites as a visibly lighter rectangle, which predates all of this).
+
+Putting the blur back means writing the generator first, then rebuilding
+the atlas from `office_build_v20.py`. The bedroom and the living room are
+unaffected — they use a plain still crop and never had an atlas.
 
 ## The office, v20 — the third round
 
