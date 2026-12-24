@@ -81,7 +81,7 @@ highest version number in the author's working folder.
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v19.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
-| CXO Cabin | `cabin_build_v4.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
+| CXO Cabin | `cabin_build_v6.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
 | Office Workspace | `office_build_v20.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
 | Boardroom | `boardroom_build_v4.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |

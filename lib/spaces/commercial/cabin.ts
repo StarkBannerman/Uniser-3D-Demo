@@ -122,7 +122,13 @@ export const cabin: Space = {
         "Ten downlights in the tray, 2700 K to 5000 K. The working light, and the circuit the whole room is calibrated against — everything else here is measured as a fraction of what these are doing.",
       dimmable: true,
       tunable: { minK: 2700, maxK: 5000 },
-      fixtures: 10,
+      /**
+       * Eight, down from ten. He circled two heads in the tray nearest the
+       * glass and asked for them out, so they are out of the render and out
+       * of the count — a circuit that still bills for fittings nobody
+       * installed is the sort of number a client checks.
+       */
+      fixtures: 8,
       wattsEach: 11,
       lumensEach: 1000,
       baselineWattsEach: 50,

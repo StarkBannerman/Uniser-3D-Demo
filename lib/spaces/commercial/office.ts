@@ -110,37 +110,41 @@ export const office: Space = {
         },
       ],
     },
-    /*
-     * No fan overlay in this room, and this is why.
+    /**
+     * The fan, composited over the room rather than summed into it.
      *
-     * The blades used to really turn here: `/plates/office_fanseq` was a
-     * 24-frame atlas, one layer per circuit, composited over the fan's
-     * rectangle whenever the fan ran. It was rendered from v19, and v19 had
-     * `fan_light_disc` in it — a 220 mm plate of `MAT["led"]` under the
-     * motor, in light group `ow_break`.
+     * Spinning blades are not a lighting circuit: they are the same room
+     * with one object in a different state, so they replace those pixels
+     * instead of adding to them.
      *
-     * The client asked for that light to go, and v20 removed it from the
-     * room. The atlas could not be re-rendered to match: `render/README.md`
-     * had already recorded that the tool which built it was never committed,
-     * and warned that a re-render moving a light inside that rectangle would
-     * have no way to rebuild it. So `ow_break` was dropped from the atlas
-     * instead, which stopped it painting the deleted light back.
+     * This was removed for a day. `/plates/office_fanseq` had been rendered
+     * from v19, which still had `fan_light_disc` in it — a 220 mm plate of
+     * `MAT["led"]` under the motor, in light group `ow_break`. v20 deleted
+     * that light at the client's request; the atlas could not follow, because
+     * the tool that built it had never been committed. Dropping `ow_break`
+     * from the atlas stopped it painting the deleted light back and left the
+     * disc behind, unlit, as a black ellipse in every frame — which the
+     * client found.
      *
-     * That removed the light and left the disc. An unlit emissive plate
-     * renders black, in every frame of every remaining layer, and the client
-     * found it: a dark ellipse beside the fan, in a ceiling that has no such
-     * fitting. It is in the atlas only — the base plates are clean.
-     *
-     * A still crop would swap one artefact for another: `/plates/office_fan`
-     * composites as a visibly lighter rectangle, which predates all of this.
-     * So the fan does not composite at all here. It is modelled, lit, driven
-     * and metered exactly as before; its blades simply do not blur. That is
-     * a smaller lie than a hole in the ceiling.
-     *
-     * To put the blur back: rebuild the atlas from `office_build_v20.py`,
-     * which needs the generator written first. The bedroom and the living
-     * room are unaffected — they use a plain still crop and no atlas.
+     * The generator exists now (`render/convert_fanseq.py`) and the atlas is
+     * rebuilt from v20, so the blades turn and there is no disc, because
+     * there is no disc in the build any more.
      */
+    overlay: {
+      dir: "/plates/office_fan",
+      deviceId: "ow-fan",
+      rect: "fan_rect",
+      /**
+       * The blades really turn here: `/plates/office_fanseq` holds a frame
+       * sequence, fetched the first time somebody switches the fan on.
+       *
+       * The still above stays as the fallback and is what the bedroom and
+       * the living room still use — and it is what this room falls back
+       * to as well if the sequence will not load, or if the device has no
+       * texture unit to spare for it.
+       */
+      sequence: true,
+    },
     /**
      * The meeting-room screen, which no plate was rendered awake.
      *
