@@ -36,6 +36,22 @@ export const BOARDROOM_PROFILE: PlateProfile = {
     bd_accent: 1.37,
     /** Derived against `boardroom_screen`, the only set that has it. */
     bd_projection: 2.64,
+    /**
+     * The wall panel and the table monitor, new in v2.
+     *
+     * Solved against the v2 plates in proportion to the circuits that
+     * were already here, which is how every gain in this file was
+     * derived: `gain x plate_mean / lumens` is a constant across them —
+     * 0.000081, 0.000080, 0.000080, 0.000081 and 0.000082 for accent,
+     * feature, general, table and vc. At that constant, 900 lm over a
+     * plate mean of 0.010488 gives 6.90.
+     *
+     * The derivation is worth stating because the alternative was to
+     * dial it by eye, and a television is exactly the object where that
+     * goes wrong: it is the brightest thing in the frame and the only
+     * one a viewer has a real-world reference for.
+     */
+    bd_display: 6.9038,
 
     /**
      * The glazing, and the sun on it.
@@ -65,8 +81,14 @@ export const BOARDROOM_PROFILE: PlateProfile = {
    * whatever the slide is, and multiplying that by the engine's default
    * 3000 K would warm somebody's chart.
    */
-  neutralLayers: ["bd_projection"],
-  /** The two circuits the sheet fixes. The four tunable ones are absent. */
+  neutralLayers: ["bd_projection", "bd_display"],
+  /**
+   * The two circuits the sheet fixes. The four tunable ones are absent,
+   * and so is `bd_display` — it is in `neutralLayers` above, because a
+   * television is a picture rather than a luminaire and tinting it by
+   * the engine's 3000 K seed would turn the one cool object in the room
+   * warm.
+   */
   fixedTint: { bd_feature: 3000, bd_accent: 2700 },
   rgbwLayers: [],
   colourBus: null,
