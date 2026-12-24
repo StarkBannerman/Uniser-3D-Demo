@@ -100,9 +100,9 @@ export const bedroom: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Nine ceiling downlights and the wash over the wardrobe run, 2700 K to 5000 K. The circuit that is at seventy in the morning and off by bedtime, which is the whole argument for tunable white in a room somebody wakes up in.",
+        "Nine ceiling downlights and the wash over the wardrobe run, 2700 K to 4000 K. The circuit that is at seventy in the morning and off by bedtime, which is the whole argument for tunable white in a room somebody wakes up in.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 9,
       wattsEach: 9,
       lumensEach: 800,
@@ -117,9 +117,9 @@ export const bedroom: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "Twenty-four metres in the tray ceiling, across the artwork and along the curtain head, 2700 K to 5000 K. It is the only circuit in the room with no source a person lying in bed can see, which is exactly why it carries the evening.",
+        "Twenty-four metres in the tray ceiling, across the artwork and along the curtain head, 2700 K to 4000 K. It is the only circuit in the room with no source a person lying in bed can see, which is exactly why it carries the evening.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 24, // metres of run
       wattsEach: 5,
       lumensEach: 450,
@@ -265,7 +265,16 @@ export const bedroom: Space = {
       subsystem: "av",
       pitch:
         "The screen on the slat wall opposite the bed. Off in every scene, because a bedroom scene that switches a television on is a scene nobody presses twice.",
-      sources: ["Streaming", "Set-top", "Cast"],
+      /**
+       * Named services rather than the generic three.
+       *
+       * "Streaming" told a client nothing and drew nothing: the stage
+       * paints a picture from whatever the source is called, and a word
+       * no service answers to falls through to the abstract wash. Sanraj
+       * asked for the bedroom screen to read as a television somebody
+       * actually watches, so the sources are the things on it.
+       */
+      sources: ["Netflix", "YouTube", "Set-top"],
       hasScreen: false,
       ratedWatts: 120,
       glow: [],
@@ -320,12 +329,12 @@ export const bedroom: Space = {
       name: "Morning",
       icon: "☼",
       blurb:
-        "Waking up. The drapes go back first and the room comes up behind them at 5000 K — daylight arrives before the fittings do, which is the only order that feels like morning rather than like a light being switched on.",
+        "Waking up. The drapes go back first and the room comes up behind them at 4000 K — daylight arrives before the fittings do, which is the only order that feels like morning rather than like a light being switched on.",
       fadeMs: 2400,
       daylight: { day_sky: 85, day_morning: 100, day_midday: 0, day_evening: 0, sky: 0 },
       targets: {
-        "br-general": { on: true, level: 70, cct: 5000, sat: 0 },
-        "br-cove": { on: true, level: 50, cct: 5000, sat: 0 },
+        "br-general": { on: true, level: 70, cct: 4000, sat: 0 },
+        "br-cove": { on: true, level: 50, cct: 4000, sat: 0 },
         "br-bedside-l": { on: false },
         "br-bedside-r": { on: false },
         "br-reading": { on: false },
@@ -475,7 +484,19 @@ export const bedroom: Space = {
         "br-wardrobe": { on: true, level: 40 },
         "br-path": { on: true, level: 30 },
         "br-fan": { on: true, speed: 1 },
-        "br-curtain": { blackout: 0 },
+        /**
+         * The drapes are deliberately *not* reset here.
+         *
+         * Every other line in this block sets a light to what the beats
+         * move it from, which costs nothing because a lamp changes level
+         * instantly. A curtain does not: forcing it open before the beat
+         * that closes it means a client who presses Good night on an
+         * already-dark room watches the drapes travel all the way open
+         * and then all the way shut again. Sanraj reported exactly that.
+         *
+         * Left out, the motor closes from wherever it actually is, and
+         * the runner skips the step entirely when it is already across.
+         */
         "br-ac": { on: true, setpointC: 24, mode: "cool", fan: 2 },
         "br-tv": { on: false },
       },
@@ -553,14 +574,14 @@ export const bedroom: Space = {
       kind: "circadian",
       name: "Circadian Tuning",
       explain:
-        "The ceiling and the cove follow the hour when no scene has claimed them — 5000 K at seven in the morning, 2700 K by ten at night. The lamps, the reading spots and the path lighting hold their colour, which is what lets the room get warmer through the evening without anything appearing to change.",
+        "The ceiling and the cove follow the hour when no scene has claimed them — 4000 K at seven in the morning, 2700 K by ten at night. The lamps, the reading spots and the path lighting hold their colour, which is what lets the room get warmer through the evening without anything appearing to change.",
       enabledByDefault: true,
       deviceIds: ["br-general", "br-cove"],
       curve: [
         { min: 0, cct: 2700 },
-        { min: 360, cct: 4000 },
-        { min: 420, cct: 5000 },
-        { min: 720, cct: 5000 },
+        { min: 360, cct: 3300 },
+        { min: 420, cct: 4000 },
+        { min: 720, cct: 4000 },
         { min: 1020, cct: 3500 },
         { min: 1200, cct: 2700 },
         { min: 1380, cct: 2700 },

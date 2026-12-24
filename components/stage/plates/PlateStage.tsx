@@ -64,6 +64,7 @@ import {
 } from "./fanseq";
 import { CLOCK_EASE_MS } from "./profile";
 import { profileFor } from "./profiles";
+import { screenServiceForSource, type ScreenService } from "@/lib/media";
 import {
   computeWeights,
   dayness,
@@ -329,6 +330,141 @@ function VideoCallScreen() {
   );
 }
 
+/**
+ * What a source looks like from across a room.
+ *
+ * The same constraint as the call above, and the same answer. The screen is
+ * about a hundred pixels wide on a laptop and half that on a phone, so none
+ * of this can be read — what survives is a colour and one shape. A red mark
+ * on near-black is Netflix to anybody who has ever opened it; a red lozenge
+ * with a white arrow in it is YouTube; four geometric buttons are a games
+ * console. Somebody who owns the thing recognises it instantly, and
+ * somebody who does not sees a television that is on, which is the job.
+ *
+ * Drawn from primitives, not shipped as artwork: an impression of a service
+ * at the size the room renders it, rather than anybody's logo file.
+ */
+function ServiceScreen({ variant }: { variant: ScreenService }) {
+  if (variant === "netflix") {
+    const red = "#e50914";
+    return (
+      <span aria-hidden className="absolute inset-0" style={{ background: "#0b0b0f" }}>
+        {/* The spill the mark throws on its own black, which is most of
+            what reads at this size — the shape is only a dozen pixels. */}
+        <span
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{
+            width: "70%",
+            height: "80%",
+            background:
+              "radial-gradient(ellipse at center, rgba(229,9,20,0.38), transparent 70%)",
+            filter: "blur(6px)",
+          }}
+        />
+        {/* Two uprights and the stroke between them. */}
+        <span className="absolute" style={{ left: "38%", top: "26%", width: "24%", height: "48%" }}>
+          <span className="absolute" style={{ left: 0, top: 0, width: "26%", height: "100%", background: red }} />
+          <span className="absolute" style={{ right: 0, top: 0, width: "26%", height: "100%", background: red }} />
+          <span
+            className="absolute inset-0"
+            style={{ background: red, clipPath: "polygon(0 0, 26% 0, 100% 100%, 74% 100%)" }}
+          />
+        </span>
+      </span>
+    );
+  }
+
+  if (variant === "youtube") {
+    return (
+      <span aria-hidden className="absolute inset-0" style={{ background: "#131316" }}>
+        <span
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{ width: "34%", height: "24%", borderRadius: "22%", background: "#ff0033" }}
+        >
+          <span
+            className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{
+              width: "30%",
+              height: "46%",
+              background: "#ffffff",
+              clipPath: "polygon(0 0, 100% 50%, 0 100%)",
+            }}
+          />
+        </span>
+      </span>
+    );
+  }
+
+  if (variant === "console") {
+    /**
+     * Four face buttons in a diamond.
+     *
+     * A wordmark at this size is a grey smudge; these are geometry, and
+     * geometry is the one thing that survives being a dozen pixels wide.
+     * Laid out as a controller's buttons are — one at each compass point.
+     */
+    const marks: { left: string; top: string; shape: "tri" | "circ" | "cross" | "sq" }[] = [
+      { left: "50%", top: "26%", shape: "tri" },
+      { left: "68%", top: "50%", shape: "circ" },
+      { left: "50%", top: "74%", shape: "cross" },
+      { left: "32%", top: "50%", shape: "sq" },
+    ];
+    return (
+      <span aria-hidden className="absolute inset-0" style={{ background: "#0a0f1c" }}>
+        <span
+          className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+          style={{
+            width: "80%",
+            height: "90%",
+            background:
+              "radial-gradient(ellipse at center, rgba(60,130,255,0.30), transparent 72%)",
+            filter: "blur(7px)",
+          }}
+        />
+        {marks.map((m) => (
+          <span
+            key={m.shape}
+            className="absolute -translate-x-1/2 -translate-y-1/2"
+            style={{
+              left: m.left,
+              top: m.top,
+              width: "13%",
+              height: "17%",
+              ...(m.shape === "circ"
+                ? { borderRadius: "50%", boxShadow: "inset 0 0 0 1.5px #dfe6f2" }
+                : m.shape === "sq"
+                  ? { boxShadow: "inset 0 0 0 1.5px #dfe6f2" }
+                  : m.shape === "tri"
+                    ? { background: "#dfe6f2", clipPath: "polygon(50% 0, 100% 100%, 0 100%)" }
+                    : {
+                        background: "#dfe6f2",
+                        clipPath:
+                          "polygon(42% 0, 58% 0, 58% 42%, 100% 42%, 100% 58%, 58% 58%, 58% 100%, 42% 100%, 42% 58%, 0 58%, 0 42%, 42% 42%)",
+                      }),
+            }}
+          />
+        ))}
+      </span>
+    );
+  }
+
+  // Apple TV: a dark screen with one soft light on it, which is honestly
+  // all that resolves. Anything more becomes a grey smudge.
+  return (
+    <span aria-hidden className="absolute inset-0" style={{ background: "#0d0d0f" }}>
+      <span
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
+        style={{
+          width: "26%",
+          height: "36%",
+          background:
+            "radial-gradient(circle at 40% 35%, #f4f6f8, #9aa1ab 60%, #4a5058 100%)",
+        }}
+      />
+    </span>
+  );
+}
+
 /** Cubic ease-in-out. */
 const easeInOut = (p: number) =>
   p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
@@ -397,6 +533,8 @@ export function PlateStage({
   overlay,
   cues,
   screenArt = "ambient",
+  screenRectName = "tv_rect",
+  screenDeviceId: screenDeviceIdProp,
   controlsOpen = false,
 }: {
   dir: string;
@@ -441,7 +579,11 @@ export function PlateStage({
   /** Soft overlays the space opts into. See `Space.plates.cues`. */
   cues?: ("tv" | "screen" | "airflow")[];
   /** What the `screen` cue paints. See `Space.plates.screenArt`. */
-  screenArt?: "ambient" | "videocall";
+  screenArt?: "ambient" | "videocall" | ScreenService;
+  /** Which rectangle it paints inside. See `Space.plates.screenRect`. */
+  screenRectName?: string;
+  /** Which device says there is a picture. See `Space.plates.screenDeviceId`. */
+  screenDeviceId?: string;
   /** Controls tab is showing, so the room should say where each circuit is. */
   controlsOpen?: boolean;
 }) {
@@ -1314,12 +1456,23 @@ export function PlateStage({
    * painting a gradient over the middle of the room.
    */
   const screenRect = cues?.includes("screen")
-    ? rectNamed(hotspots, "tv_rect")
+    ? rectNamed(hotspots, screenRectName)
     : null;
-  const screenDeviceId = space?.plates?.hotspotAliases?.tv?.deviceId;
-  const screenOn = Boolean(
-    screenDeviceId && (states[screenDeviceId] as AvState | undefined)?.on,
-  );
+  const screenDeviceId =
+    screenDeviceIdProp ?? space?.plates?.hotspotAliases?.tv?.deviceId;
+  const screenState = screenDeviceId
+    ? (states[screenDeviceId] as AvState | undefined)
+    : undefined;
+  const screenOn = Boolean(screenState?.on);
+  /**
+   * What the picture is, which the room's own source decides.
+   *
+   * A space can still name a fixed `screenArt` — the boardroom is always
+   * a call, whatever its transport claims — but where the source is a
+   * service the picture follows it, so switching the den to the console
+   * puts a controller on the screen without a second place to edit.
+   */
+  const screenService = screenServiceForSource(screenState?.source) ?? screenArt;
   /**
    * How much of the television a descending projection screen has taken.
    *
@@ -1341,8 +1494,21 @@ export function PlateStage({
         1,
       )
     : 0;
+  /**
+   * Whether the picture belongs *to* the descending screen rather than
+   * behind it.
+   *
+   * A room naming the overlay's own rectangle as its screen is a room
+   * whose picture arrives on the fabric — the den. There the image is not
+   * something the screen hides, it is the only reason the screen came
+   * down, and it has to appear row by row as the fabric does. A room that
+   * names a different rectangle is a television with a screen descending
+   * in front of it, which is the boardroom's case and the opposite one.
+   */
+  const screenIsProjection =
+    overlay?.travel === "drop" && (overlay.rect ?? "") === screenRectName;
   let tvCovered = 0;
-  if (screenRect && overlayDropRect && overlayDropPos > 0) {
+  if (!screenIsProjection && screenRect && overlayDropRect && overlayDropPos > 0) {
     const overlaps =
       overlayDropRect[0] < screenRect[2] && overlayDropRect[2] > screenRect[0];
     if (overlaps) {
@@ -1352,6 +1518,8 @@ export function PlateStage({
       tvCovered = Math.min(Math.max((line - screenRect[1]) / (span || 1), 0), 1);
     }
   }
+  /** How much of the fabric is down, and so how much picture there is. */
+  const screenRevealed = screenIsProjection ? overlayDropPos : 1;
 
   return (
     <div ref={containerRef} className="absolute inset-0">
@@ -1436,7 +1604,7 @@ export function PlateStage({
         * they are the one object in this room that no plate was
         * rendered for.
         */}
-      {ready && !failed && screenRect && screenOn && (
+      {ready && !failed && screenRect && screenOn && screenRevealed > 0 && (
         <>
           <span
             aria-hidden
@@ -1447,19 +1615,29 @@ export function PlateStage({
               width: `${(screenRect[2] - screenRect[0]) * 100}%`,
               height: `${(screenRect[3] - screenRect[1]) * 100}%`,
               opacity: 0.85,
-              // Clipped from the top by whatever the projection screen has
-              // already covered, so the call disappears behind the fabric
-              // row by row instead of shining through it.
-              clipPath: tvCovered > 0 ? `inset(${tvCovered * 100}% 0 0 0)` : undefined,
+              // Two opposite clips, and which one applies is which side of
+              // the fabric the picture is on. A television behind a
+              // descending screen loses its rows from the top as the
+              // screen covers them; a picture *on* that screen gains its
+              // rows from the top as the screen unrolls. Getting these the
+              // wrong way round is how a call ends up shining through the
+              // thing that is meant to be hiding it.
+              clipPath: screenIsProjection
+                ? screenRevealed < 1
+                  ? `inset(0 0 ${(1 - screenRevealed) * 100}% 0)`
+                  : undefined
+                : tvCovered > 0
+                  ? `inset(${tvCovered * 100}% 0 0 0)`
+                  : undefined,
               animation:
-                screenArt === "videocall"
-                  ? undefined
-                  : "screen-tone 17s ease-in-out infinite",
+                screenService === "ambient"
+                  ? "screen-tone 17s ease-in-out infinite"
+                  : undefined,
             }}
           >
-            {screenArt === "videocall" ? (
+            {screenService === "videocall" ? (
               <VideoCallScreen />
-            ) : (
+            ) : screenService === "ambient" ? (
               <span
                 aria-hidden
                 className="absolute inset-0"
@@ -1469,6 +1647,8 @@ export function PlateStage({
                   animation: "screen-drift 23s ease-in-out infinite",
                 }}
               />
+            ) : (
+              <ServiceScreen variant={screenService} />
             )}
           </span>
           <span
@@ -1482,8 +1662,10 @@ export function PlateStage({
               background:
                 "radial-gradient(ellipse at top center, rgba(120,180,255,0.22), rgba(120,180,255,0.07) 45%, transparent 72%)",
               filter: "blur(12px)",
-              // The spill goes with the picture that casts it.
-              opacity: 1 - tvCovered,
+              // The spill goes with the picture that casts it — growing as
+              // a projection screen unrolls, fading as a drop screen hides
+              // a television.
+              opacity: screenIsProjection ? screenRevealed : 1 - tvCovered,
             }}
           />
         </>

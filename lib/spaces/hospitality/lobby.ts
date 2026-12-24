@@ -394,7 +394,7 @@ export const lobby: Space = {
         // low eastern sun at seven-thirty is exactly what a sheer is for, and the view is the thing a breakfast guest is looking at
         "ca-shade": { sheer: 100, blackout: 0 },
         "ca-ac": { on: true, setpointC: 22, mode: "cool", fan: 2 },
-        "ca-music": { source: "Morning", volume: 18 },
+        "ca-music": { on: true, source: "Morning", volume: 18 },
       },
       highlight: ["proplus-downlight", "connekt-profile"],
     },
@@ -418,7 +418,7 @@ export const lobby: Space = {
         // midday is heat and glare, not privacy, so the blind does it and the sheer stays off the glass
         "ca-shade": { sheer: 0, blackout: 100 },
         "ca-ac": { on: true, setpointC: 22, mode: "cool", fan: 2 },
-        "ca-music": { source: "Lobby Ambient", volume: 16 },
+        "ca-music": { on: true, source: "Lobby Ambient", volume: 16 },
       },
       highlight: ["proplus-downlight"],
     },
@@ -506,7 +506,7 @@ export const lobby: Space = {
           label: "Background music starts",
           holdMs: 2000,
           targets: {
-            "ca-music": { source: "Lounge Jazz", volume: 30 },
+            "ca-music": { on: true, source: "Lounge Jazz", volume: 30 },
           },
         },
       ],
@@ -532,7 +532,7 @@ export const lobby: Space = {
         // the facade is lit for the street after midnight; covering it defeats the scene
         "ca-shade": { sheer: 0, blackout: 0 },
         "ca-ac": { on: true, setpointC: 23, mode: "cool", fan: 1 },
-        "ca-music": { source: "Lobby Ambient", volume: 14 },
+        "ca-music": { on: true, source: "Lobby Ambient", volume: 14 },
       },
       highlight: ["connekt-profile", "pipeline-pendant"],
     },
@@ -555,7 +555,7 @@ export const lobby: Space = {
         // softened for arrival at any hour, with the view kept
         "ca-shade": { sheer: 100, blackout: 0 },
         "ca-ac": { on: true, setpointC: 22, mode: "cool", fan: 3 },
-        "ca-music": { source: "Lounge Jazz", volume: 26 },
+        "ca-music": { on: true, source: "Lounge Jazz", volume: 26 },
       },
       highlight: ["connekt-profile", "magneto-track"],
     },
@@ -587,7 +587,7 @@ export const lobby: Space = {
         // a function wants the lounge to be the room, not the car park
         "ca-shade": { sheer: 100, blackout: 100 },
         "ca-ac": { on: true, setpointC: 21, mode: "cool", fan: 4 },
-        "ca-music": { source: "Event Set", volume: 40 },
+        "ca-music": { on: true, source: "Event Set", volume: 40 },
       },
       highlight: ["pipeline-pendant", "smartspaces-audio"],
     },

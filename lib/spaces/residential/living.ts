@@ -109,9 +109,9 @@ export const living: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Nine ceiling downlights over the seating and the dining table, 2700 K to 5000 K. The circuit a room needs when somebody is looking for a dropped earring and the one it should almost never be lit by otherwise — which is the entire argument for having the other five.",
+        "Nine ceiling downlights over the seating and the dining table, 2700 K to 4000 K. The circuit a room needs when somebody is looking for a dropped earring and the one it should almost never be lit by otherwise — which is the entire argument for having the other five.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 9,
       wattsEach: 9,
       lumensEach: 800,
@@ -126,9 +126,9 @@ export const living: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "Twenty-two metres of indirect run in the tray ceiling and over the curtain head, 2700 K to 5000 K. No visible source anywhere in the room, which is why it is the circuit that carries every evening scene and the one that goes up when guests arrive.",
+        "Twenty-two metres of indirect run in the tray ceiling and over the curtain head, 2700 K to 4000 K. No visible source anywhere in the room, which is why it is the circuit that carries every evening scene and the one that goes up when guests arrive.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 22, // metres of run
       wattsEach: 5,
       lumensEach: 450,
@@ -189,7 +189,7 @@ export const living: Space = {
       pitch:
         "Twelve metres of RGBW under the TV wall and behind the shelves — the only circuit in the room that does colour, and deliberately the only one. Eight presets and a hue slider, and in Party it cycles slowly through the warm half of the wheel on its own.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       rgb: true,
       /**
        * The eight the brief asks for, left to right.
@@ -378,7 +378,7 @@ export const living: Space = {
         "lv-rgb": { on: false },
         "lv-curtain": { blackout: 0 },
         "lv-tv": { on: false },
-        "lv-music": { source: "Living Ambient", volume: 25 },
+        "lv-music": { on: true, source: "Living Ambient", volume: 25 },
         "lv-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
         "lv-fan": { on: true, speed: 1 },
       },
@@ -403,7 +403,7 @@ export const living: Space = {
         "lv-rgb": { on: true, level: 30, hue: 35, sat: 70 },
         "lv-curtain": { blackout: 40 },
         "lv-tv": { on: false },
-        "lv-music": { source: "Living Ambient", volume: 20 },
+        "lv-music": { on: true, source: "Living Ambient", volume: 20 },
         "lv-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
         "lv-fan": { on: true, speed: 1 },
       },
@@ -427,7 +427,7 @@ export const living: Space = {
         "lv-rgb": { on: true, level: 50, cct: 2700, hue: 35, sat: 0 },
         "lv-curtain": { blackout: 0 },
         "lv-tv": { on: false },
-        "lv-music": { source: "Dinner", volume: 40 },
+        "lv-music": { on: true, source: "Dinner", volume: 40 },
         "lv-ac": { on: true, setpointC: 23, mode: "cool", fan: 2 },
         "lv-fan": { on: true, speed: 2 },
       },
@@ -451,7 +451,7 @@ export const living: Space = {
         "lv-rgb": { on: true, level: 80, hue: 320, sat: 90 },
         "lv-curtain": { blackout: 100 },
         "lv-tv": { on: false },
-        "lv-music": { source: "Party", volume: 70 },
+        "lv-music": { on: true, source: "Party", volume: 70 },
         "lv-ac": { on: true, setpointC: 22, mode: "cool", fan: 3 },
         "lv-fan": { on: true, speed: 3 },
       },
@@ -493,9 +493,15 @@ export const living: Space = {
         "lv-accent": { on: true, level: 60 },
         "lv-tvwall": { on: true, level: 40 },
         "lv-rgb": { on: false },
-        "lv-curtain": { blackout: 0 },
+        /**
+         * The drapes are deliberately *not* reset here. See the bedroom:
+         * forcing them open before the beat that closes them is what made
+         * Movie look like it opened the curtains first. The motor now
+         * closes from wherever it is, and the runner skips the step when
+         * it is already across.
+         */
         "lv-tv": { on: false, source: "Netflix" },
-        "lv-music": { source: "Living Ambient", volume: 25 },
+        "lv-music": { on: true, source: "Living Ambient", volume: 25 },
         "lv-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
         "lv-fan": { on: true, speed: 1 },
       },
@@ -588,14 +594,14 @@ export const living: Space = {
       kind: "circadian",
       name: "Circadian Tuning",
       explain:
-        "The ceiling and the cove share one colour temperature and follow the hour when no scene has claimed them — 5000 K at seven in the morning, 2700 K by ten at night. The pendants, the accents and the TV wall hold their colour, which is what lets the room warm through the evening without anything appearing to change.",
+        "The ceiling and the cove share one colour temperature and follow the hour when no scene has claimed them — 4000 K at seven in the morning, 2700 K by ten at night. The pendants, the accents and the TV wall hold their colour, which is what lets the room warm through the evening without anything appearing to change.",
       enabledByDefault: true,
       deviceIds: ["lv-general", "lv-cove"],
       curve: [
         { min: 0, cct: 2700 },
-        { min: 360, cct: 4000 },
-        { min: 420, cct: 5000 },
-        { min: 720, cct: 5000 },
+        { min: 360, cct: 3300 },
+        { min: 420, cct: 4000 },
+        { min: 720, cct: 4000 },
         { min: 1020, cct: 3500 },
         { min: 1200, cct: 2700 },
         { min: 1380, cct: 2700 },

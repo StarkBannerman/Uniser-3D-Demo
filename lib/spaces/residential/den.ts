@@ -98,6 +98,24 @@ export const den: Space = {
       travel: "drop",
       pinLayers: ["dn_projection"],
     },
+    /**
+     * The picture on the screen, which no plate was rendered with.
+     *
+     * `dn_projection` lights the room off the screen — that part is
+     * path-traced, and in a den at five per cent it *is* the lighting —
+     * but the plate's own rectangle is a flat lit panel. A client looking
+     * at a media room wants to know what is playing on it, and Sanraj
+     * asked for the console in Gaming by name.
+     *
+     * It paints `screen_rect`, the same rectangle the overlay rolls down,
+     * so the image arrives on the fabric row by row as the screen does
+     * rather than hanging in the air waiting for it. `dn-media` is what
+     * decides, because the transport is the thing with a source on it:
+     * `dn-av` is only the motor.
+     */
+    cues: ["screen"],
+    screenRect: "screen_rect",
+    screenDeviceId: "dn-media",
     hotspotAliases: {
       screen: { deviceId: "dn-av", label: "Projection screen" },
       projector: { deviceId: "dn-projection", label: "Projector" },
@@ -326,16 +344,19 @@ export const den: Space = {
       subsystem: "av",
       pitch:
         "The streamer, the console and the laptop input, on one transport. The source is part of every scene here for the same reason the setpoint is: a room that comes up for a film and leaves the console on the screen has only done half of it.",
-      sources: ["Netflix", "Apple TV", "YouTube", "Game console", "HDMI laptop", "Music"],
       /**
-       * Only Music gets a bed.
+       * Five pictures, and no music.
        *
-       * The other five are pictures. A room showing Netflix while a lounge
-       * loop plays under it is not a room with its sound on, it is two
-       * things happening at once — and the one source here that actually
-       * makes a sound is the one named Music.
+       * This used to carry a sixth source called Music with a bed mapped
+       * to it, and that map never played a note: `AmbientAudio` finds the
+       * room's music system by id, and only a device whose id ends in
+       * `-music` is one. The den had none, so the whole room was silent —
+       * which is what Sanraj heard when he asked for background music on
+       * the AV system. Music now belongs to `dn-music` below, which is
+       * what the ceiling speakers are wired to, and this stays what it
+       * always was: the transport that puts a picture on the screen.
        */
-      sourceFiles: { Music: "lounge" },
+      sources: ["Netflix", "Apple TV", "YouTube", "Game console", "HDMI laptop"],
       /** What the card prints under "Now playing". */
       nowPlaying: {
         Netflix: "Episode 4 · Nightfall",
@@ -343,9 +364,45 @@ export const den: Space = {
         YouTube: "Live · the city at night",
         "Game console": "Player one · lobby",
         "HDMI laptop": "Laptop · Q3 review",
-        Music: "Evening playlist",
       },
       ratedWatts: 45,
+      glow: [],
+    },
+    {
+      /**
+       * The ceiling speakers, as an audio zone of their own.
+       *
+       * A media room with one transport can only ever be doing one thing:
+       * the film's sound or a playlist, never a playlist under a game. A
+       * real rack separates them, and so does the living room — this is
+       * the same `-music` device that room has, on the in-ceiling pair
+       * Sanraj asked to see in the render.
+       *
+       * The id has to end in `-music`. That is not a convention, it is how
+       * `AmbientAudio` finds the one device in a room whose sources are
+       * beds rather than inputs.
+       */
+      id: "dn-music",
+      kind: "av",
+      name: "Speakers",
+      zoneId: "dn-main",
+      productId: "smartspaces-audio",
+      subsystem: "av",
+      pitch:
+        "Four in-ceiling drivers over the seating, on their own zone. The one part of a media room that earns its keep when nobody is watching anything — and the reason the room can be a kitchen-adjacent lounge on a Sunday and a cinema at nine.",
+      /**
+       * Mapped by name onto the files in `public/audio/`, the same way the
+       * living room and the lobby do it. Without the map the loader slugs
+       * the source name, finds no file, and the speakers switch on to
+       * silence — which is worse than being off.
+       */
+      sourceFiles: {
+        "Den Ambient": "ambient",
+        Lounge: "lounge",
+        Party: "launch-set",
+      },
+      sources: ["Den Ambient", "Lounge", "Party"],
+      ratedWatts: 60,
       glow: [],
     },
     {
@@ -409,6 +466,7 @@ export const den: Space = {
         "dn-av": { on: false, screen: 0 },
         "dn-projection": { on: false },
         "dn-media": { on: false },
+        "dn-music": { on: true, source: "Den Ambient", volume: 18 },
         "dn-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
       },
       highlight: ["proplus-downlight", "magneto-track"],
@@ -430,7 +488,8 @@ export const den: Space = {
         "dn-curtain": { blackout: 50 },
         "dn-av": { on: true, volume: 20, screen: 0 },
         "dn-projection": { on: false },
-        "dn-media": { on: true, source: "Music" },
+        "dn-media": { on: false },
+        "dn-music": { on: true, source: "Lounge", volume: 30 },
         "dn-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
       },
       highlight: ["connekt-profile", "flexi-delta-rgb"],
@@ -453,6 +512,7 @@ export const den: Space = {
         "dn-av": { on: true, volume: 60, screen: 100 },
         "dn-projection": { on: true, level: 100 },
         "dn-media": { on: true, source: "Game console" },
+        "dn-music": { on: false },
         "dn-ac": { on: true, setpointC: 23, mode: "cool", fan: 2 },
       },
       /**
@@ -491,10 +551,24 @@ export const den: Space = {
         "dn-accent": { on: true, level: 70 },
         "dn-rgb": { on: false },
         "dn-bias": { on: false },
-        "dn-curtain": { blackout: 0 },
-        "dn-av": { on: false, screen: 0 },
+        /**
+         * Neither motor is reset here. See the bedroom.
+         *
+         * This room had the fault twice: the drapes opened before the
+         * beat that drew them, and the screen rolled all the way up
+         * before the beat that sent it down. On a room already set for a
+         * film that is eleven seconds of hardware travelling the wrong
+         * way, which is what Sanraj reported as the screen not moving
+         * correctly. `on: false` stays — a projector lamp is not a motor
+         * and has no travel to undo.
+         *
+         * Welcome above keeps both resets, and should: a scene called
+         * Welcome means the drapes open and the screen up.
+         */
+        "dn-av": { on: false },
         "dn-projection": { on: false },
         "dn-media": { on: false, source: "Netflix" },
+        "dn-music": { on: false },
         "dn-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
       },
       steps: [
@@ -562,6 +636,7 @@ export const den: Space = {
         "dn-av": { on: true, volume: 40, screen: 100 },
         "dn-projection": { on: true, level: 100 },
         "dn-media": { on: true, source: "HDMI laptop" },
+        "dn-music": { on: false },
         "dn-ac": { on: true, setpointC: 23, mode: "cool", fan: 2 },
       },
       highlight: ["smartspaces-av", "proplus-downlight"],
@@ -609,6 +684,7 @@ export const den: Space = {
           targets: {
             "dn-av": { on: false },
             "dn-media": { on: false },
+            "dn-music": { on: false },
             "dn-ac": { on: false },
           },
         },
@@ -630,6 +706,7 @@ export const den: Space = {
     "dn-curtain": { blackout: 0 },
     "dn-av": { on: false, source: "Projector", volume: 40, screen: 0 },
     "dn-media": { on: false, source: "Netflix" },
+    "dn-music": { on: false, source: "Den Ambient", volume: 25 },
     "dn-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
   },
 
