@@ -949,7 +949,55 @@ with open(os.path.join(OUT, "hotspots.json"), "w") as f:
 
 if FANBLUR:   # spin the fan over one frame with motion blur, render only its rectangle
     scene.frame_start = scene.frame_end = 1; scene.frame_set(1)
-    piv = fan_obj
+    """
+    Spin the fan about its own axis, which is not where its origin is.
+
+    `place_asset` puts the instance empty at the point the fan hangs from,
+    (12.2, 8.6). The model inside that collection is not centred on its own
+    origin: its canopy sits at (12.0633, 8.5844), 138 mm away. Rotating the
+    empty therefore swings the whole fan - canopy, rod, motor and all - round
+    a 138 mm circle, which is what a client reported as "the entire fan is
+    rotating instead of just the wings".
+
+    The bounding box hides it. The blades dominate it and they are near
+    enough symmetric about the empty, so the box centre sits still at
+    (12.2000, 8.6000) through a whole turn while the body swings inside it.
+    Measuring that box is how this was missed twice.
+
+    So: find the axis from the canopy, which is the one part of a ceiling fan
+    that is certainly axisymmetric and certainly on the axis, and hang the fan
+    off a pivot empty placed there. Measured, not hardcoded, so it survives a
+    different asset or a moved fan.
+    """
+    bpy.context.view_layer.update()
+    _dg = bpy.context.evaluated_depsgraph_get()
+    _pts = []
+    for _inst in _dg.object_instances:
+        _ob = _inst.object
+        if _ob.type != "MESH" or not _ob.data.vertices:
+            continue
+        _root = _inst.parent.name if _inst.is_instance and _inst.parent else _ob.name
+        if _root != fan_obj.name:
+            continue
+        _m = _inst.matrix_world
+        _pts.extend(_m @ _v.co for _v in _ob.data.vertices)
+    if _pts:
+        _zs = [q.z for q in _pts]
+        _top = max(_zs) - (max(_zs) - min(_zs)) * 0.06
+        _cap = [q for q in _pts if q.z >= _top]
+        _ax = (min(q.x for q in _cap) + max(q.x for q in _cap)) / 2
+        _ay = (min(q.y for q in _cap) + max(q.y for q in _cap)) / 2
+    else:
+        _ax, _ay = FAN[0], FAN[1]
+    print(f"[uniser] fan axis from canopy: ({_ax:.4f}, {_ay:.4f}); "
+          f"object origin ({fan_obj.location.x:.4f}, {fan_obj.location.y:.4f})")
+    piv = bpy.data.objects.new("fan_pivot", None)
+    piv.location = (_ax, _ay, fan_obj.location.z)
+    ROOT.objects.link(piv)
+    bpy.context.view_layer.update()
+    fan_obj.parent = piv
+    fan_obj.matrix_parent_inverse = piv.matrix_world.inverted()
+
     # How far the blades travel inside one exposure.
     #
     # 100 degrees for the single still: it is one frame that has to say "this
