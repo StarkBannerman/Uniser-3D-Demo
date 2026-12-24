@@ -17,14 +17,12 @@ export function PanelSurface() {
   const space = useSim((s) => s.space);
   if (!space) return null;
 
-  const gangs = space.keypad?.scenes?.length ?? space.scenes.length;
-
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-1 pb-2">
       <p className="px-1 pb-3 text-[11px] leading-snug text-shell-500">
-        {space.keypad?.layout === "grid"
-          ? `An eight-gang plate beside the door. Four scenes engraved, the rest on the app.`
-          : `A ${gangs}-scene plate beside the door, with the room's functions down the second column.`}
+        The plate beside the door: eight gangs, engraved at the factory. The
+        words never change — the LED carries the state, which is how you read a
+        keypad from across a room.
       </p>
       <Keypad />
     </div>
