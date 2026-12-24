@@ -1,7 +1,7 @@
 """
 Build the ceiling-fan frame atlas from a set of `--fanblur --fanframe N` renders.
 
-    python3 convert_fanseq.py out_office ../public/plates/office_fanseq
+    python3 convert_fanseq.py out_office ../public/plates/office_fanseq ../public/plates/office
 
 This is the tool `render/README.md` spent a year recording as missing. Its
 absence had a real cost: when v20 removed `fan_light_disc` at the client's
@@ -14,10 +14,18 @@ What it writes, per circuit that lights the fan:
     sd/<layer>.webp   the same at half size, for phones
     fanseq.json       tile geometry and the scale each atlas decodes by
 
-Encoding is the base plates' exactly - `linear = pow(texel, gamma) * scale`,
-and `scale` is one number per layer across the whole sequence rather than per
-frame, because a per-frame white point would make the fan flicker as the
-blades turn. See `components/stage/plates/fanseq.ts` for the other side.
+Encoding is the base plates' exactly - `linear = pow(texel, gamma) * scale` -
+and the third argument is not optional, because `scale` must be *the base
+plate's own number for that layer*. The shader never reads the scales in
+`fanseq.json`; it indexes the atlas by layer and decodes with the uniform it
+already has for the base plate. Encode against anything else and the
+rectangle composites at the wrong brightness.
+
+The first version of this script computed its own percentile over the fan
+tile, which is the obvious thing to do and wrong by up to six hundred times:
+`ow_meeting` came out 0.059 against the plate's 36.58, and the fan rectangle
+appeared as a white patch on the ceiling. Hence the argument rather than a
+flag.
 
 Frame 0 is the fan where the base plate has it, so tile 0 is the base render
 with blurred blades and nothing else moved. `--check ../public/plates/office`
@@ -41,10 +49,10 @@ def frame_path(src, i):
 
 
 def main():
-    if len(sys.argv) < 3:
-        sys.exit("usage: convert_fanseq.py <out_office> <public/plates/office_fanseq> [--check <base plate dir>]")
-    src, out = sys.argv[1], sys.argv[2]
-    check = sys.argv[sys.argv.index("--check") + 1] if "--check" in sys.argv else None
+    if len(sys.argv) < 4:
+        sys.exit("usage: convert_fanseq.py <out_office> <public/plates/office_fanseq> <base plate dir>")
+    src, out, base_dir = sys.argv[1], sys.argv[2], sys.argv[3]
+    base_man = json.load(open(os.path.join(base_dir, "manifest.json")))["layers"]
 
     hs = json.load(open(os.path.join(src, "hotspots.json")))
     u0, v0, u1, v1 = hs["fan_rect"]
@@ -93,13 +101,15 @@ def main():
                 tiles.append(np.zeros((th, tw, 3), np.float32)); continue
             tiles.append(np.nan_to_num(np.maximum(img[y0:y1, x0:x1], 0), nan=0.0, posinf=0.0, neginf=0.0))
 
-        # One white point for the whole sequence. Per frame, a blade crossing a
-        # bright patch would move the percentile and the fan would pulse.
-        lum = np.concatenate([t.max(-1).ravel() for t in tiles])
-        nz = lum[lum > 1e-6]
-        scale = float(np.percentile(nz, PCT) * HEADROOM) if nz.size else 0.0
+        # The base plate's own number, not a percentile of this tile. See the
+        # module docstring: the shader decodes the atlas with the uniform it
+        # holds for the base plate, so any other white point is simply wrong.
+        if name not in base_man:
+            print(f"  {name:12s} not in the base plate set, skipped"); continue
+        scale = float(base_man[name]["scale"])
         if scale <= 0:
-            print(f"  {name:12s} empty in the fan rect, skipped"); continue
+            print(f"  {name:12s} base scale is zero, skipped"); continue
+        clipped = float(np.mean([(t.max(-1) > scale).mean() for t in tiles]) * 100)
 
         sheet = np.zeros((th * ROWS, tw * COLS, 3), np.float32)
         for i, t in enumerate(tiles):
@@ -112,13 +122,13 @@ def main():
                                        "WEBP", quality=WEBP_QUALITY, method=6)
         kb = os.path.getsize(os.path.join(out, "hd", f"{name}.webp")) / 1024
         manifest["layers"][name] = {"scale": round(scale, 6)}
-        print(f"  {name:12s} scale {scale:10.4f}   hd {kb:6.0f} KB")
+        print(f"  {name:12s} scale {scale:10.4f} (from the plate)  clipped {clipped:5.2f}%  hd {kb:6.0f} KB")
 
     with open(os.path.join(out, "fanseq.json"), "w") as f:
         json.dump(manifest, f, indent=1)
     print("done:", out)
 
-    if check:
+    if True:
         """
         Frame 0 against the base plate.
 
@@ -135,7 +145,6 @@ def main():
         one exposure of blade travel in it - and nowhere near half.
         """
         print("\nframe 0 against the base plate (it should be the same render, blades aside):")
-        base_man = json.load(open(os.path.join(check, "manifest.json")))["layers"]
 
         def edges(a):
             g = a.mean(axis=2)
@@ -144,7 +153,7 @@ def main():
 
         worst = 0.0
         for name in manifest["layers"]:
-            bp = os.path.join(check, "hd", f"{name}.webp")
+            bp = os.path.join(base_dir, "hd", f"{name}.webp")
             if not os.path.exists(bp):
                 print(f"  {name:12s} not in the base set"); continue
             a = np.asarray(Image.open(os.path.join(out, "hd", f"{name}.webp")).convert("RGB"), np.float32) / 255
