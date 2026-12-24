@@ -379,6 +379,23 @@ export const office: Space = {
       subsystem: "av",
       pitch:
         "Ceiling speakers through the lounge and the pantry, and nowhere near the desks. Carried on the scenes with the light, because the break scene is the one where the floor is supposed to sound different.",
+      /**
+       * Which bed each source plays.
+       *
+       * Mapped by name onto the four files in `public/audio/`, the same way
+       * the lobby and the restaurant do it. Without this the loader falls
+       * through to a slug of the source name, finds no file of that name, and
+       * the room's speakers switch on to silence — which is the whole
+       * complaint: a demo that says the music is playing and plays nothing.
+       *
+       * Lounge is the one `README.md` already named for this room. Focus
+       * doubles up on the drone, same gap as the cabin's.
+       */
+      sourceFiles: {
+        "Floor Ambient": "ambient",
+        Lounge: "lounge",
+        Focus: "ambient",
+      },
       sources: ["Floor Ambient", "Lounge", "Focus"],
       hasScreen: false,
       ratedWatts: 240,

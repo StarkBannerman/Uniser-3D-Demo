@@ -287,6 +287,24 @@ export const living: Space = {
       subsystem: "av",
       pitch:
         "In-ceiling pair over the seating. On in four of the six scenes and off in the one with a film running, which is the only setting of a multi-room system anybody ever argues about.",
+      /**
+       * Which bed each source plays.
+       *
+       * Mapped by name onto the four files in `public/audio/`, the same way
+       * the lobby and the restaurant do it. Without this the loader falls
+       * through to a slug of the source name, finds no file of that name, and
+       * the room's speakers switch on to silence — which is the whole
+       * complaint: a demo that says the music is playing and plays nothing.
+       *
+       * The only room of the four where all three land on a different file:
+       * the drone under the room, the downtempo bed over dinner, and the
+       * upbeat electronic one for a party.
+       */
+      sourceFiles: {
+        "Living Ambient": "ambient",
+        Dinner: "lounge",
+        Party: "launch-set",
+      },
       sources: ["Living Ambient", "Dinner", "Party"],
       ratedWatts: 60,
       glow: [],

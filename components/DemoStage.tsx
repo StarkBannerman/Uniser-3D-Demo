@@ -47,13 +47,19 @@ import { SettingsSurface } from "@/components/surface/SettingsSurface";
  */
 type PhoneTab = "scenes" | "controls" | "automation";
 
-/** The phone wants its designed width; the other three read better narrower. */
-const WIDTH: Record<SurfaceId, string> = {
-  scenes: "lg:w-[320px]",
-  phone: "lg:w-[368px]",
-  panel: "lg:w-[320px]",
-  settings: "lg:w-[320px]",
-};
+/**
+ * One width for every surface.
+ *
+ * They used to differ — 368px for the phone, which is the width its mock was
+ * drawn at, and 320px for the other three, which read better narrower. Each
+ * was the right answer on its own and the set of them was wrong: switching
+ * from Scenes to Phone resized the panel and shoved the room sideways, so a
+ * press that should have changed one thing changed the whole layout.
+ *
+ * 368 wins because it is the one width with a hard requirement behind it. The
+ * other three gain 48px, which costs them nothing.
+ */
+const SURFACE_WIDTH = "lg:w-[368px]";
 
 export function DemoStage({ spaceId }: { spaceId: string }) {
   const loadSpace = useSim((s) => s.loadSpace);
@@ -195,7 +201,7 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
 
           {open && (
             <aside
-              className={`flex w-full shrink-0 flex-col rounded-2xl bg-shell-900/60 p-2 backdrop-blur-md lg:min-h-0 ${WIDTH[open.id]}`}
+              className={`flex w-full shrink-0 flex-col rounded-2xl bg-shell-900/60 p-2 backdrop-blur-md lg:min-h-0 ${SURFACE_WIDTH}`}
             >
               <div className="flex shrink-0 items-center justify-between px-1.5 pb-2 pt-1">
                 <h2 className="text-[11px] font-medium uppercase tracking-[0.12em] text-shell-400">

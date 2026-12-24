@@ -895,7 +895,23 @@ export const useSim = create<SimStore>((set, get) => ({
     // Scrubbing by hand should not make every schedule rule between here and
     // there fire at once, so the rule engine's reference point jumps too.
     lastRuleMin = m;
-    set({ clockMin: m });
+    /**
+     * Dragging the hour releases the scene's hold on the view.
+     *
+     * A scene may name an hour of its own — `Scene.daylight` pins the
+     * exterior layers so Movie keeps its night window whatever the clock
+     * says. Correct when the scene is what moved; wrong the moment somebody
+     * takes hold of the scrubber, because then the slider is the one control
+     * on screen that visibly does nothing, in exactly the rooms a client
+     * reaches for it: the bedroom's Morning, the living room's Welcome.
+     *
+     * So the clock takes the view back, on the same rule the rest of the app
+     * runs on — move a control and the scene lets go. The lights stay where
+     * the scene put them, because the scene is still the claim about the
+     * room; only the window follows the hand on the slider. Pressing the
+     * scene again restores its hour.
+     */
+    set({ clockMin: m, daylightMix: null, daylightTint: null });
   },
 
   setRate: (rate) => set({ rate }),

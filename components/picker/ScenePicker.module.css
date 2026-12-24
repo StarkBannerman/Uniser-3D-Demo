@@ -34,7 +34,12 @@
     #0b2b3e 58%,
     #061722 100%
   );
-  color: var(--color-shell-950);
+  /* Literal, not `shell-950`. This page states that it does not follow the
+     chrome and then read its headline colour off the chrome's ramp anyway —
+     so when that ramp flipped back to dark, the headline went near-black on
+     a near-black stage. The brand tokens below are safe: the brand ramp is
+     not inverted by the theme. */
+  color: #f4f8fb;
 }
 .stage { position: absolute; inset: 0; }
 .room {

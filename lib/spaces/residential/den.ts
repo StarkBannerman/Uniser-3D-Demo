@@ -327,6 +327,15 @@ export const den: Space = {
       pitch:
         "The streamer, the console and the laptop input, on one transport. The source is part of every scene here for the same reason the setpoint is: a room that comes up for a film and leaves the console on the screen has only done half of it.",
       sources: ["Netflix", "Apple TV", "YouTube", "Game console", "HDMI laptop", "Music"],
+      /**
+       * Only Music gets a bed.
+       *
+       * The other five are pictures. A room showing Netflix while a lounge
+       * loop plays under it is not a room with its sound on, it is two
+       * things happening at once — and the one source here that actually
+       * makes a sound is the one named Music.
+       */
+      sourceFiles: { Music: "lounge" },
       /** What the card prints under "Now playing". */
       nowPlaying: {
         Netflix: "Episode 4 · Nightfall",
