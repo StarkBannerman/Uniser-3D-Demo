@@ -21,11 +21,36 @@
   --color-shell-200: #c5ccd8;
   --color-shell-100: #e6eaf0;
 
-  --color-brass-700: #8f6320;
-  --color-brass-600: #b8812c;
-  --color-brass-500: #e0a33f;
-  --color-brass-400: #efbb64;
-  --color-brass-300: #f7d296;
+  /**
+   * The brand accent, from Uniser's own palette.
+   *
+   * 500 is the mark's blue exactly — #2DA7E0, the UNISER wordmark — and 300
+   * is the tint the logo's own antialiasing uses, so the chrome and the
+   * lockup are made of the same colours rather than ones that merely look
+   * close. 400, 600 and 700 are stepped off 500 for hover, press and rule
+   * weights.
+   *
+   * This replaces a brass accent that had been here since the first build.
+   * Brass was chosen to echo the warm light the product sells, and losing
+   * it costs something; what it buys is that the one piece of chrome a
+   * client recognises is now the company's own, and a cool accent against
+   * a warm room arguably makes the light read warmer still.
+   */
+  --color-brand-700: #1a6b92;
+  --color-brand-600: #2389ba;
+  --color-brand-500: #2da7e0;
+  --color-brand-400: #5bbce8;
+  --color-brand-300: #8ecbe7;
+
+  /**
+   * The other two brand colours, for anything that has to be brand-true
+   * rather than legible on dark chrome: the grey of SMARTSPACES and the
+   * near-black of the tagline. The UI neutral stays `shell` — it is a cool
+   * near-black chosen so warm room light reads warm, and #1C1B17 is a warm
+   * near-black that would work against that.
+   */
+  --color-brand-grey: #646563;
+  --color-brand-ink: #1c1b17;
 
   --color-signal-500: #3f9d72;
   --color-warn-500: #d4823a;

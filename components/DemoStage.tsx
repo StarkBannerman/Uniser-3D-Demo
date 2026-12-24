@@ -97,11 +97,22 @@ export function DemoStage({ spaceId }: { spaceId: string }) {
               back to this page. It was a dead mark for as long as clicking it
               would have torn down and rebuilt the WebGL scene only to land you
               where you already were — which mid-pitch looks like a crash. */}
-          <Link
-            href="/"
-            className="text-[11px] font-semibold uppercase tracking-[0.18em] text-brass-500 transition-colors hover:text-brass-400"
-          >
-            SmartSpaces
+          <Link href="/" className="group block" aria-label="Uniser SmartSpaces — home">
+            {/* The lockup, not the word. It carries the tagline and the
+                strapline at this size, which a 11px letterspaced caption
+                never could, and it is the one piece of the screen a client
+                already recognises. */}
+            {/* The compact lockup, not the full one. At 28 px the tagline
+                and the strapline are two bands of illegible grey, which is
+                worse than not setting them: the full lockup belongs on the
+                chooser, where there is room to read it. */}
+            <img
+              src="/brand/uniser-smartspaces-compact.svg"
+              alt="Uniser SmartSpaces"
+              width={997}
+              height={325}
+              className="h-7 w-auto opacity-90 transition-opacity group-hover:opacity-100"
+            />
           </Link>
           <div className="h-5 w-px bg-shell-700" />
           <div>

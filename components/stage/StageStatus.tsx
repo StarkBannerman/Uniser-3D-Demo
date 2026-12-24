@@ -195,7 +195,7 @@ export function StageStatus() {
     >
       <span
         aria-hidden
-        className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-brass-400 ${
+        className={`inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400 ${
           travelling ? "animate-pulse" : ""
         }`}
       />

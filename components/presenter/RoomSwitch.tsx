@@ -50,7 +50,7 @@ export function RoomSwitch({
             key={other}
             href={`/demo/${first.id}`}
             title={`Switch to ${SEGMENT_TITLE[other]}`}
-            className="rounded-md border border-shell-800 bg-shell-900 px-2.5 py-1.5 text-[11px] font-medium text-shell-400 transition-colors hover:border-brass-700 hover:text-shell-200"
+            className="rounded-md border border-shell-800 bg-shell-900 px-2.5 py-1.5 text-[11px] font-medium text-shell-400 transition-colors hover:border-brand-700 hover:text-shell-200"
           >
             {SEGMENT_TITLE[other]}
             <span aria-hidden className="ml-1 text-shell-600">
