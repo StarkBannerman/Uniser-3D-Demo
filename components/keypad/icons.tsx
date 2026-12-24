@@ -31,16 +31,18 @@ export type IconName =
   | "up"
   | "down";
 
-function Svg({ children }: { children: ReactNode }) {
+function Svg({ children, size = 18 }: { children: ReactNode; size?: number }) {
   return (
     <svg
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
-      strokeWidth={1.4}
+      // The stroke thins as the drawing grows. At 18px a 1.4 stroke reads as a
+      // line; at 30px on the scenes grid the same number reads as a marker pen.
+      strokeWidth={size > 24 ? 1.15 : 1.4}
       strokeLinecap="round"
       strokeLinejoin="round"
-      className="h-[18px] w-[18px]"
+      style={{ width: size, height: size }}
       aria-hidden
     >
       {children}
@@ -169,8 +171,8 @@ const PATHS: Record<IconName, ReactNode> = {
   down: <path d="M6 9l6 6 6-6" />,
 };
 
-export function Icon({ name }: { name: IconName }) {
-  return <Svg>{PATHS[name]}</Svg>;
+export function Icon({ name, size }: { name: IconName; size?: number }) {
+  return <Svg size={size}>{PATHS[name]}</Svg>;
 }
 
 export { sceneIcon } from "./sceneIcon";
