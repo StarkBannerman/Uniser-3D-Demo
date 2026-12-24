@@ -81,7 +81,7 @@ highest version number in the author's working folder.
 | Car Showroom | `showroom_build_v15.py` | `--final` | `showroom` |
 | Hotel Lobby | `lobby_build_v19.py` | `--final`, `--final --sheer`, `--final --closed` | `lobby`, `lobby_sheer`, `lobby_closed` |
 | Hotel Room | `room_build_v14.py` | `--final`, `--closed`, `--sheer` | `room`, `room_closed`, `room_sheer` |
-| CXO Cabin | `cabin_build_v3.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
+| CXO Cabin | `cabin_build_v4.py` | `--final`, `--closed` | `cabin`, `cabin_closed` |
 | Office Workspace | `office_build_v20.py` | `--final`, `--closed`, `--fanblur` | `office`, `office_closed`, `office_fan`, `office_fanseq` |
 | Boardroom | `boardroom_build_v3.py` | `--final`, `--closed`, `--screen` | `boardroom`, `boardroom_closed`, `boardroom_screen` |
 | Bedroom | `bedroom_build_v1.py` | `--final`, `--closed`, `--fanblur` | `bedroom`, `bedroom_closed`, `bedroom_fan` |
@@ -159,6 +159,41 @@ line, which is the cheapest place to look first:
 `cabin_build_v3.py` and `office_build_v18.py` were already in this folder
 and only the table was wrong. `room_build_v12.py` is here now, beside the
 v13 that supersedes it.
+
+## The cabin, v4 — four fixed, and one hypothesis that was wrong
+
+The blind, the art, the shelf pins and the lounge heads all landed. The
+beam on the sofa did not, and the way it failed is the useful part.
+
+**What worked.** Closed, the slat stack ran `0.06 + k * 0.045` and stopped
+at z 2.625 while the headrail starts at 2.75 — 125 mm of bare glass at the
+top. Hung from the head instead, daylight in that band fell from a mean
+of 0.2724 to 0.0158, a factor of seventeen. The art went from two
+cross-aimed spots to one centred; the two accent pins 0.55 m off the
+bookshelf came out; the lounge heads moved from x 0.72 to x 1.95 and
+`cx_lounge` went up 3.14x, which is a circuit that was grazing a wall now
+lighting a rug.
+
+**What did not.** The streak on the sofa is `cx_plinth` — measured at
+276x the brightness of the sofa immediately below it, with no other
+circuit above 5.7x, so the circuit was never in doubt. The diagnosis was:
+a glossy reflection of the plinth and desk LED strips, fix it with
+`visible_glossy = False`. After the render the ratio was **320x**. The
+specular arc on the marble coffee table did disappear, so the flag worked
+— the streak is simply not a reflection.
+
+It is diffuse light. `strip()` builds an emissive box *and* an aimed AREA
+light, and only the AREA light points anywhere: the box emits in every
+direction, and a 6 m bar at z 0.09 throws grazing light clean across the
+room. `visible_glossy` does nothing to that. The fix is
+`visible_diffuse = False` on the box, which leaves it as the visible line
+of light it is meant to be and hands the lighting to the lamp that was
+always aimed.
+
+**The lesson:** `hide_src` sets camera and glossy, and every strip in this
+project has been written as though those are the only two ways an emitter
+can escape. They are not. An emissive box is a light whether or not
+anything can see it.
 
 ## The boardroom, v3 — the TV centred, and why that fixed the screen
 
