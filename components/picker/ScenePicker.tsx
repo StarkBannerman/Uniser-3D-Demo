@@ -113,20 +113,29 @@ export function ScenePicker({
         {rects &&
           ROOMS.map((r) =>
             /* The lit room is a link in, every other room is a button that
-               lights it. Two taps to enter, and the first one is the demo. */
+               lights it. Two taps to enter, and the first one is the demo.
+
+               The way in is a chip standing in the room itself rather than a
+               button in the corner of the page. Pressing a room and then
+               reaching across the screen to a control that names it is two
+               places for one idea; the chip is where the thing it acts on
+               is. The whole room stays clickable — the chip is the label on
+               a target the size of a room, not the target. */
             r.id === on ? (
               <Link
                 key={r.id}
                 href={`${basePath}/${r.id}`}
-                aria-label={`Enter the ${r.title}`}
+                aria-label={`Enter ${r.title}`}
                 className={styles.room}
                 style={box(r.id)}
-              />
+              >
+                <span className={styles.chip}>Enter</span>
+              </Link>
             ) : (
               <button
                 key={r.id}
                 type="button"
-                aria-label={`Light the ${r.title}`}
+                aria-label={`Light ${r.title}`}
                 className={styles.room}
                 style={box(r.id)}
                 onClick={() => pick(r.id)}
@@ -136,8 +145,11 @@ export function ScenePicker({
       </div>
 
       <header className={styles.head}>
+        {/* The dark-ground lockup. The light one puts its strapline in a
+            grey that disappears on this backdrop, which is the thing a second
+            lockup exists to avoid. */}
         <img
-          src="/brand/uniser-smartspaces.svg"
+          src="/brand/uniser-smartspaces-dark.svg"
           alt="Uniser SmartSpaces"
           className={styles.logo}
         />
@@ -149,8 +161,11 @@ export function ScenePicker({
           <h1 className={styles.name}>{now.title}</h1>
           <p className={styles.line}>{now.line}</p>
         </div>
+        {/* Kept for small screens, where the building is 360px wide and a
+            chip inside a room is not a target anybody can hit. Hidden above
+            that — see the stylesheet. */}
         <Link href={`${basePath}/${on}`} className={styles.enter}>
-          Enter this room
+          Enter
         </Link>
         <label className={styles.pick}>
           Room
@@ -163,10 +178,6 @@ export function ScenePicker({
           </select>
         </label>
       </div>
-
-      <Link href="/rooms" className={styles.more}>
-        All rooms, with stills →
-      </Link>
     </div>
   );
 }
