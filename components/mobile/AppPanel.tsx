@@ -69,11 +69,17 @@ function Phone({
   children,
   title,
   status,
+  section,
+  onBack,
 }: {
   children: React.ReactNode;
   title: string;
   /** What the room is doing, or null when it is sitting still. */
   status: string | null;
+  /** The screen being shown, when it is not the home one. */
+  section?: string;
+  /** Present on a pushed screen. Its absence is what makes this home. */
+  onBack?: () => void;
 }) {
   const clockMin = useSim((s) => s.clockMin);
 
@@ -88,13 +94,50 @@ function Phone({
           <span className="h-3.5 w-16 rounded-full bg-shell-950" />
           <span className="font-mono tracking-tight">• • ▮</span>
         </div>
+        {/* The navigation is in here, not above the device.
+            A tab strip floating over a phone is the one thing on the panel
+            that is not the phone — no app puts its own chrome outside its
+            screen. So Scenes is home, Controls and Automation are pushed on
+            top of it, and the way back is a chevron where every app puts
+            one. */}
         <div className="shrink-0 px-3 pb-2 pt-1">
-          <div className="text-[10px] uppercase tracking-[0.16em] text-brand-500">
-            SmartSpaces
-          </div>
-          <div className="text-base font-medium leading-tight text-shell-100">
-            {title}
-          </div>
+          {onBack ? (
+            <div className="flex items-center gap-1">
+              <button
+                type="button"
+                onClick={onBack}
+                aria-label="Back to scenes"
+                className="-ml-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-brand-600 transition-colors hover:bg-shell-850"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="h-[17px] w-[17px]"
+                  aria-hidden
+                >
+                  <path d="M14.5 5l-7 7 7 7" />
+                </svg>
+              </button>
+              <div className="min-w-0">
+                <div className="truncate text-base font-medium leading-tight text-shell-100">
+                  {section}
+                </div>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="text-[10px] uppercase tracking-[0.16em] text-brand-500">
+                SmartSpaces
+              </div>
+              <div className="text-base font-medium leading-tight text-shell-100">
+                {title}
+              </div>
+            </>
+          )}
           {/* Always rendered, even when empty. A status that appears and
               disappears pushes everything below it down and back up again, so
               the grid someone is reaching for moves while they reach. Holding
@@ -871,7 +914,13 @@ export function RoomControls() {
   );
 }
 
-export function AppPanel({ view }: { view: AppView }) {
+export function AppPanel({
+  view,
+  onNavigate,
+}: {
+  view: AppView;
+  onNavigate: (view: AppView) => void;
+}) {
   const space = useSim((s) => s.space);
   const states = useSim((s) => s.states);
   const activeSceneId = useSim((s) => s.activeSceneId);
@@ -934,7 +983,12 @@ export function AppPanel({ view }: { view: AppView }) {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col pb-4">
-      <Phone title={space.name} status={status}>
+      <Phone
+        title={space.name}
+        status={status}
+        section={view === "controls" ? "Controls" : "Automation"}
+        onBack={view === "scenes" ? undefined : () => onNavigate("scenes")}
+      >
 
         {view === "scenes" && (
           <div className="space-y-2">
@@ -1037,6 +1091,56 @@ export function AppPanel({ view }: { view: AppView }) {
                 ? space.scenes.find((s) => s.id === activeSceneId)?.blurb
                 : "Adjusted by hand — no scene active."}
             </p>
+            {/* The way in to the other two screens.
+                Home is scenes, because that is what the demo is driven from
+                and what a client presses. Controls and Automation are a push
+                away rather than a tab, which is the difference between an app
+                with a front door and three tabs arguing for attention. */}
+            <div className="space-y-1.5 pt-1">
+              {(
+                [
+                  {
+                    id: "controls" as const,
+                    label: "Controls",
+                    hint: "Every fixture in the room, one at a time",
+                  },
+                  {
+                    id: "automation" as const,
+                    label: "Automation",
+                    hint: "Schedules, sensors and what the building is doing",
+                  },
+                ]
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => onNavigate(item.id)}
+                  className="flex w-full items-center gap-2 rounded-2xl bg-shell-850/55 px-3 py-2.5 text-left transition-colors hover:bg-shell-850"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block text-[12.5px] font-medium leading-tight text-shell-200">
+                      {item.label}
+                    </span>
+                    <span className="block truncate text-[10px] leading-tight text-shell-500">
+                      {item.hint}
+                    </span>
+                  </span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={1.8}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-[14px] w-[14px] shrink-0 text-shell-500"
+                    aria-hidden
+                  >
+                    <path d="M9.5 5l7 7-7 7" />
+                  </svg>
+                </button>
+              ))}
+            </div>
+
             {/* The same presets, three ways in. Worth saying out loud: a
                 client looking at a phone assumes the phone is the system,
                 and the thing actually being sold is the plate on the wall. */}
