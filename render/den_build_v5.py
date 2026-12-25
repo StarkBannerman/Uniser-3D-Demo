@@ -63,7 +63,7 @@ SPK_ROT = 0.0
 SKY_ROT = rad(float(next((a.split("=")[1] for a in ARGS if a.startswith("--skyrot=")), "90")))
 SKY_SHIFT = 0.06
 
-CIRCUITS = ["dn_general", "dn_cove", "dn_accent", "dn_rgb", "dn_bias", "dn_projection"]
+CIRCUITS = ["dn_general", "dn_cove", "dn_accent", "dn_rgb", "dn_bias", "dn_projection", "dn_fibre"]
 DAY = ["day_sky", "day_morning", "day_midday", "day_evening"]
 GROUPS = CIRCUITS + DAY + ["sky"]
 for g in GROUPS:
@@ -630,7 +630,7 @@ CT = ((X0 + X1) / 2, 3.0)
 MAT["fibre"] = emission("fibre_head", 220.0)
 _fr = random.Random(7)       # its own stream: the furniture above must not move
 _fbm = bmesh.new()
-FIB = dict(x0=CT[0] - 1.45, x1=CT[0] + 1.45, y0=CT[1] - 1.15, y1=CT[1] + 1.15)
+FIB = dict(x0=CT[0] - 1.45, x1=CT[0] + 1.45, y0=CT[1] - 0.60, y1=CT[1] + 1.40)
 for _i in range(260):
     _x = _fr.uniform(FIB["x0"], FIB["x1"])
     _y = _fr.uniform(FIB["y0"], FIB["y1"])
@@ -639,17 +639,6 @@ for _i in range(260):
                             matrix=Matrix.Translation((_x, _y, HT - 0.004)))
 finish("fibre_heads", _fbm, MAT["fibre"]).lightgroup = "dn_fibre"
 
-# Four in-ceiling drivers, which the den did not have at all - it had tower
-# speakers either side of the screen and nothing overhead, and Sanraj asked
-# to see ceiling speakers. Placed clear of the star field and clear of the
-# projector at PJ, in the four-corner pattern a zone is actually wired in.
-# A bezel with a recessed dark grille: the grille is the only part darker
-# than the plaster, and it is what makes a disc read as a driver.
-SPK_CEIL = ((1.35, 1.5), (5.45, 1.5), (1.35, 4.1), (5.45, 4.1))
-for _k, (_x, _y) in enumerate(SPK_CEIL):
-    cyl(f"speaker_bezel_{_k}", 0.105, 0.105, 0.006, (_x, _y, HT - 0.006), MAT["ceiling"], seg=48)
-    cyl(f"speaker_grille_{_k}", 0.082, 0.082, 0.004, (_x, _y, HT - 0.010), MAT["cloth"], seg=48)
-    cyl(f"speaker_dust_{_k}", 0.018, 0.018, 0.003, (_x, _y, HT - 0.013), MAT["spk"], seg=24)
 cyl("coffee_top", 0.6, 0.6, 0.06, (CT[0], CT[1], 0.34), MAT["marble_b"], seg=72)
 cyl("coffee_base", 0.5, 0.55, 0.34, (CT[0], CT[1], 0), MAT["marble_b"], seg=64)
 rbox("coffee_book", CT[0] - 0.2, CT[1] + 0.1, 0.4, 0.3, 0.22, 0.04, rad(8), BOOKS[0], 0.004)
@@ -703,8 +692,18 @@ boxb("keypad_plate", KP[0], KP[0] + 0.012, KP[1] - 0.06, KP[1] + 0.06, 1.14, 1.2
 for k in range(4):
     z = 1.16 + k * 0.026
     boxb(f"keypad_btn_{k}", KP[0] - 0.002, KP[0], KP[1] - 0.02, KP[1] + 0.02, z, z + 0.012, MAT["keypad"], group="dn_accent")
-for k, (x, y) in enumerate(((0.45, 2.2), (6.3, 2.4), (1.2, 0.4), (3.0, D - 0.4))):
-    cyl(f"speaker_ceiling_{k}", 0.08, 0.08, 0.004, (x, y, H - 0.004), MAT["ceramic_w"], seg=40)
+# Sanraj asked to see the ceiling speakers. The den already had four, but they
+# were flat white discs on white plaster and three of the four sat outside the
+# hero frame. Same count, same perimeter bulkhead - moved to where the camera
+# looks and built as a bezel around a recessed dark grille, which is the part
+# that makes a disc read as a driver.
+# Clear of all eleven dl_general downlights (nearest is 0.62 m) and inboard of
+# the curtain pocket, which starts at W - 0.45 and swallowed the right-hand one.
+SPK_CEIL = ((0.40, 3.70), (3.10, D - 0.4), (5.10, D - 0.4), (6.17, 4.20))
+for k, (x, y) in enumerate(SPK_CEIL):
+    cyl(f"speaker_bezel_{k}", 0.105, 0.105, 0.006, (x, y, H - 0.006), MAT["ceiling"], seg=48)
+    cyl(f"speaker_ceiling_{k}", 0.082, 0.082, 0.004, (x, y, H - 0.010), MAT["cloth"], seg=48)
+    cyl(f"speaker_dust_{k}", 0.018, 0.018, 0.003, (x, y, H - 0.013), MAT["spk"], seg=24)
 FAN_TOP = HT; FAN_Z = HT; fan_obj = None
 USED["fan"] = "none (not in den brief)"
 
@@ -780,7 +779,7 @@ HOT = {
     "screen": ((X0 + X1) / 2, SCR["y"], SCR["z_top"] + 0.1), "projector": (PJ[0], PJ[1], PJ_Z),
     "speakers": (SPK[1][0], SPK[1][1] - 0.15, 0.9), "media": (3.72, D - 0.15, 0.53),
     "curtains": (W - 0.3, 3.0, 1.6), "hvac": (AC[0], AC[1], H), "keypad": (KP[0], KP[1], 1.2),
-    "dn-music": (SPK_CEIL[0][0], SPK_CEIL[0][1], HT - 0.01), "dn-fibre": (CT[0], CT[1], HT - 0.01),
+    "dn-music": (SPK_CEIL[2][0], SPK_CEIL[2][1], H - 0.01), "dn-fibre": (CT[0], CT[1], HT - 0.01),
 }
 bpy.context.view_layer.update()
 spots = {}
