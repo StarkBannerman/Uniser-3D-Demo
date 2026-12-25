@@ -1,5 +1,6 @@
 {
-  "gamma": 5.0,
+  "rev": "d94148b04f59",
+  "gamma": 5,
   "width": 1920,
   "height": 1080,
   "sd": [
@@ -9,7 +10,7 @@
   "layers": {
     "br_art": {
       "scale": 30.112501,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "br_bedside_l": {
       "scale": 1.877263,
@@ -25,23 +26,23 @@
     },
     "br_general": {
       "scale": 30.50625,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "br_path": {
       "scale": 5.619401,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "br_reading": {
       "scale": 0.425041,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "br_wardrobe": {
       "scale": 24.140684,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "day_sky": {
       "scale": 2.187891,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "sky": {
       "scale": 136.10202,
@@ -49,15 +50,15 @@
     },
     "day_morning": {
       "scale": 0.543564,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "day_midday": {
       "scale": 0.559163,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     },
     "day_evening": {
       "scale": 0.576957,
-      "clipped_pct": 0.0
+      "clipped_pct": 0
     }
   }
 }

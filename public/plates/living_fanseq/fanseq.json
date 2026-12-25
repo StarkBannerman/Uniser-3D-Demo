@@ -1,70 +1,71 @@
 {
- "frames": 24,
- "cols": 5,
- "rows": 5,
- "period_deg": 120.0,
- "gamma": 5.0,
- "tile": [
-  428,
-  318
- ],
- "tile_sd": [
-  214,
-  159
- ],
- "rect_px": [
-  1003,
-  0,
-  1431,
-  318
- ],
- "rect_uv": [
-  0.5223958333333333,
-  0.0,
-  0.7453125,
-  0.29444444444444445
- ],
- "plate_size": [
-  1920,
-  1080
- ],
- "layers": {
-  "day_evening": {
-   "scale": 1.425499
+  "rev": "a9a87182fa07",
+  "frames": 24,
+  "cols": 5,
+  "rows": 5,
+  "period_deg": 120,
+  "gamma": 5,
+  "tile": [
+    428,
+    318
+  ],
+  "tile_sd": [
+    214,
+    159
+  ],
+  "rect_px": [
+    1003,
+    0,
+    1431,
+    318
+  ],
+  "rect_uv": [
+    0.5223958333333333,
+    0,
+    0.7453125,
+    0.29444444444444445
+  ],
+  "plate_size": [
+    1920,
+    1080
+  ],
+  "layers": {
+    "day_evening": {
+      "scale": 1.425499
+    },
+    "day_midday": {
+      "scale": 0.918164
+    },
+    "day_morning": {
+      "scale": 24.515038
+    },
+    "day_sky": {
+      "scale": 3.2625
+    },
+    "lv_accent": {
+      "scale": 30.975
+    },
+    "lv_cove": {
+      "scale": 72.150002
+    },
+    "lv_deco": {
+      "scale": 360.900024
+    },
+    "lv_general": {
+      "scale": 30.018751
+    },
+    "lv_rgb": {
+      "scale": 0.018206
+    },
+    "lv_table": {
+      "scale": 30.2248
+    },
+    "lv_tvwall": {
+      "scale": 46.141548
+    },
+    "sky": {
+      "scale": 127.32737
+    }
   },
-  "day_midday": {
-   "scale": 0.918164
-  },
-  "day_morning": {
-   "scale": 24.515038
-  },
-  "day_sky": {
-   "scale": 3.2625
-  },
-  "lv_accent": {
-   "scale": 30.975
-  },
-  "lv_cove": {
-   "scale": 72.150002
-  },
-  "lv_deco": {
-   "scale": 360.900024
-  },
-  "lv_general": {
-   "scale": 30.018751
-  },
-  "lv_rgb": {
-   "scale": 0.018206
-  },
-  "lv_table": {
-   "scale": 30.2248
-  },
-  "lv_tvwall": {
-   "scale": 46.141548
-  },
-  "sky": {
-   "scale": 127.32737
-  }
- },
- "note": "decode like the base plates: linear = pow(texel, gamma) * scale; frame i at (i % cols, i // cols); frame 0 == base plate"
+  "note": "decode like the base plates: linear = pow(texel, gamma) * scale; frame i at (i % cols, i // cols); frame 0 == base plate"
 }
