@@ -964,8 +964,42 @@ export interface Space {
      * with a lit rectangle in it is asking what the meeting *is*. It is
      * the one thing on this stage that is neither path-traced nor
      * photometric, which is the price of answering that question.
+     *
+     * The rest are services, and they are not usually chosen here: when
+     * the screen's device has a `source`, the picture follows it, so a
+     * room switched to Netflix shows Netflix and the same room switched
+     * to the console shows a controller. This field is what it falls
+     * back to when the source names nothing recognisable. The marks are
+     * drawn from primitives rather than shipped as artwork — an
+     * impression of a service at the size of a television across a room,
+     * not the brands themselves.
      */
-    screenArt?: "ambient" | "videocall";
+    screenArt?:
+      | "ambient"
+      | "videocall"
+      | "netflix"
+      | "console"
+      | "youtube"
+      | "appletv";
+    /**
+     * Which projected rectangle the `screen` cue paints inside.
+     *
+     * Defaults to `tv_rect`, which is the television and what the living
+     * room means. A room whose picture arrives on a projection screen
+     * instead names that rectangle here — the den paints `screen_rect`,
+     * the same one its overlay rolls down, so the image appears on the
+     * fabric as it descends rather than on the wall behind it.
+     */
+    screenRect?: string;
+    /**
+     * Which device decides there is a picture, and what it is.
+     *
+     * Defaults to whatever `hotspotAliases.tv` points at. A room that
+     * separates the transport from the screen names the transport here:
+     * in the den `dn-av` is the motor and `dn-media` is the thing with a
+     * source on it, and it is the source that decides what gets drawn.
+     */
+    screenDeviceId?: string;
     /**
      * Hotspots that are not named after a device, and what they mean.
      *

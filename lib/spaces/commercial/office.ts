@@ -654,7 +654,7 @@ export const office: Space = {
         "ow-fan": { on: true, speed: 2 },
         "ow-blinds": { blackout: 20 },
         "ow-ac": { on: true, setpointC: 23, mode: "cool", fan: 2 },
-        "ow-music": { source: "Lounge", volume: 28 },
+        "ow-music": { on: true, source: "Lounge", volume: 28 },
       },
       highlight: ["pipeline-pendant", "smartspaces-audio"],
     },

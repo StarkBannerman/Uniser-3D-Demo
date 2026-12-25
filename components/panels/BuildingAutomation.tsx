@@ -38,6 +38,8 @@ import {
   Stepper,
   Toggle,
 } from "@/components/ui/Primitives";
+import SourceGlyph from "@/components/SourceGlyph";
+import { type MediaService } from "@/lib/media";
 
 /* ------------------------------------------------------------------ */
 
@@ -792,6 +794,16 @@ function AvSystem() {
   const camera = cfg?.cameraId ? (states[cfg.cameraId] as AvState | undefined) : undefined;
   const mediaDev = space?.devices.find((d): d is AvDevice => d.id === cfg?.mediaId);
   const media = mediaDev ? (states[mediaDev.id] as AvState | undefined) : undefined;
+  /**
+   * A speaker zone, so its playlist names get the note. `sourceFiles` is the
+   * honest test -- it is the map `AmbientAudio` plays from, and only an audio
+   * device carries one -- with the id suffix behind it for a zone that has no
+   * bed wired up yet.
+   */
+  const mediaFallback: MediaService | undefined =
+    mediaDev && (mediaDev.sourceFiles || mediaDev.id.endsWith("-music"))
+      ? "music"
+      : undefined;
 
   if (!cfg || !space || !av || !avSt) return null;
 
@@ -941,12 +953,13 @@ function AvSystem() {
                 type="button"
                 onClick={() => patch(mediaDev.id, { source: src, on: true })}
                 aria-pressed={media.source === src}
-                className={`grow basis-[30%] rounded-lg border px-2 py-1 text-[10px] transition-colors ${
+                className={`flex grow basis-[30%] items-center justify-center gap-1.5 rounded-lg border px-2 py-1 text-[10px] transition-colors ${
                   media.source === src
                     ? "border-brand-700 bg-shell-800 text-brand-300"
                     : "border-shell-800 text-shell-300 hover:text-shell-100"
                 }`}
               >
+                <SourceGlyph source={src} fallback={mediaFallback} />
                 {src}
               </button>
             ))}

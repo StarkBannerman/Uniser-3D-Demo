@@ -1,0 +1,74 @@
+{
+  "rev": "f3845c320cf3",
+  "frames": 24,
+  "cols": 5,
+  "rows": 5,
+  "period_deg": 120,
+  "gamma": 5,
+  "tile": [
+    428,
+    316
+  ],
+  "tile_sd": [
+    214,
+    158
+  ],
+  "rect_px": [
+    692,
+    0,
+    1120,
+    316
+  ],
+  "rect_uv": [
+    0.36041666666666666,
+    0,
+    0.5833333333333334,
+    0.29259259259259257
+  ],
+  "plate_size": [
+    1920,
+    1080
+  ],
+  "layers": {
+    "br_art": {
+      "scale": 30.112501
+    },
+    "br_bedside_l": {
+      "scale": 1.887891
+    },
+    "br_bedside_r": {
+      "scale": 3.214885
+    },
+    "br_cove": {
+      "scale": 68.925003
+    },
+    "br_general": {
+      "scale": 30.50625
+    },
+    "br_path": {
+      "scale": 5.632533
+    },
+    "br_reading": {
+      "scale": 0.426298
+    },
+    "br_wardrobe": {
+      "scale": 24.13125
+    },
+    "day_evening": {
+      "scale": 0.818102
+    },
+    "day_midday": {
+      "scale": 1.082227
+    },
+    "day_morning": {
+      "scale": 0.641602
+    },
+    "day_sky": {
+      "scale": 3.27146
+    },
+    "sky": {
+      "scale": 289.898163
+    }
+  },
+  "note": "decode like the base plates: linear = pow(texel, gamma) * scale; frame i at (i % cols, i // cols); frame 0 == base plate"
+}

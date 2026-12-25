@@ -44,18 +44,50 @@ export const bedroom: Space = {
      * pixels because a drape edge is cloth rather than a blind's rail.
      */
     curtain: {
+      /**
+       * Three covering states, as the hotel room and the lobby have.
+       * `bedroom_sheer` is the drapes stacked with the sheer across — the
+       * layer Sanraj found was not being controlled.
+       */
+      sheerDir: "/plates/bedroom_sheer",
       closedDir: "/plates/bedroom_closed",
       deviceId: "br-curtain",
       window: {
+        /**
+         * The drape's own plane, projected from the build rather than
+         * guessed at -- which is what Sanraj was reporting when he said
+         * the right side does not close properly against the left.
+         *
+         * The quad used to run to u = 0.999, the right edge of frame.
+         * The fabric ends at 0.8551 and the glass at 0.8005; everything
+         * past that is the wall and the television. A `split` meets at
+         * `split[0]` along the quad, so the panels were meeting at
+         * 0.6542 + 0.45 x (0.999 - 0.6542) = u 0.810 -- outside the
+         * glass altogether. The left panel crossed the whole window on
+         * its own and the right one swept bare wall and stopped short,
+         * which is exactly the seam he saw.
+         *
+         * Corners are the curtain track CT = (3.6, 5.95) at the drape
+         * plane y = D - 0.18, z from 0.02 to H - 0.06, through the hero
+         * camera: near-bottom, far-bottom, far-top, near-top. The
+         * fabric's plane rather than the glass, because the fabric is
+         * what the eye sees move, and it covers the glass behind it.
+         */
         quad: [
-          [0.6542, 0.7759],
-          [0.999, 0.7759],
-          [0.999, 0.3278],
-          [0.6542, 0.3278],
+          [0.6244, 0.6981],
+          [0.8481, 0.7378],
+          [0.8551, 0.2809],
+          [0.6265, 0.3181],
         ],
         pad: 0.02,
         travel: "split",
-        split: [0.45, 0.55],
+        /**
+         * They meet over the middle of the door, not the middle of the
+         * track. The track runs 3.6 to 5.95 and the glass 3.9 to 5.5,
+         * so the centre of the glass at x = 4.7 is (4.7 - 3.6) / 2.35 =
+         * 0.468 along the quad.
+         */
+        split: [0.468, 0.532],
         softPx: 12,
       },
     },
@@ -64,12 +96,43 @@ export const bedroom: Space = {
       dir: "/plates/bedroom_fan",
       deviceId: "br-fan",
       rect: "fan_rect",
+      /**
+       * The blades turn, rather than sitting in one blurred pose.
+       *
+       * `/plates/bedroom_fanseq` holds twenty-four frames over the
+       * 120 degrees that three blades repeat in, fetched the first time
+       * somebody switches the fan on. The still above stays as the
+       * fallback for a device with no texture unit to spare.
+       *
+       * Sanraj reported the fan "glitching" here and in the living
+       * room, and this is half of it: a still of blurred
+       * blades does not read as a fan running, it reads as a fan that
+       * has stopped badly. The other half was the pivot -- the shared
+       * `fan_ceiling` asset hangs 138 mm below the empty `place_asset`
+       * puts at the hang point, so rotating the empty swung the whole
+       * fan instead of spinning it. Both rooms use the same asset as
+       * the office and so had the same fault; the office's fix is
+       * ported verbatim. Verified on the frames themselves: canopy and
+       * downrod hold to 5.66 px peak across all twenty-four,
+       * against the office's 1.46, and what movement is left
+       * oscillates at blade frequency rather than tracing an arc.
+       */
+      sequence: true,
     },
     /**
      * The two things in this room that no plate was rendered for: the
      * television's own screen and the air out of the slot diffuser.
      */
-    cues: ["tv", "airflow"],
+    /**
+     * The television is a rectangle now, not a glow.
+     *
+     * v1 projected a `tv` point and no `tv_rect`, so all the stage could
+     * honestly draw was a soft ellipse near the screen — which is what
+     * Sanraj asked to be made more visible. `bedroom_build_v2.py`
+     * projects the panel's own corners, so the picture is clipped to the
+     * glass and can carry what is playing on it.
+     */
+    cues: ["screen", "airflow"],
     hotspotAliases: {
       curtains: { deviceId: "br-curtain", label: "Motorised drapes" },
       hvac: { deviceId: "br-ac", label: "Air conditioning" },
@@ -100,9 +163,9 @@ export const bedroom: Space = {
       productId: "proplus-downlight",
       subsystem: "lighting",
       pitch:
-        "Nine ceiling downlights and the wash over the wardrobe run, 2700 K to 5000 K. The circuit that is at seventy in the morning and off by bedtime, which is the whole argument for tunable white in a room somebody wakes up in.",
+        "Nine ceiling downlights and the wash over the wardrobe run, 2700 K to 4000 K. The circuit that is at seventy in the morning and off by bedtime, which is the whole argument for tunable white in a room somebody wakes up in.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 9,
       wattsEach: 9,
       lumensEach: 800,
@@ -117,12 +180,36 @@ export const bedroom: Space = {
       productId: "connekt-profile",
       subsystem: "lighting",
       pitch:
-        "Twenty-four metres in the tray ceiling, across the artwork and along the curtain head, 2700 K to 5000 K. It is the only circuit in the room with no source a person lying in bed can see, which is exactly why it carries the evening.",
+        "Twenty-four metres in the tray ceiling, across the artwork and along the curtain head, 2700 K to 4000 K. It is the only circuit in the room with no source a person lying in bed can see, which is exactly why it carries the evening.",
       dimmable: true,
-      tunable: { minK: 2700, maxK: 5000 },
+      tunable: { minK: 2700, maxK: 4000 },
       fixtures: 24, // metres of run
       wattsEach: 5,
       lumensEach: 450,
+      glow: [],
+    },
+    {
+      /**
+       * Two adjustable heads on the picture over the bed.
+       *
+       * Sanraj asked for the frame to be properly illuminated with the
+       * beam focused on it. What was there was a 1.8 m slot of area light
+       * on the cove circuit, which lit the wall as evenly as the canvas —
+       * a wash, not a highlight, and it could not be dimmed separately
+       * from the cove that carries the whole evening.
+       */
+      id: "br-art",
+      kind: "light",
+      name: "Art Accent",
+      zoneId: "br-main",
+      productId: "proplus-downlight",
+      subsystem: "lighting",
+      pitch:
+        "Two adjustable 24-degree heads 600 mm off the headboard wall, each aimed at a third point of the frame. Art lighting is the one circuit in a bedroom nobody asks for and everybody notices — and the reason the picture reads at night instead of going flat with the wall.",
+      dimmable: true,
+      fixtures: 2,
+      wattsEach: 8,
+      lumensEach: 600,
       glow: [],
     },
     {
@@ -209,19 +296,26 @@ export const bedroom: Space = {
       productId: "uniser-curtain-track",
       subsystem: "shades",
       /**
-       * One position, because the render is a pair.
+       * Two layers, because the render is now a set of three.
        *
-       * The open set already has the sheer half drawn and the drapes
-       * stacked at the sides, and the closed set has everything across.
-       * There is no third render for sheer-only, so one track is the
-       * honest control — unlike the hotel room, which was rendered three
-       * times and gets two.
+       * Sanraj: "a second layer behind it is not being controlled." He was
+       * right, and it was a rendering gap rather than a wiring one — the
+       * open plate had the sheer baked half-drawn across the glass and
+       * there was no third pass for sheer-only, so the only honest
+       * control was one track. `bedroom_sheer` closes that: drapes
+       * stacked exactly as in the open set, sheer fully across, so the
+       * only thing that moves between the two is the sheer itself.
+       *
+       * The same two-track arrangement the hotel room has had all along,
+       * for the same reason — a bedroom with one blackout track and no
+       * privacy layer is not a bedroom anybody specifies.
        */
-      layers: ["blackout"],
+      layers: ["sheer", "blackout"],
       presets: [
-        { label: "Open", blackout: 0, hint: "Drapes stacked, sheer half drawn" },
-        { label: "Half", blackout: 50, hint: "Part way across" },
-        { label: "Close", blackout: 100, hint: "Drapes and sheer fully across" },
+        { label: "Open", sheer: 0, blackout: 0, hint: "Drapes and sheer stacked" },
+        { label: "Sheer", sheer: 100, blackout: 0, hint: "Privacy, daylight kept" },
+        { label: "Half", sheer: 100, blackout: 50, hint: "Drapes part way across" },
+        { label: "Close", sheer: 100, blackout: 100, hint: "Drapes and sheer fully across" },
       ],
       watts: 40,
       /** Five seconds end to end, eased — which is what a drape track does. */
@@ -265,7 +359,16 @@ export const bedroom: Space = {
       subsystem: "av",
       pitch:
         "The screen on the slat wall opposite the bed. Off in every scene, because a bedroom scene that switches a television on is a scene nobody presses twice.",
-      sources: ["Streaming", "Set-top", "Cast"],
+      /**
+       * Named services rather than the generic three.
+       *
+       * "Streaming" told a client nothing and drew nothing: the stage
+       * paints a picture from whatever the source is called, and a word
+       * no service answers to falls through to the abstract wash. Sanraj
+       * asked for the bedroom screen to read as a television somebody
+       * actually watches, so the sources are the things on it.
+       */
+      sources: ["Netflix", "YouTube", "Set-top"],
       hasScreen: false,
       ratedWatts: 120,
       glow: [],
@@ -320,19 +423,20 @@ export const bedroom: Space = {
       name: "Morning",
       icon: "☼",
       blurb:
-        "Waking up. The drapes go back first and the room comes up behind them at 5000 K — daylight arrives before the fittings do, which is the only order that feels like morning rather than like a light being switched on.",
+        "Waking up. The drapes go back first and the room comes up behind them at 4000 K — daylight arrives before the fittings do, which is the only order that feels like morning rather than like a light being switched on.",
       fadeMs: 2400,
       daylight: { day_sky: 85, day_morning: 100, day_midday: 0, day_evening: 0, sky: 0 },
       targets: {
-        "br-general": { on: true, level: 70, cct: 5000, sat: 0 },
-        "br-cove": { on: true, level: 50, cct: 5000, sat: 0 },
+        "br-general": { on: true, level: 70, cct: 4000, sat: 0 },
+        "br-cove": { on: true, level: 50, cct: 4000, sat: 0 },
+        "br-art": { on: false },
         "br-bedside-l": { on: false },
         "br-bedside-r": { on: false },
         "br-reading": { on: false },
         "br-wardrobe": { on: true, level: 40 },
         "br-path": { on: false },
         "br-fan": { on: true, speed: 1 },
-        "br-curtain": { blackout: 0 },
+        "br-curtain": { sheer: 0, blackout: 0 },
         "br-ac": { on: false },
         "br-tv": { on: false },
       },
@@ -367,13 +471,14 @@ export const bedroom: Space = {
       targets: {
         "br-general": { on: true, level: 20, cct: 2700, sat: 0 },
         "br-cove": { on: true, level: 70, cct: 2700, sat: 0 },
+        "br-art": { on: true, level: 70 },
         "br-bedside-l": { on: true, level: 50 },
         "br-bedside-r": { on: true, level: 50 },
         "br-reading": { on: false },
         "br-wardrobe": { on: true, level: 20 },
         "br-path": { on: true, level: 30 },
         "br-fan": { on: true, speed: 1 },
-        "br-curtain": { blackout: 50 },
+        "br-curtain": { sheer: 100, blackout: 50 },
         "br-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
         "br-tv": { on: false },
       },
@@ -390,13 +495,14 @@ export const bedroom: Space = {
       targets: {
         "br-general": { on: true, level: 15, cct: 3000, sat: 0 },
         "br-cove": { on: true, level: 40, cct: 3000, sat: 0 },
+        "br-art": { on: true, level: 40 },
         "br-bedside-l": { on: true, level: 30 },
         "br-bedside-r": { on: true, level: 30 },
         "br-reading": { on: true, level: 90 },
         "br-wardrobe": { on: false },
         "br-path": { on: true, level: 20 },
         "br-fan": { on: false },
-        "br-curtain": { blackout: 70 },
+        "br-curtain": { sheer: 100, blackout: 70 },
         "br-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
         "br-tv": { on: false },
       },
@@ -415,13 +521,14 @@ export const bedroom: Space = {
       targets: {
         "br-general": { on: true, level: 50, cct: 3000, sat: 0 },
         "br-cove": { on: true, level: 80, cct: 3000, sat: 0 },
+        "br-art": { on: true, level: 80 },
         "br-bedside-l": { on: true, level: 60 },
         "br-bedside-r": { on: true, level: 60 },
         "br-reading": { on: false },
         "br-wardrobe": { on: true, level: 40 },
         "br-path": { on: true, level: 30 },
         "br-fan": { on: true, speed: 2 },
-        "br-curtain": { blackout: 0 },
+        "br-curtain": { sheer: 100, blackout: 0 },
         "br-ac": { on: true, setpointC: 24, mode: "cool", fan: 2 },
         "br-tv": { on: false },
       },
@@ -438,13 +545,14 @@ export const bedroom: Space = {
       targets: {
         "br-general": { on: false },
         "br-cove": { on: true, level: 15, cct: 2700, sat: 0 },
+        "br-art": { on: false },
         "br-bedside-l": { on: true, level: 20 },
         "br-bedside-r": { on: true, level: 20 },
         "br-reading": { on: false },
         "br-wardrobe": { on: false },
         "br-path": { on: true, level: 50 },
         "br-fan": { on: true, speed: 1 },
-        "br-curtain": { blackout: 100 },
+        "br-curtain": { sheer: 100, blackout: 100 },
         "br-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
         "br-tv": { on: false },
       },
@@ -469,13 +577,26 @@ export const bedroom: Space = {
       targets: {
         "br-general": { on: true, level: 50, cct: 3000, sat: 0 },
         "br-cove": { on: true, level: 80, cct: 3000, sat: 0 },
+        "br-art": { on: true, level: 80 },
         "br-bedside-l": { on: true, level: 60 },
         "br-bedside-r": { on: true, level: 60 },
         "br-reading": { on: false },
         "br-wardrobe": { on: true, level: 40 },
         "br-path": { on: true, level: 30 },
         "br-fan": { on: true, speed: 1 },
-        "br-curtain": { blackout: 0 },
+        /**
+         * The drapes are deliberately *not* reset here.
+         *
+         * Every other line in this block sets a light to what the beats
+         * move it from, which costs nothing because a lamp changes level
+         * instantly. A curtain does not: forcing it open before the beat
+         * that closes it means a client who presses Good night on an
+         * already-dark room watches the drapes travel all the way open
+         * and then all the way shut again. Sanraj reported exactly that.
+         *
+         * Left out, the motor closes from wherever it actually is, and
+         * the runner skips the step entirely when it is already across.
+         */
         "br-ac": { on: true, setpointC: 24, mode: "cool", fan: 2 },
         "br-tv": { on: false },
       },
@@ -486,6 +607,7 @@ export const bedroom: Space = {
           targets: {
             "br-general": { on: true, level: 10, cct: 2700, sat: 0, fadeMs: 2000 },
             "br-cove": { on: true, level: 30, cct: 2700, sat: 0, fadeMs: 2000 },
+            "br-art": { on: false, fadeMs: 2000 },
             "br-wardrobe": { on: false, fadeMs: 2000 },
           },
         },
@@ -503,7 +625,7 @@ export const bedroom: Space = {
           targets: {
             // No `fadeMs`: travel belongs to the motor. Five seconds,
             // and the hold is sized to clear it before the next beat.
-            "br-curtain": { blackout: 100 },
+            "br-curtain": { sheer: 100, blackout: 100 },
           },
         },
         {
@@ -553,14 +675,14 @@ export const bedroom: Space = {
       kind: "circadian",
       name: "Circadian Tuning",
       explain:
-        "The ceiling and the cove follow the hour when no scene has claimed them — 5000 K at seven in the morning, 2700 K by ten at night. The lamps, the reading spots and the path lighting hold their colour, which is what lets the room get warmer through the evening without anything appearing to change.",
+        "The ceiling and the cove follow the hour when no scene has claimed them — 4000 K at seven in the morning, 2700 K by ten at night. The lamps, the reading spots and the path lighting hold their colour, which is what lets the room get warmer through the evening without anything appearing to change.",
       enabledByDefault: true,
       deviceIds: ["br-general", "br-cove"],
       curve: [
         { min: 0, cct: 2700 },
-        { min: 360, cct: 4000 },
-        { min: 420, cct: 5000 },
-        { min: 720, cct: 5000 },
+        { min: 360, cct: 3300 },
+        { min: 420, cct: 4000 },
+        { min: 720, cct: 4000 },
         { min: 1020, cct: 3500 },
         { min: 1200, cct: 2700 },
         { min: 1380, cct: 2700 },
@@ -579,15 +701,16 @@ export const bedroom: Space = {
   defaults: {
     "br-general": { on: false, level: 0, cct: 3000, sat: 0 },
     "br-cove": { on: false, level: 0, cct: 3000, sat: 0 },
+    "br-art": { on: false, level: 0 },
     "br-bedside-l": { on: false, level: 0 },
     "br-bedside-r": { on: false, level: 0 },
     "br-reading": { on: false, level: 0 },
     "br-wardrobe": { on: false, level: 0 },
     "br-path": { on: false, level: 0 },
-    "br-curtain": { blackout: 0 },
+    "br-curtain": { sheer: 0, blackout: 0 },
     "br-fan": { on: false, speed: 2 },
     "br-ac": { on: true, setpointC: 24, mode: "cool", fan: 1 },
-    "br-tv": { on: false, source: "Streaming", volume: 20 },
+    "br-tv": { on: false, source: "Netflix", volume: 20 },
   },
 
   openingSceneId: "evening",

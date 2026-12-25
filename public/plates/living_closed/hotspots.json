@@ -21,14 +21,19 @@
       "v": 0.4847,
       "visible": true
     },
+    "lv-table": {
+      "u": 0.3712,
+      "v": 0.8552,
+      "visible": true
+    },
     "lv-tvwall": {
       "u": 0.5115,
       "v": 0.6553,
       "visible": true
     },
     "lv-rgb": {
-      "u": 0.8286,
-      "v": 0.1969,
+      "u": 0.8438,
+      "v": 0.2659,
       "visible": true
     },
     "curtains": {

@@ -130,6 +130,8 @@ export function SpaceCanvas({ controlsOpen = false }: { controlsOpen?: boolean }
             overlay={space.plates.overlay}
             cues={space.plates.cues}
             screenArt={space.plates.screenArt}
+            screenRectName={space.plates.screenRect}
+            screenDeviceId={space.plates.screenDeviceId}
             controlsOpen={controlsOpen}
           />
         ) : (

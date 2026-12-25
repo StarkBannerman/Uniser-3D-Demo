@@ -461,7 +461,7 @@ export const restaurant: Space = {
          * rather than as light.
          */
         "rs-ac": { on: true, setpointC: 23, mode: "cool", fan: 2 },
-        "rs-music": { source: "Brunch", volume: 22 },
+        "rs-music": { on: true, source: "Brunch", volume: 22 },
       },
       highlight: ["proplus-downlight", "magneto-track"],
     },
@@ -484,7 +484,7 @@ export const restaurant: Space = {
         "rs-shelf": { on: true, level: 58 },
         "rs-rgb": { on: false },
         "rs-ac": { on: true, setpointC: 22, mode: "cool", fan: 3 },
-        "rs-music": { source: "Bossa", volume: 28 },
+        "rs-music": { on: true, source: "Bossa", volume: 28 },
       },
       highlight: ["magneto-track", "pipeline-pendant"],
     },
@@ -507,7 +507,7 @@ export const restaurant: Space = {
         "rs-shelf": { on: true, level: 37 },
         "rs-rgb": { on: false },
         "rs-ac": { on: true, setpointC: 22, mode: "cool", fan: 2 },
-        "rs-music": { source: "Bossa", volume: 30 },
+        "rs-music": { on: true, source: "Bossa", volume: 30 },
       },
       highlight: ["connekt-profile", "pipeline-pendant"],
     },
@@ -595,7 +595,7 @@ export const restaurant: Space = {
           label: "Ambient music starts",
           holdMs: 1200,
           targets: {
-            "rs-music": { source: "Jazz Trio", volume: 34 },
+            "rs-music": { on: true, source: "Jazz Trio", volume: 34 },
           },
         },
       ],
@@ -633,7 +633,7 @@ export const restaurant: Space = {
         "rs-shelf": { on: true, level: 24 },
         "rs-rgb": { on: false },
         "rs-ac": { on: true, setpointC: 22, mode: "cool", fan: 1 },
-        "rs-music": { source: "Jazz Trio", volume: 26 },
+        "rs-music": { on: true, source: "Jazz Trio", volume: 26 },
       },
       highlight: ["pipeline-pendant", "magneto-track"],
     },
@@ -667,7 +667,7 @@ export const restaurant: Space = {
          * it, and the dressing comes from the cove and the pendants instead.
          */
         "rs-ac": { on: true, setpointC: 21, mode: "cool", fan: 3 },
-        "rs-music": { source: "Jazz Trio", volume: 38 },
+        "rs-music": { on: true, source: "Jazz Trio", volume: 38 },
       },
       highlight: ["flexi-delta-rgb", "connekt-profile"],
     },
@@ -707,7 +707,7 @@ export const restaurant: Space = {
          * keep the cluster readable as glass rather than as silhouette.
          */
         "rs-ac": { on: true, setpointC: 20, mode: "cool", fan: 4 },
-        "rs-music": { source: "Club Set", volume: 56 },
+        "rs-music": { on: true, source: "Club Set", volume: 56 },
       },
       /**
        * No drift. Party is a fixed amber now.
