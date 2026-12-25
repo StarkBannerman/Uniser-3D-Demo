@@ -16,6 +16,8 @@
  */
 
 import { useEffect, useRef, useState } from "react";
+import SourceGlyph from "@/components/SourceGlyph";
+import { type MediaService } from "@/lib/media";
 import { useSim, TOGGLE_FADE_MS } from "@/lib/sim/store";
 import type {
   AvDevice,
@@ -687,6 +689,10 @@ function AudioRow({
   // What the installation calls this source, where it says so.
   const playing = device.nowPlaying?.[state.source] ?? state.source;
 
+  /** A speaker zone names its sources after the playlist; see SourceGlyph. */
+  const sourceFallback: MediaService | undefined =
+    device.sourceFiles || device.id.endsWith("-music") ? "music" : undefined;
+
   return (
     <div
       ref={ref}
@@ -717,13 +723,17 @@ function AudioRow({
                 onClick={() => patch(device.id, { source, on: true })}
                 aria-pressed={state.on && state.source === source}
                 disabled={roomBusy}
-                className={`min-w-0 flex-1 truncate rounded-md px-1.5 py-2 text-[11px] font-medium transition-colors ${
+                className={`flex min-w-0 flex-1 items-center justify-center gap-1 rounded-md px-1.5 py-2 text-[11px] font-medium transition-colors ${
                   state.on && state.source === source
                     ? "bg-brand-600/25 text-brand-300"
                     : "bg-shell-800 text-shell-400 hover:text-shell-200"
                 } ${roomBusy ? "pointer-events-none opacity-40" : ""}`}
               >
-                {source}
+                {/* Sanraj asked why the den lists Netflix and the others
+                    without showing them. This is the row he meant: it is
+                    the one the demo is driven from. */}
+                <SourceGlyph source={source} fallback={sourceFallback} />
+                <span className="min-w-0 truncate">{source}</span>
               </button>
             ))}
           </div>
