@@ -68,13 +68,28 @@ def main():
     h, w = next(iter(frames[0].values())).shape[:2]
     x0, y0 = int(round(u0 * w)), int(round(v0 * h))
     x1, y1 = int(round(u1 * w)), int(round(v1 * h))
+    # The SD sheet is a clean half of the HD one, which it cannot be from an odd
+    # tile. Grow by a pixel, never past the frame's edge; only shrink if the
+    # rect already spans the whole axis.
+    #
+    # This used to grow the low edge alone, and gave up when that edge was
+    # already at nought - which is every fan hung close enough to the ceiling
+    # for its rect to touch the top of frame. The office's did not and so this
+    # held for one room; the bedroom's rect is [0.3603, 0, 0.5835, 0.2918] and
+    # the living room's [0.5228, 0, 0.7454, 0.2936], both v0 = 0, and both died
+    # in the SD reshape with an odd tile height of 315 and 317.
+    def even(a, b, limit):
+        if (b - a) % 2 == 0:
+            return a, b
+        if a > 0:
+            return a - 1, b
+        if b < limit:
+            return a, b + 1
+        return a, b - 1
+
+    x0, x1 = even(x0, x1, w)
+    y0, y1 = even(y0, y1, h)
     tw, th = x1 - x0, y1 - y0
-    if tw % 2 or th % 2:
-        # The SD sheet is a clean half of the HD one, which it cannot be from
-        # an odd tile. Grow toward the inside of the frame, never past its edge.
-        x0 -= tw % 2 and x0 > 0
-        y0 -= th % 2 and y0 > 0
-        tw, th = x1 - x0, y1 - y0
     print(f"plate {w}x{h}   rect px [{x0},{y0},{x1},{y1}]   tile {tw}x{th}")
 
     for sub in ("hd", "sd"):

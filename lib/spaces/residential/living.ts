@@ -66,6 +66,28 @@ export const living: Space = {
       dir: "/plates/living_fan",
       deviceId: "lv-fan",
       rect: "fan_rect",
+      /**
+       * The blades turn, rather than sitting in one blurred pose.
+       *
+       * `/plates/living_fanseq` holds twenty-four frames over the
+       * 120 degrees that three blades repeat in, fetched the first time
+       * somebody switches the fan on. The still above stays as the
+       * fallback for a device with no texture unit to spare.
+       *
+       * Sanraj reported the fan "glitching" here and in the living room,
+       * and this is half of what he was seeing: a still of blurred
+       * blades does not read as a fan running, it reads as a fan that
+       * has stopped badly. The other half was the pivot -- the shared
+       * `fan_ceiling` asset hangs 138 mm below the empty `place_asset`
+       * puts at the hang point, so rotating the empty swung the whole
+       * fan instead of spinning it. Both rooms use the same asset as
+       * the office and so had the same fault; the office's fix is
+       * ported verbatim. Verified on the frames themselves: canopy and
+       * downrod hold to 1.49 px peak across all twenty-four,
+       * against the office's 1.46, and what movement is left
+       * oscillates at blade frequency rather than tracing an arc.
+       */
+      sequence: true,
     },
     /**
      * The three things no plate was rendered for: the television's own

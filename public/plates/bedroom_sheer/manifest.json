@@ -1,0 +1,63 @@
+{
+  "gamma": 5.0,
+  "width": 1920,
+  "height": 1080,
+  "sd": [
+    960,
+    540
+  ],
+  "layers": {
+    "br_art": {
+      "scale": 30.112501,
+      "clipped_pct": 0.0
+    },
+    "br_bedside_l": {
+      "scale": 1.877263,
+      "clipped_pct": 0.002
+    },
+    "br_bedside_r": {
+      "scale": 3.211322,
+      "clipped_pct": 0.003
+    },
+    "br_cove": {
+      "scale": 68.925003,
+      "clipped_pct": 0.001
+    },
+    "br_general": {
+      "scale": 30.50625,
+      "clipped_pct": 0.0
+    },
+    "br_path": {
+      "scale": 5.619401,
+      "clipped_pct": 0.0
+    },
+    "br_reading": {
+      "scale": 0.425041,
+      "clipped_pct": 0.0
+    },
+    "br_wardrobe": {
+      "scale": 24.140684,
+      "clipped_pct": 0.0
+    },
+    "day_sky": {
+      "scale": 2.187891,
+      "clipped_pct": 0.0
+    },
+    "sky": {
+      "scale": 136.10202,
+      "clipped_pct": 0.004
+    },
+    "day_morning": {
+      "scale": 0.543564,
+      "clipped_pct": 0.0
+    },
+    "day_midday": {
+      "scale": 0.559163,
+      "clipped_pct": 0.0
+    },
+    "day_evening": {
+      "scale": 0.576957,
+      "clipped_pct": 0.0
+    }
+  }
+}
