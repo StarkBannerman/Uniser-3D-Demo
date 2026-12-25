@@ -65,6 +65,16 @@
       "u": 0.7642,
       "v": 0.5093,
       "visible": true
+    },
+    "dn-music": {
+      "u": 0.6168,
+      "v": 0.2183,
+      "visible": true
+    },
+    "dn-fibre": {
+      "u": 0.3972,
+      "v": 0.0331,
+      "visible": true
     }
   },
   "screen_rect": [
