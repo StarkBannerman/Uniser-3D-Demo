@@ -53,15 +53,41 @@ export const bedroom: Space = {
       closedDir: "/plates/bedroom_closed",
       deviceId: "br-curtain",
       window: {
+        /**
+         * The drape's own plane, projected from the build rather than
+         * guessed at -- which is what Sanraj was reporting when he said
+         * the right side does not close properly against the left.
+         *
+         * The quad used to run to u = 0.999, the right edge of frame.
+         * The fabric ends at 0.8551 and the glass at 0.8005; everything
+         * past that is the wall and the television. A `split` meets at
+         * `split[0]` along the quad, so the panels were meeting at
+         * 0.6542 + 0.45 x (0.999 - 0.6542) = u 0.810 -- outside the
+         * glass altogether. The left panel crossed the whole window on
+         * its own and the right one swept bare wall and stopped short,
+         * which is exactly the seam he saw.
+         *
+         * Corners are the curtain track CT = (3.6, 5.95) at the drape
+         * plane y = D - 0.18, z from 0.02 to H - 0.06, through the hero
+         * camera: near-bottom, far-bottom, far-top, near-top. The
+         * fabric's plane rather than the glass, because the fabric is
+         * what the eye sees move, and it covers the glass behind it.
+         */
         quad: [
-          [0.6542, 0.7759],
-          [0.999, 0.7759],
-          [0.999, 0.3278],
-          [0.6542, 0.3278],
+          [0.6244, 0.6981],
+          [0.8481, 0.7378],
+          [0.8551, 0.2809],
+          [0.6265, 0.3181],
         ],
         pad: 0.02,
         travel: "split",
-        split: [0.45, 0.55],
+        /**
+         * They meet over the middle of the door, not the middle of the
+         * track. The track runs 3.6 to 5.95 and the glass 3.9 to 5.5,
+         * so the centre of the glass at x = 4.7 is (4.7 - 3.6) / 2.35 =
+         * 0.468 along the quad.
+         */
+        split: [0.468, 0.532],
         softPx: 12,
       },
     },
@@ -78,8 +104,8 @@ export const bedroom: Space = {
        * somebody switches the fan on. The still above stays as the
        * fallback for a device with no texture unit to spare.
        *
-       * Sanraj reported the fan "glitching" here and in the bedroom,
-       * and this is half of what he was seeing: a still of blurred
+       * Sanraj reported the fan "glitching" here and in the living
+       * room, and this is half of it: a still of blurred
        * blades does not read as a fan running, it reads as a fan that
        * has stopped badly. The other half was the pivot -- the shared
        * `fan_ceiling` asset hangs 138 mm below the empty `place_asset`

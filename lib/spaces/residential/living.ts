@@ -74,7 +74,7 @@ export const living: Space = {
        * somebody switches the fan on. The still above stays as the
        * fallback for a device with no texture unit to spare.
        *
-       * Sanraj reported the fan "glitching" here and in the living room,
+       * Sanraj reported the fan "glitching" here and in the bedroom,
        * and this is half of what he was seeing: a still of blurred
        * blades does not read as a fan running, it reads as a fan that
        * has stopped badly. The other half was the pivot -- the shared
