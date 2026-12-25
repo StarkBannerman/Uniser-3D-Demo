@@ -237,7 +237,7 @@ export const living: Space = {
       productId: "flexi-delta-rgb",
       subsystem: "lighting",
       pitch:
-        "Twelve metres of RGBW under the TV wall and behind the shelves — the only circuit in the room that does colour, and deliberately the only one. Eight presets and a hue slider, and in Party it cycles slowly through the warm half of the wheel on its own.",
+        "Twelve metres of RGBW over the curtain head, under the TV wall and behind the shelves. It used to be the only circuit in the room that could take a colour, which is exactly why the cove never matched itself — the tray's window side was wired to this one. The cove does its own colour now, and this run is the accent beside it: eight presets, a hue slider, and in Party it cycles slowly through the warm half of the wheel on its own.",
       dimmable: true,
       tunable: { minK: 2700, maxK: 4000 },
       rgb: true,
