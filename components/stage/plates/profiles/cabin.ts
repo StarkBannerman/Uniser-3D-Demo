@@ -80,22 +80,29 @@ export const CABIN_PROFILE: PlateProfile = {
    */
   exposure: 0.1,
   /**
-   * 0.40, as in the hotel room, and for the same measured reason: this set
-   * was rendered with the fixtures' own warmth already in it. Re-measured
-   * on v3, the lit pixels run R/B 1.01 to 2.15 before anything is applied,
-   * so the 0.55 the restaurant and lobby use would push the product past
-   * sodium. At 0.40 the fixed circuits land at 2.10 to 2.65 — the shelves
-   * at 2.59, the decorative pair the outlier at 4.47 because their plate
-   * is already R/B 2.15 — which brackets the 2.80 the lobby's tinted
-   * circuits render at, so the rooms agree about what warm white is.
+   * This set was rendered with the fixtures' own warmth already in it.
+   * Re-measured on v3, the lit pixels run R/B 1.01 to 2.15 before anything
+   * is applied — the decorative pair the warm outlier at 2.15 — which is
+   * why this room has never been able to take the 0.55 the restaurant and
+   * the lobby use against equal-energy white: the product goes past sodium.
    *
    * Measure that product in linear light, as above, and not off the
-   * rendered frame. AgX desaturates highlights by design, so a bright
-   * warm surface reads R/B below 1 on the output while the light on it is
+   * rendered frame. AgX desaturates highlights by design, so a bright warm
+   * surface reads R/B below 1 on the output while the light on it is
    * strongly warm — the shelves measure 0.83 that way and 2.59 this way,
    * and only the second figure is about the lighting.
+   *
+   * A reference changes what that ceiling means, which is the point of it.
+   * 0.76 against a 3850 K reference, not 0.40 against equal-energy
+   * white. The old pair measured a mean ΔE of 3.36 across the whole
+   * 2700-5000 K slider — invisible, and reported as invisible. Both numbers
+   * come from `measure-plates.py --tint-target 18`, which solves the
+   * saturation for a p90 of 18 with every circuit lit together; by eye that
+   * is warm cream against cool white, with neither end reading as sodium or
+   * as moonlight. Existing scenes move by about 3.2 to get there.
    */
-  tintSaturation: 0.4,
+  tintSaturation: 0.76,
+  referenceK: 3850,
   /**
    * Nothing. Every circuit here is a white fixture whose plate carries a
    * little warmth, the shelves included — and since the client ruled

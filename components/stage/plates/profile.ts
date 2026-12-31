@@ -27,14 +27,49 @@ export interface PlateProfile {
    */
   exposure: number;
   /**
-   * How far a colour temperature is allowed to pull the picture, 0..1.
+   * How far a colour temperature is allowed to pull the picture.
    *
    * A blackbody tint at unit luminance really is a saturated orange at
    * 2700 K; rooms do not look like that because the eye adapts to the
    * illuminant and a still frame gives it nothing to adapt to. This pulls
    * the chroma back toward neutral so warm white reads as warm white.
+   *
+   * 0..1 for a set with no `referenceK`, where 1 is the full blackbody
+   * chroma and anything above it is colour the illuminant does not have.
+   * With a reference the figure is relative to that instead, so the ceiling
+   * is a look decision rather than a physical one — but values above 1 are
+   * still inventing chroma and want a reason. See `measure-plates.py --tint`,
+   * which solves these against a travel target rather than the eye.
    */
   tintSaturation: number;
+  /**
+   * The illuminant the room is held to have adapted to, in kelvin.
+   *
+   * Absent, a circuit's colour is taken against equal-energy white, which is
+   * what this renderer always did and is why `tintSaturation` had to sit at
+   * 0.40: the whole blackbody chroma, undiscounted, is sodium at the warm
+   * end. The cost was that the useful part went with it — a 2700-4000 K
+   * slider moved the bedroom by a mean ΔE of 2.89 end to end, which is to
+   * say not at all, and the client reported exactly that in all five rooms
+   * calibrated this way.
+   *
+   * Set, the colour is taken *relative* to this temperature, so the
+   * saturation can run near full without the warm end going orange. The
+   * figure is a look decision and not a recovery of anything: every lamp in
+   * every build renders at `ld.color = (1, 1, 1)`, and the per-circuit tint
+   * in the compositor feeds the preview rather than the saved passes, so a
+   * plate carries no illuminant colour to recover. The midpoint of the
+   * room's tunable range is the sane default and measured better than
+   * anchoring at the white end in four rooms of five — but it is a number
+   * per room rather than one derived here, because a room mixes ranges (the
+   * cabin's cove is 2700-5000 K and its task light 3000-5000 K) and because
+   * the boardroom genuinely prefers its white end.
+   *
+   * Optional, and absent it computes bit-identically to before. That is what
+   * lets the five rooms the client reported move while the other five stay
+   * exactly as they were graded.
+   */
+  referenceK?: number;
   /** Layers whose plate already carries the colour of its own fixtures. */
   neutralLayers: string[];
   /**

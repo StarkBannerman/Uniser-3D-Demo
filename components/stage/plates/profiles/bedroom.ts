@@ -48,10 +48,18 @@ export const BEDROOM_PROFILE: PlateProfile = {
   },
   exposure: 0.1,
   /**
-   * 0.40, as in every set rendered with the fixtures' own warmth in it.
    * Lit pixels here measure R/B 1.04 to 1.56 before anything is applied.
+   *
+   * 0.81 against a 3350 K reference, not 0.40 against equal-energy
+   * white. The old pair measured a mean ΔE of 3.33 across the whole
+   * 2700-4000 K slider — invisible, and reported as invisible. Both numbers
+   * come from `measure-plates.py --tint-target 18`, which solves the
+   * saturation for a p90 of 18 with every circuit lit together; by eye that
+   * is warm cream against cool white, with neither end reading as sodium or
+   * as moonlight. Existing scenes move by about 5.5 to get there.
    */
-  tintSaturation: 0.4,
+  tintSaturation: 0.81,
+  referenceK: 3350,
   neutralLayers: [],
   /**
    * The four circuits the sheet fixes, including the path lighting at

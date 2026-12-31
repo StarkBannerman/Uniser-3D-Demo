@@ -127,10 +127,14 @@ def load_profile(name: str) -> dict:
         return re.findall(r'"([^"]+)"', _block(src, key))
 
     bus = re.search(r'\bcolourBus\s*:\s*(?:"([^"]+)"|null)', src)
+    reference = number("referenceK", 0.0)
     return {
         "gain": pairs("gain"),
         "exposure": number("exposure"),
         "tint": number("tintSaturation"),
+        # Optional, and 0 means absent: a set with no reference takes its
+        # colour against equal-energy white, as every set did before.
+        "reference": reference or None,
         "neutral": strings("neutralLayers"),
         "fixed": {k: int(v) for k, v in pairs("fixedTint").items()},
         "rgbw": strings("rgbwLayers"),
@@ -152,6 +156,7 @@ SET = load_profile(re.sub(r"_(sheer|closed|screen|fan)$", "", PLATES.name))
 GAIN = SET["gain"]
 EXPOSURE = SET["exposure"]
 TINT_SATURATION = SET["tint"]
+REFERENCE_K = SET["reference"]
 NOISE_FLOOR = set(SET["floor"])
 
 MAN = json.loads((PLATES / "manifest.json").read_text())
@@ -309,8 +314,34 @@ def hsv_pure(h):
     return np.array([(1, x, 0), (x, 1, 0), (0, 1, x), (0, x, 1), (x, 0, 1), (1, 0, x)][int(hh // 60)], float)
 
 
-def tint(cct, hue, sat):
-    base = 1 + (unit(srgb_to_linear(cct_rgb(cct) / 255)) - 1) * TINT_SATURATION
+_REF_CACHE: dict[float, "np.ndarray"] = {}
+
+
+def blackbody_linear(kelvin):
+    """A colour temperature as a linear RGB multiplier at unit luminance."""
+    return unit(srgb_to_linear(cct_rgb(kelvin) / 255))
+
+
+def reference_rgb(kelvin):
+    """The reference illuminant, memoised — it is one number per room."""
+    if not kelvin:
+        return None
+    if kelvin not in _REF_CACHE:
+        _REF_CACHE[kelvin] = blackbody_linear(kelvin)
+    return _REF_CACHE[kelvin]
+
+
+def tint(cct, hue, sat, saturation=None, reference_k=-1):
+    """`tintLinear`, including the reference illuminant.
+
+    `saturation` and `reference_k` default to the profile's own and are
+    overridden only by `--tint`, which sweeps them to solve for one.
+    """
+    s = TINT_SATURATION if saturation is None else saturation
+    ref = reference_rgb(REFERENCE_K if reference_k == -1 else reference_k)
+    white = blackbody_linear(cct)
+    rel = unit(white / ref) if ref is not None else white
+    base = 1 + (rel - 1) * s
     if sat <= 0:
         return base
     return base + (unit(srgb_to_linear(hsv_pure(hue))) - base) * min(max(sat / 100, 0), 1)
@@ -578,7 +609,7 @@ def hex_to_linear(hex_s):
     return unit(rgb)
 
 
-def layer_weight(layer, targets, clock, g, mix=None, tint_rgb=None):
+def layer_weight(layer, targets, clock, g, mix=None, tint_rgb=None, grade=None):
     """One layer's RGB weight, exactly as `computeWeights` works it out.
 
     `mix` is a scene's `daylight` map, 0-100 per exterior layer; None means
@@ -604,7 +635,8 @@ def layer_weight(layer, targets, clock, g, mix=None, tint_rgb=None):
         else:
             lit = st
         t = (np.array([1.0, 1.0, 1.0]) if layer in SET["neutral"]
-             else tint(lit.get("cct", 2700), lit.get("hue", 0), lit.get("sat", 0)))
+             else tint(lit.get("cct", 2700), lit.get("hue", 0), lit.get("sat", 0),
+                       *(grade or (None, -1))))
         return w * t
     if mix is not None:
         return sky_tint * (mix.get(layer, 0) / 100) * g.get(layer, 1)
@@ -618,7 +650,7 @@ def layer_weight(layer, targets, clock, g, mix=None, tint_rgb=None):
 
 
 def render(targets, clock, gain=None, exposure=EXPOSURE, mix=None, tier="sd",
-           plates=None, curtain=(0.0, 0.0), tint=None, overlay=0.0):
+           plates=None, curtain=(0.0, 0.0), tint=None, overlay=0.0, grade=None):
     """The composite, as the browser draws it.
 
     `curtain` is the two tracks, each 0 drawn back to 1 drawn across. The
@@ -654,7 +686,7 @@ def render(targets, clock, gain=None, exposure=EXPOSURE, mix=None, tier="sd",
             continue
         acc = None
         for l in LAYERS:
-            w = layer_weight(l, targets, clock, g, mix, hex_to_linear(tint))
+            w = layer_weight(l, targets, clock, g, mix, hex_to_linear(tint), grade)
             if w is None:
                 continue
             src = OVERLAY["dir"] if (OVERLAY and l in OVERLAY_PINS) else folder
@@ -850,6 +882,139 @@ def derive(lumens: dict, ref: str, target: float = 0.25):
         print(f"  {l:14s} {g:12.3f}   lumens {lumens[l]:7d}   plate mean {mean[l]:.5f}")
 
 
+# ------------------------------------------------------------------ #
+# Colour temperature: does the slider move the picture?                #
+# ------------------------------------------------------------------ #
+
+def tunable_ranges():
+    """`{device id: (minK, maxK)}` for the circuits with a colour slider.
+
+    Out of the space file rather than restated here, for the reason
+    `load_profile` reads the profile: a range edited in one place and
+    remembered in another is how this tool starts lying.
+    """
+    name = re.sub(r"_(sheer|closed|screen|fan)$", "", PLATES.name)
+    for path in sorted((ROOT / "lib/spaces").rglob("*.ts")):
+        src = _strip_comments(path.read_text())
+        if f'dir: "/plates/{name}"' not in src:
+            continue
+        out = {}
+        for chunk in re.split(r'(?=\bid:\s*"[a-z]{2}-[a-z-]+")', src):
+            m = re.match(r'id:\s*"([a-z]{2}-[a-z-]+)"', chunk)
+            if not m or 'kind: "light"' not in chunk:
+                continue
+            t = re.search(r"tunable:\s*\{\s*minK:\s*(\d+),\s*maxK:\s*(\d+)", chunk)
+            if t:
+                out[m.group(1)] = (int(t.group(1)), int(t.group(2)))
+        return out
+    return {}
+
+
+def _lab(img):
+    """CIE L*a*b* of an sRGB image, D65. For a distance the eye agrees with."""
+    lin = srgb_to_linear(img)
+    M = np.array([[0.4124, 0.3576, 0.1805],
+                  [0.2126, 0.7152, 0.0722],
+                  [0.0193, 0.1192, 0.9505]])
+    xyz = lin @ M.T / np.array([0.95047, 1.0, 1.08883])
+    f = np.where(xyz > 0.008856, np.cbrt(xyz), 7.787 * xyz + 16 / 116)
+    return np.stack([116 * f[..., 1] - 16,
+                     500 * (f[..., 0] - f[..., 1]),
+                     200 * (f[..., 1] - f[..., 2])], axis=-1)
+
+
+def _distance(a, b):
+    """Mean and p90 CIE76 difference between two frames."""
+    d = np.linalg.norm(_lab(a) - _lab(b), axis=-1)
+    return float(d.mean()), float(np.percentile(d, 90))
+
+
+# The condition the travel is measured under: every circuit this set can draw,
+# on together. A fixed condition rather than a scene, because this is a
+# property of the plates and the profile and should not move when somebody
+# re-authors Relax — and *every* circuit, because the figure has to be the
+# honest worst case. The tunable circuits are the only ones that follow the
+# slider, so the more non-tunable light is in the room the less of the frame
+# can move, and a condition that quietly left some of it out would flatter
+# the result.
+TINT_LEVEL = 70
+
+
+def _tint_state(kelvin, ranges, level=TINT_LEVEL):
+    st = {}
+    for c in CIRCUITS:
+        did = c.replace("_", "-")
+        r = ranges.get(did)
+        # 3000 K is what `initialState` seeds a light with. A circuit with no
+        # slider keeps it whatever the sweep is doing, which is the point.
+        k = min(max(kelvin, r[0]), r[1]) if r else 3000
+        st[did] = {"on": True, "level": level, "cct": k, "hue": 0, "sat": 0}
+    return st
+
+
+def tint_report(target=None, reference=None, clock=21 * 60):
+    """How far the colour slider moves the picture, end to end.
+
+    Prints the travel as it ships, then — with `--tint-target` — solves the
+    saturation that would reach a given p90 against a reference illuminant,
+    and says how far the room's existing look moves to get there.
+    """
+    ranges = {d: r for d, r in tunable_ranges().items()
+              if d.replace("-", "_") in MAN["layers"]}
+    if not ranges:
+        print("  no tunable circuit in this set has a plate; nothing to measure.")
+        return True
+    lo = min(r[0] for r in ranges.values())
+    hi = max(r[1] for r in ranges.values())
+    share = len(ranges) / max(len(CIRCUITS), 1)
+    print(f"  {len(ranges)} of {len(CIRCUITS)} circuits tunable, {lo}-{hi} K,"
+          f" every circuit on at {TINT_LEVEL}%")
+
+    ships_lo = render(_tint_state(lo, ranges), clock)
+    ships_hi = render(_tint_state(hi, ranges), clock)
+    mean, p90 = _distance(ships_lo, ships_hi)
+    ref_now = f"{REFERENCE_K:.0f} K" if REFERENCE_K else "none"
+    # One dE is roughly where two colours side by side with a hard edge
+    # become distinguishable at all. Spread across a slider drag, with
+    # nothing on screen to compare against, four is not a lot.
+    verdict = "ok " if p90 >= 12 else "NO "
+    print(f"  {verdict}travel  sat {TINT_SATURATION:.2f}  reference {ref_now:>7s}"
+          f"   dE mean {mean:5.2f}  p90 {p90:5.2f}  (target p90 >= 12)")
+
+    if target is None:
+        return p90 >= 12
+
+    ref = reference if reference else round((lo + hi) / 2)
+
+    # Bisected, not swept. The travel grows monotonically with the saturation
+    # — it is a lerp away from neutral and nothing in the tone curve reverses
+    # that — so eighteen renders find it where a hundredth-wide sweep took
+    # nearly three hundred and timed out on the slower rooms.
+    def travel(sat):
+        a = render(_tint_state(lo, ranges), clock, grade=(sat, ref))
+        b = render(_tint_state(hi, ranges), clock, grade=(sat, ref))
+        return _distance(a, b)[1]
+
+    sat_lo, sat_hi = 0.05, 2.0
+    for _ in range(18):
+        mid = (sat_lo + sat_hi) / 2
+        if travel(mid) < target:
+            sat_lo = mid
+        else:
+            sat_hi = mid
+    sat = round((sat_lo + sat_hi) / 2, 2)
+    got = travel(sat)
+    # How far the room moves at a colour temperature it already sits at, which
+    # is the cost of the change to every scene already signed off.
+    settled = _tint_state(round((lo + hi) / 2), ranges)
+    drift, _ = _distance(render(settled, clock), render(settled, clock, grade=(sat, ref)))
+    over = "  (above 1.00 — inventing chroma; prefer a wider range)" if sat > 1.0 else ""
+    print(f"      solve  sat {sat:.2f}  reference {ref:.0f} K"
+          f"   dE p90 {got:5.2f}   existing look drifts {drift:4.2f}{over}")
+    print(f"      -> tintSaturation: {sat:.2f}, referenceK: {ref:.0f}")
+    return True
+
+
 def still(state_path: str, out_dir: str):
     """Write `still_hd.jpg` and `still_sd.jpg` for one settled room state."""
     st = json.loads(pathlib.Path(state_path).read_text())
@@ -897,8 +1062,17 @@ if __name__ == "__main__":
     ap.add_argument("--target", type=float, default=0.25, help="mean the anchor reads alone at full")
     ap.add_argument("--still", metavar="JSON", help="state from scripts/dump-state.mts")
     ap.add_argument("--out", default=None, help="plate directory the still is written to")
+    ap.add_argument("--tint", action="store_true",
+                    help="how far the colour slider moves the picture, end to end")
+    ap.add_argument("--tint-target", type=float, default=None, metavar="DE",
+                    help="solve tintSaturation for this p90 dE across the slider")
+    ap.add_argument("--tint-ref", type=float, default=None, metavar="K",
+                    help="reference illuminant for the solve (default: range midpoint)")
     a = ap.parse_args()
-    if a.still:
+    if a.tint or a.tint_target is not None:
+        print("Colour temperature travel:\n")
+        sys.exit(0 if tint_report(a.tint_target, a.tint_ref) else 1)
+    elif a.still:
         still(a.still, a.out or _known.dir)
     elif a.gains:
         lm = json.loads(pathlib.Path(a.gains).read_text())
