@@ -69,11 +69,19 @@ export const BOARDROOM_PROFILE: PlateProfile = {
   },
   exposure: 0.1,
   /**
-   * 0.40, as in the room, the cabin and the office: this set was
-   * rendered with the fixtures' warmth already in it, measuring R/B 1.09
-   * to 1.42 on lit pixels before anything is applied.
+   * This set was rendered with the fixtures' warmth already in it, measuring
+   * R/B 1.09 to 1.42 on lit pixels before anything is applied.
+   *
+   * 0.89 against a 4000 K reference, not 0.40 against equal-energy
+   * white. The old pair measured a mean ΔE of 4.22 across the whole
+   * 3000-5000 K slider — invisible, and reported as invisible. Both numbers
+   * come from `measure-plates.py --tint-target 18`, which solves the
+   * saturation for a p90 of 18 with every circuit lit together; by eye that
+   * is warm cream against cool white, with neither end reading as sodium or
+   * as moonlight. Existing scenes move by about 3.6 to get there.
    */
-  tintSaturation: 0.4,
+  tintSaturation: 0.89,
+  referenceK: 4000,
   /**
    * The projected image, which has no colour temperature to be tinted by.
    *

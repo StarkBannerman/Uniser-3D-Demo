@@ -100,21 +100,55 @@ function unitLuminance(c: [number, number, number]): [number, number, number] {
 }
 
 /**
- * The colour a circuit is emitting, in linear light, at unit luminance.
- *
- * Three things happen here and each fixes something visible.
+ * A blackbody temperature as a linear RGB multiplier at unit luminance.
  *
  * `cctToRgb` normalises so the brightest channel is 255, which leaves a
  * 2000 K triple carrying about 60% of the luminance of a 5000 K one. Multiply
  * a plate by that and warming a circuit also dims it, so every scene that
  * goes warm goes dark with it and the dimmer stops meaning anything. Dividing
  * by luminance hands brightness back to `plateOutput`, which should own it.
+ */
+export function blackbodyLinear(kelvin: number): [number, number, number] {
+  const [r, g, b] = cctToRgb(kelvin);
+  return unitLuminance([
+    srgbToLinear(r / 255),
+    srgbToLinear(g / 255),
+    srgbToLinear(b / 255),
+  ]);
+}
+
+/**
+ * The colour a circuit is emitting, in linear light, at unit luminance.
  *
- * That alone makes 2700 K a saturated orange, because a blackbody tint at
- * unit luminance really is — the reason rooms do not look like that is that
- * the eye adapts to the illuminant, and a still frame gives it nothing to
- * adapt to. `TINT_SATURATION` pulls the chroma back toward neutral so warm
- * white reads as warm white rather than as sodium.
+ * A blackbody tint at unit luminance is a saturated orange at 2700 K. Rooms
+ * do not look like that because the eye adapts to the illuminant, and a still
+ * frame gives it nothing to adapt to — so the first version of this pulled
+ * the chroma back toward neutral with `tintSaturation` alone, at 0.40 in every
+ * room rendered with the fixtures' own warmth in it.
+ *
+ * That defends against the right thing and costs too much for it. Measured
+ * end to end — real plates, real gains, through AgX — dragging a 2700-4000 K
+ * slider from one stop to the other moved the bedroom by a mean ΔE of 2.89.
+ * One ΔE is roughly where two colours side by side with a hard edge become
+ * distinguishable at all; two and a half, spread across a slider drag with
+ * nothing to compare against, is invisible, and the client reported it as
+ * invisible in all five rooms that composite this way.
+ *
+ * Opening the saturation up on its own is not the fix: at 1.00 with no
+ * reference, 2700 K measures R/B 1.70 and reads as sodium, which is what the
+ * 0.40 was protecting against.
+ *
+ * So `reference` gives the frame the thing the eye is missing. The tint is
+ * taken relative to the illuminant the room is held to have adapted to rather
+ * than to equal-energy white, which is a von Kries adaptation done in linear
+ * RGB. Crude beside a Bradford transform, and measured at under 1.5 ΔE from
+ * one across every range these rooms use — the travel either way agrees to
+ * within 0.15. With that in place the saturation can run near full without
+ * the warm end going orange, because warm is now warm *against the room's own
+ * white point* instead of against nothing.
+ *
+ * Null for a set with no reference of its own, which computes exactly what
+ * this function always did. See `PlateProfile.referenceK`.
  *
  * The hue mix for `rs_rgb` happens last and is *not* capped: Party is a real
  * magenta wash rather than an illuminant anybody would discount.
@@ -122,19 +156,25 @@ function unitLuminance(c: [number, number, number]): [number, number, number] {
 export function tintLinear(
   state: LightState,
   tintSaturation: number,
+  reference: [number, number, number] | null = null,
 ): [number, number, number] {
-  const [br, bg, bb] = cctToRgb(state.cct);
-  const white = unitLuminance([
-    srgbToLinear(br / 255),
-    srgbToLinear(bg / 255),
-    srgbToLinear(bb / 255),
-  ]);
+  const white = blackbodyLinear(state.cct);
+  // Channel-wise against the reference, then back to unit luminance: the
+  // division is what carries the colour, and renormalising keeps this a
+  // statement about hue and none about brightness.
+  const rel = reference
+    ? unitLuminance([
+        white[0] / reference[0],
+        white[1] / reference[1],
+        white[2] / reference[2],
+      ])
+    : white;
   // Mixing two unit-luminance colours leaves unit luminance, so this
   // desaturates without touching brightness.
   const base: [number, number, number] = [
-    lerp(1, white[0], tintSaturation),
-    lerp(1, white[1], tintSaturation),
-    lerp(1, white[2], tintSaturation),
+    lerp(1, rel[0], tintSaturation),
+    lerp(1, rel[1], tintSaturation),
+    lerp(1, rel[2], tintSaturation),
   ];
   if (state.sat <= 0) return base;
 
@@ -295,6 +335,16 @@ export function computeWeights(
   const bus = busState?.on && busState.sat > 0 ? busState : null;
   const rgbw = new Set(profile.rgbwLayers);
   const neutral = new Set(profile.neutralLayers);
+  /**
+   * Resolved once, not once a layer.
+   *
+   * `blackbodyLinear` is a `log`, two `pow`s and three more inside
+   * `srgbToLinear`, and the reference is the same number for every circuit in
+   * the room. Done inside `tintLinear` it would run that for each of up to
+   * sixteen layers on every frame the room is not at rest.
+   */
+  const reference =
+    profile.referenceK === undefined ? null : blackbodyLinear(profile.referenceK);
 
   layers.forEach((layer, i) => {
     const gain = gainOf(profile, layer);
@@ -316,7 +366,7 @@ export function computeWeights(
             : state;
         const [r, g, b] = neutral.has(layer)
           ? [1, 1, 1]
-          : tintLinear(lit, profile.tintSaturation);
+          : tintLinear(lit, profile.tintSaturation, reference);
         return put(i, w * r, w * g, w * b);
       }
       case "day": {

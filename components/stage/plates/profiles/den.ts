@@ -47,11 +47,20 @@ export const DEN_PROFILE: PlateProfile = {
   },
   exposure: 0.1,
   /**
-   * 0.40, as everywhere. Lit pixels here measure R/B 1.01 to 1.31 before
-   * anything is applied — the flattest set in the project, which is what
-   * a room finished in matt black and grey timber should measure.
+   * Lit pixels here measure R/B 1.01 to 1.31 before anything is applied —
+   * the flattest set in the project, which is what a room finished in matt
+   * black and grey timber should measure.
+   *
+   * 0.63 against a 3850 K reference, not 0.40 against equal-energy
+   * white. The old pair measured a mean ΔE of 5.46 across the whole
+   * 2700-5000 K slider — invisible, and reported as invisible. Both numbers
+   * come from `measure-plates.py --tint-target 18`, which solves the
+   * saturation for a p90 of 18 with every circuit lit together; by eye that
+   * is warm cream against cool white, with neither end reading as sodium or
+   * as moonlight. Existing scenes move by about 4.2 to get there.
    */
-  tintSaturation: 0.4,
+  tintSaturation: 0.63,
+  referenceK: 3850,
   /**
    * The projected image, which has no colour temperature to be tinted
    * by. It is a picture on a screen, not a luminaire — the same
